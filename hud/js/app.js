@@ -8,6 +8,7 @@ const statusIndicator = document.getElementById('status');
 
 function formatMarkdown(text) {
   return text
+    .replace(/#{1,6}\s*(.*?)(?:\n|$)/g, '<strong style="color: #00e5ff; display: block; margin: 6px 0 2px 0;">$1</strong>')
     .replace(/\*\*(.*?)\*\*/g, '<strong style="color: #fff;">$1</strong>') // Transforma **texto** em negrito
     .replace(/\*(.*?)\*/g, '<em>$1</em>')                                   // Transforma *texto* em itálico
     .replace(/\n/g, '<br>');                                               // Pula linhas corretamente
