@@ -6,10 +6,17 @@ const sendBtn = document.getElementById('send-btn');
 const micBtn = document.getElementById('mic-btn');
 const statusIndicator = document.getElementById('status');
 
+function formatMarkdown(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong style="color: #fff;">$1</strong>') // Transforma **texto** em negrito
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')                                   // Transforma *texto* em itálico
+    .replace(/\n/g, '<br>');                                               // Pula linhas corretamente
+}
+
 function appendMessage(sender, text) {
   const msgDiv = document.createElement('div');
   msgDiv.className = `msg ${sender.toLowerCase()}`;
-  msgDiv.innerHTML = `<strong>${sender}:</strong> ${text}`;
+  msgDiv.innerHTML = `<strong>${sender}:</strong> ${formatMarkdown(text)}`;
   messagesContainer.appendChild(msgDiv);
   messagesContainer.scrollTop = messagesContainer.scrollHeight;
 }

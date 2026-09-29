@@ -152,7 +152,9 @@ async def ask_ai(user_prompt: str) -> str:
 # Síntese de voz neural em português
 async def generate_speech_base64(text: str) -> str:
     try:
-        communicate = edge_tts.Communicate(text, voice="pt-BR-AntonioNeural")
+        # Remove asteriscos para a voz não chiar ou hesitar
+        clean_text = text.replace("**", "").replace("*", "").replace("#", "")
+        communicate = edge_tts.Communicate(clean_text, voice="pt-BR-AntonioNeural")
         audio_bytes = b""
         async for chunk in communicate.stream():
             if chunk["type"] == "audio":
