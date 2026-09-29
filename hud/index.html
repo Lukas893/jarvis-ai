@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>J.A.R.V.I.S. // System HUD</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div class="hud-container">
+    <header class="hud-header">
+      <div class="logo">J.A.R.V.I.S. <span class="sub">v1.0 // PREDITIVE SYSTEM</span></div>
+      <div id="status" class="status-indicator">ONLINE</div>
+    </header>
+
+    <main class="hud-main">
+      <div id="canvas-container"></div>
+      <div class="controls-hint">
+        CLIQUE NO BOTÃO <span class="key">🎤</span> OU APERTE <span class="key">[Z]</span> PARA FALAR
+      </div>
+    </main>
+
+    <aside class="hud-log">
+      <div class="log-header">TERMINAL DE COMANDO</div>
+      <div id="chat-messages" class="messages-container"></div>
+      <div class="input-area">
+        <input type="text" id="command-input" placeholder="Digite uma instrução..." />
+        <button id="mic-btn" style="background: #7b2cbf; color: #fff; font-size: 16px; width: 44px; cursor: pointer;">🎤</button>
+        <button id="send-btn">ENVIAR</button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/static/js/orb_3d.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

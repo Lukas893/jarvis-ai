@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+websockets
+python-dotenv
+edge-tts
+google-genai
+groq
+openai
+anthropic
+pymongo
