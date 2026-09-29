@@ -1,4 +1,5 @@
-const socket = new WebSocket(`ws://${window.location.host}/ws`);
+const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+const socket = new WebSocket(`${protocol}//${window.location.host}/ws`);
 const messagesContainer = document.getElementById('chat-messages');
 const commandInput = document.getElementById('command-input');
 const sendBtn = document.getElementById('send-btn');
