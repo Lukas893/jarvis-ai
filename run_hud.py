@@ -164,9 +164,13 @@ async def generate_speech_base64(text: str) -> str:
         print(f"[TTS Error]: {e}")
         return None
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 async def get_index():
     return FileResponse(os.path.join(hud_path, "index.html"))
+
+@app.api_route("/health", methods=["GET", "HEAD"])
+async def health():
+    return {"status": "ok"}
 
 @app.websocket("/ws")
 async def websocket_endpoint(websocket: WebSocket):
