@@ -12,7 +12,7 @@ function initOrb() {
   if (!container) return;
 
   scene = new THREE.Scene();
-  
+
   const width = container.clientWidth || window.innerWidth;
   const height = container.clientHeight || window.innerHeight;
 
@@ -24,7 +24,7 @@ function initOrb() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
 
-  // Paleta de ondas azuis holográficas
+  // Paleta de ondas azuis sobrepostas do vídeo
   const colors = [0x00d4ff, 0x0088ff, 0x00f0ff, 0x3a86ff];
 
   for (let r = 0; r < ringCount; r++) {
@@ -32,19 +32,20 @@ function initOrb() {
     const positions = new Float32Array((pointsPerRing + 1) * 3);
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
+    const baseOpacity = 0.60 + (r * 0.04);
     const material = new THREE.LineBasicMaterial({
       color: colors[r % colors.length],
       transparent: true,
-      opacity: 0.65 + (r * 0.04),
+      opacity: baseOpacity,
       linewidth: 2
     });
 
     const line = new THREE.Line(geometry, material);
-    line.userData = { 
-      radius: 65 + (r * 3.5), 
-      speed: 0.008 + (r * 0.002), 
+    line.userData = {
+      radius: 65 + (r * 3.5),
+      speed: 0.008 + (r * 0.002),
       phase: r * 0.6,
-      baseOpacity: 0.65 + (r * 0.04)
+      baseOpacity: baseOpacity
     };
     waveRings.push(line);
     scene.add(line);
@@ -66,25 +67,29 @@ function onWindowResize() {
 }
 
 function updateRingPositions(time) {
-  waveRings.forEach((ring, idx) => {
+  let amp = 3.5;
+  let freq = 4.0;
+  let speedMult = 1.0;
+
+  // Modulação dinâmica conforme o estado da IA
+  if (currentOrbState === 'SPEAKING') {
+    amp = 14.0;       // Ondas com maior amplitude na fala
+    freq = 8.5;       // Maior número de ondulações
+    speedMult = 2.2;  // Rotação mais rápida (efeito reator)
+  } else if (currentOrbState === 'LISTENING') {
+    amp = 7.5;
+    freq = 6.0;
+    speedMult = 1.4;
+  }
+
+  waveRings.forEach((ring) => {
     const positions = ring.geometry.attributes.position.array;
     const baseR = ring.userData.radius;
     const phase = ring.userData.phase;
-    
-    let amp = 3.5;
-    let freq = 4.0;
-    let speedMult = 1.0;
 
+    // Brilho mais intenso quando fala
     if (currentOrbState === 'SPEAKING') {
-      amp = 14.0;        // Ondas mais altas na voz
-      freq = 9.0;
-      speedMult = 2.2;   // Gira mais rápido ao falar
-      ring.material.opacity = Math.min(1.0, ring.userData.baseOpacity + 0.25);
-    } else if (currentOrbState === 'LISTENING') {
-      amp = 8.0;
-      freq = 6.0;
-      speedMult = 1.5;
-      ring.material.opacity = ring.userData.baseOpacity;
+      ring.material.opacity = Math.min(1.0, ring.userData.baseOpacity + 0.3);
     } else {
       ring.material.opacity = ring.userData.baseOpacity;
     }
@@ -98,7 +103,7 @@ function updateRingPositions(time) {
       positions[i * 3 + 1] = r * Math.sin(theta);
       positions[i * 3 + 2] = Math.cos(theta * 2 + time * 2) * (amp * 0.8);
     }
-    
+
     ring.geometry.attributes.position.needsUpdate = true;
     ring.rotation.z += ring.userData.speed * speedMult;
   });
@@ -113,10 +118,10 @@ function animate(time) {
   }
 }
 
-// Controle de estado público para o app.js chamar
+// Expõe a função de estado para o app.js
 window.setOrbState = function(state) {
   currentOrbState = state;
 };
 
-// Inicialização segura sem conflitos
+// Inicialização segura via listener (evita sobrescrever outros scripts)
 window.addEventListener('load', initOrb);

@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════
-// J.A.R.V.I.S. Core — Frontend Controller (app.js)
+// J.A.R.V.I.S. Core — Frontend Controller Completo
 // ═══════════════════════════════════════════════════════════════
 
 const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -10,175 +10,212 @@ const commandInput = document.getElementById('command-input');
 const sendBtn = document.getElementById('send-btn');
 const micBtn = document.getElementById('mic-btn');
 const briefingBtn = document.getElementById('briefing-quick-btn');
-const modePill = document.getElementById('hud-mode');
-const panelTag = document.getElementById('panel-tag') || document.querySelector('.panel-tag');
+const screensBtn = document.getElementById('screens-btn');
+const customizeBtn = document.getElementById('customize-btn');
+const fullscreenBtn = document.getElementById('fullscreen-btn');
+const chatMessages = document.getElementById('chat-messages');
+const cardsDeck = document.getElementById('dynamic-cards-deck');
+const hudMode = document.getElementById('hud-mode');
+const aiStatus = document.getElementById('ai-status');
+
+const panelTag = document.getElementById('panel-tag');
 const panelTitle = document.getElementById('panel-title');
 const panelDesc = document.getElementById('panel-desc');
-const clockEl = document.getElementById('hud-clock');
-const cardsContainer = document.getElementById('dynamic-cards-layer');
 
-// 1. Relógio em Tempo Real (Horário de Brasília / Anápolis)
-function updateClock() {
-  if (!clockEl) return;
-  const now = new Date();
-  const timeStr = now.toLocaleTimeString('pt-BR', { hour12: false });
-  clockEl.textContent = `16°19'36"S 48°57'10"W — ${timeStr}`;
+// Círculos de Telemetria SVG
+const cpuRing = document.getElementById('cpu-ring');
+const ramRing = document.getElementById('ram-ring');
+const diskRing = document.getElementById('disk-ring');
+const cpuVal = document.getElementById('cpu-val');
+const ramVal = document.getElementById('ram-val');
+const netVal = document.getElementById('net-val');
+const diskVal = document.getElementById('disk-val');
+const liveTempBadge = document.getElementById('live-temp-badge');
+
+const CIRCUMFERENCE = 163.36; // 2 * PI * 26
+
+function setCirclePercent(circle, percent) {
+  if (!circle) return;
+  const p = Math.max(0, Math.min(100, percent));
+  const offset = CIRCUMFERENCE - (p / 100) * CIRCUMFERENCE;
+  circle.style.strokeDashoffset = offset;
 }
-setInterval(updateClock, 1000);
-updateClock();
 
-// 2. Câmera com Tratamento Seguro (Sem travar se não houver webcam)
+// 1. Cronômetro de Sessão
+let sessionSeconds = 0;
+setInterval(() => {
+  sessionSeconds++;
+  const h = String(Math.floor(sessionSeconds / 3600)).padStart(2, '0');
+  const m = String(Math.floor((sessionSeconds % 3600) / 60)).padStart(2, '0');
+  const s = String(sessionSeconds % 60).padStart(2, '0');
+  const clock = document.getElementById('session-clock');
+  if (clock) clock.textContent = `${h}:${m}:${s}`;
+}, 1000);
+
+// 2. Tela Cheia (F11)
+if (fullscreenBtn) {
+  fullscreenBtn.addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  });
+}
+
+// 3. Abrir Nova Tela em Outro Monitor (Botão TELAS)
+if (screensBtn) {
+  screensBtn.addEventListener('click', () => {
+    window.open(window.location.href, '_blank', 'width=1280,height=800');
+  });
+}
+
+// 4. Modal "Personalizar Tela"
+const modal = document.getElementById('customize-modal');
+const closeModalBtn = document.getElementById('close-modal-btn');
+const saveWidgetsBtn = document.getElementById('save-widgets-btn');
+
+if (customizeBtn && modal) {
+  customizeBtn.addEventListener('click', () => { modal.style.display = 'flex'; });
+}
+if (closeModalBtn && modal) {
+  closeModalBtn.addEventListener('click', () => { modal.style.display = 'none'; });
+}
+if (saveWidgetsBtn && modal) {
+  saveWidgetsBtn.addEventListener('click', () => {
+    const showTelem = document.getElementById('toggle-telemetry')?.checked;
+    const showCam = document.getElementById('toggle-camera')?.checked;
+    const showChat = document.getElementById('toggle-chat')?.checked;
+    const showDeck = document.getElementById('toggle-deck')?.checked;
+
+    const modTelem = document.getElementById('module-telemetry');
+    const modCam = document.getElementById('module-camera');
+    const modChat = document.getElementById('module-chat');
+
+    if (modTelem) modTelem.style.display = showTelem ? 'block' : 'none';
+    if (modCam) modCam.style.display = showCam ? 'block' : 'none';
+    if (modChat) modChat.style.display = showChat ? 'flex' : 'none';
+    if (cardsDeck) cardsDeck.style.display = showDeck ? 'flex' : 'none';
+
+    modal.style.display = 'none';
+  });
+}
+
+// 5. Câmera
 async function initUserCamera() {
   const video = document.getElementById('user-camera');
   if (!video) return;
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 400, height: 400 } });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 300, height: 300 } });
       video.srcObject = stream;
     } catch (e) {
-      console.log("Câmera desativada ou não encontrada. Mantendo retículo tático.");
+      console.log("Câmera desativada ou não autorizada.");
     }
   }
 }
 window.addEventListener('load', initUserCamera);
 
-// 3. Ruído Desligado (Silêncio absoluto para o som ficar limpo)
-function startBackgroundMusic() { /* Desativado para eliminar ruídos */ }
-function stopBackgroundMusic() { /* Desativado */ }
-
-// 4. Animação das Barras de Áudio
+// 6. Barras de Áudio
 let waveInterval = null;
 function animateWaveBars(active) {
-  const bars = document.querySelectorAll('.audio-wave-bars span');
-  bars.forEach(b => {
-    b.style.height = active ? (Math.random() * 16 + 4) + 'px' : '4px';
+  document.querySelectorAll('.audio-wave-bars span').forEach(b => {
+    b.style.height = active ? (Math.random() * 20 + 4) + 'px' : '4px';
   });
 }
 
-function setMode(mode) {
-  if (!modePill) return;
-  if (mode === 'SPEAKING') {
-    modePill.innerHTML = '[ F A L A N D O ]';
-    modePill.className = 'status-pill speaking';
-    if (!waveInterval) waveInterval = setInterval(() => animateWaveBars(true), 120);
-  } else if (mode === 'LISTENING') {
-    modePill.innerHTML = '[ O U V I N D O ]';
-    modePill.className = 'status-pill listening';
-  } else {
-    modePill.innerHTML = '[ E M &nbsp; E S P E R A ]';
-    modePill.className = 'status-pill waiting';
-    if (waveInterval) { clearInterval(waveInterval); waveInterval = null; }
-    animateWaveBars(false);
-  }
-}
+// 7. Renderização dos Cards no Deck Horizontal Central
+function renderCardsDeck(cards) {
+  if (!cardsDeck) return;
+  cardsDeck.innerHTML = '';
+  if (!cards || cards.length === 0) return;
 
-// 5. Renderização dos Cards Dinâmicos Holográficos
-function renderDynamicCards(cards) {
-  if (!cardsContainer || !cards || cards.length === 0) return;
-
-  cardsContainer.innerHTML = ''; // Limpa cards antigos
-
-  cards.forEach((card, index) => {
+  cards.forEach((card, i) => {
     const cardEl = document.createElement('div');
-    const badgeText = (card.badge || 'INFO').toUpperCase();
-    let themeClass = 'weather-card';
-
-    if (badgeText.includes('AGENDA') || badgeText.includes('CALENDAR')) themeClass = 'calendar-card';
-    else if (badgeText.includes('TAREFA') || badgeText.includes('TASK') || badgeText.includes('STATUS')) themeClass = 'tasks-card';
-    else if (badgeText.includes('NOTÍCIA') || badgeText.includes('NEWS')) themeClass = 'news-card';
-
-    cardEl.className = `hud-dynamic-card ${themeClass}`;
+    cardEl.className = 'deck-card';
+    cardEl.style.animationDelay = `${i * 0.15}s`;
     cardEl.innerHTML = `
-      <div class="hud-card-header">
-        <span class="hud-card-type">${card.badge || 'SISTEMA'}</span>
-        <span class="hud-card-time">SINCRONIZADO</span>
-      </div>
-      <div class="hud-card-title">${card.title || 'Alerta J.A.R.V.I.S.'}</div>
-      <div class="hud-card-body">${card.desc || ''}</div>
+      <div class="deck-card-badge">${card.badge || 'TELEMETRIA'}</div>
+      <div class="deck-card-title">${card.title || ''}</div>
+      <div class="deck-card-desc">${card.desc || ''}</div>
     `;
-
-    cardsContainer.appendChild(cardEl);
-
-    // Entrada cinematográfica escalonada
-    setTimeout(() => {
-      cardEl.classList.add('visible');
-    }, index * 250);
+    cardsDeck.appendChild(cardEl);
   });
 }
 
-// 6. Tocar a Voz do J.A.R.V.I.S. (100% à prova de falhas)
-function playAudioResponse(base64Audio, text, cards) {
-  try {
-    // Atualiza o painel esquerdo com segurança
-    if (cards && cards.length > 0) {
-      if (panelTag) panelTag.textContent = '/// ' + (cards[0].badge || 'TELEMETRIA');
-      if (panelTitle) panelTitle.textContent = cards[0].title;
-      if (panelDesc) panelDesc.textContent = cards[0].desc;
-      renderDynamicCards(cards);
-    } else {
-      if (panelTag) panelTag.textContent = '/// RESPOSTA OPERACIONAL';
-      if (panelTitle) panelTitle.textContent = 'Análise Concluída';
-      if (panelDesc) panelDesc.textContent = text || 'Comando executado.';
-    }
-
-    // Toca o áudio se recebido
-    if (base64Audio) {
-      const audio = new Audio("data:audio/mp3;base64," + base64Audio);
-      
-      audio.onplay = () => {
-        setMode('SPEAKING');
-        if (window.setOrbState) window.setOrbState('SPEAKING');
-      };
-      
-      audio.onended = () => {
-        setMode('IDLE');
-        if (window.setOrbState) window.setOrbState('IDLE');
-      };
-      
-      audio.onerror = (err) => {
-        console.warn("Erro ao reproduzir áudio:", err);
-        setMode('IDLE');
-      };
-
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {
-          console.log("Clique na tela uma vez para habilitar a reprodução automática de áudio do navegador.");
-          setMode('IDLE');
-        });
-      }
-    } else {
-      setMode('IDLE');
-    }
-  } catch (err) {
-    console.error("Erro interno ao processar resposta:", err);
-    setMode('IDLE');
-  }
+// 8. Mensagens no Console do Chat
+function appendChatMessage(sender, text) {
+  if (!chatMessages) return;
+  const msgEl = document.createElement('div');
+  msgEl.className = `chat-entry ${sender.toLowerCase()}`;
+  msgEl.innerHTML = `<span class="sender">${sender} •</span> ${text}`;
+  chatMessages.appendChild(msgEl);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
-// 7. WebSocket Listener
+// 9. WebSocket Listener
 socket.onmessage = (event) => {
   try {
     const data = JSON.parse(event.data);
-    playAudioResponse(data.audio, data.text, data.cards);
+
+    // Telemetria em Tempo Real (CPU, RAM, DISK, NET)
+    if (data.type === 'telemetry' && data.data) {
+      const d = data.data;
+      if (cpuVal) cpuVal.textContent = `${d.cpu}%`;
+      if (ramVal) ramVal.textContent = `${d.ram}%`;
+      if (diskVal) diskVal.textContent = `${d.disk}%`;
+      if (netVal) netVal.textContent = d.net_speed;
+
+      setCirclePercent(cpuRing, d.cpu);
+      setCirclePercent(ramRing, d.ram);
+      setCirclePercent(diskRing, d.disk);
+      return;
+    }
+
+    // Inicialização da tela
+    if (data.type === 'welcome') {
+      if (data.weather && liveTempBadge) {
+        liveTempBadge.textContent = `${data.weather.temp} (${data.weather.condition})`;
+      }
+      return;
+    }
+
+    // Resposta de Voz e Cards
+    if (data.type === 'response') {
+      appendChatMessage('JARVIS', data.text);
+      if (panelDesc) panelDesc.textContent = data.text;
+      renderCardsDeck(data.cards);
+      if (aiStatus) aiStatus.textContent = 'PRONTO';
+
+      if (data.audio) {
+        const audio = new Audio("data:audio/mp3;base64," + data.audio);
+        audio.onplay = () => {
+          if (hudMode) hudMode.textContent = 'FALANDO';
+          if (!waveInterval) waveInterval = setInterval(() => animateWaveBars(true), 120);
+          if (window.setOrbState) window.setOrbState('SPEAKING');
+        };
+        audio.onended = () => {
+          if (hudMode) hudMode.textContent = 'EM ESPERA';
+          if (waveInterval) { clearInterval(waveInterval); waveInterval = null; }
+          animateWaveBars(false);
+          if (window.setOrbState) window.setOrbState('IDLE');
+        };
+        audio.play().catch(() => {});
+      }
+    }
   } catch (e) {
-    console.error("Erro ao ler dados do WebSocket:", e);
+    console.error("Erro WebSocket:", e);
   }
 };
 
-// 8. Envio de Comandos
+// 10. Enviar Comandos
 function sendCommand() {
-  if (!commandInput) return;
-  const text = commandInput.value.trim();
+  const text = commandInput?.value.trim();
   if (text && socket.readyState === WebSocket.OPEN) {
-    if (panelTag) panelTag.textContent = '/// COMANDO ENVIADO';
+    appendChatMessage('VOCÊ', text);
     if (panelTitle) panelTitle.textContent = 'Processando...';
     if (panelDesc) panelDesc.textContent = text;
-    
     socket.send(JSON.stringify({ text }));
     commandInput.value = '';
-    setMode('LISTENING');
-    if (window.setOrbState) window.setOrbState('PROCESSING');
+    if (aiStatus) aiStatus.textContent = 'PROCESSANDO...';
+    if (window.setOrbState) window.setOrbState('LISTENING');
   }
 }
 
@@ -189,73 +226,27 @@ if (commandInput) {
   });
 }
 
-// 9. Botão de Briefing Matinal Rápido (⚡ BOM DIA)
+// 11. Botão ⚡ BOM DIA
 if (briefingBtn) {
   briefingBtn.addEventListener('click', () => {
     if (socket.readyState === WebSocket.OPEN) {
-      if (panelTag) panelTag.textContent = '/// BRIEFING MATINAL';
-      if (panelTitle) panelTitle.textContent = 'Sincronizando Anápolis...';
-      if (panelDesc) panelDesc.textContent = 'Obtendo clima, agenda e pendências do dia.';
-      socket.send(JSON.stringify({ text: "Jarvis, bom dia! Iniciar briefing matinal completo." }));
-      setMode('LISTENING');
+      appendChatMessage('VOCÊ', 'Jarvis, bom dia! Iniciar briefing matinal.');
+      socket.send(JSON.stringify({ text: "Jarvis, bom dia! Iniciar briefing matinal." }));
+      if (aiStatus) aiStatus.textContent = 'SINCRONIZANDO...';
     }
   });
 }
 
-// 10. Reconhecimento de Voz (Microfone)
+// 12. Microfone
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-let recognition = null;
-let isListening = false;
-
-if (SpeechRecognition) {
-  recognition = new SpeechRecognition();
+if (SpeechRecognition && micBtn) {
+  const recognition = new SpeechRecognition();
   recognition.lang = 'pt-BR';
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    isListening = true;
-    setMode('LISTENING');
-    if (panelTag) panelTag.textContent = '/// ESCUTA ATIVA';
-    if (panelTitle) panelTitle.textContent = 'Ouvindo...';
-    if (panelDesc) panelDesc.textContent = 'Fale seu comando próximo ao microfone, senhor.';
-    if (window.setOrbState) window.setOrbState('LISTENING');
-    if (micBtn) micBtn.style.background = "#ff0055";
-  };
-
-  recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    if (commandInput) commandInput.value = transcript;
+  recognition.onresult = (e) => {
+    if (commandInput) commandInput.value = e.results[0][0].transcript;
     sendCommand();
   };
-
-  recognition.onerror = () => resetMicUI();
-  recognition.onend = () => resetMicUI();
+  micBtn.addEventListener('click', () => {
+    try { recognition.start(); } catch (err) {}
+  });
 }
-
-function resetMicUI() {
-  isListening = false;
-  setMode('IDLE');
-  if (window.setOrbState) window.setOrbState('IDLE');
-  if (micBtn) micBtn.style.background = "#7b2cbf";
-}
-
-async function handleMicToggle() {
-  try {
-    await navigator.mediaDevices.getUserMedia({ audio: true });
-    if (recognition) {
-      if (!isListening) recognition.start();
-      else recognition.stop();
-    }
-  } catch (err) {
-    alert("Autorize o microfone no navegador para falar com o Jarvis!");
-  }
-}
-
-if (micBtn) micBtn.addEventListener('click', handleMicToggle);
-
-window.addEventListener('keydown', (e) => {
-  if ((e.key === 'z' || e.key === 'Z') && document.activeElement !== commandInput && !e.repeat) {
-    handleMicToggle();
-  }
-});
