@@ -162,49 +162,67 @@ body::before {
 .tag-ok { color: #00d4ff; font-weight: bold; margin-left: 6px; }
 .tag-live { color: #ffbb00; font-weight: bold; margin-left: 6px; }
 
-/* CENTRO E ORBE */
+/* ═══════════════════════════════════════════════════════════════
+   CENTRO E ORBE — PERFEITAMENTE ENCAIXADOS E CONCÊNTRICOS
+   ═══════════════════════════════════════════════════════════════ */
+
 .center-stage {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  height: 100%;
+  overflow: hidden;
 }
 
 .center-status-banner {
   position: absolute;
-  top: 6px;
+  top: 8px;
   text-align: center;
   z-index: 5;
 }
-.mode-title { font-size: 20px; letter-spacing: 6px; color: #fff; text-shadow: 0 0 14px rgba(0, 212, 255, 0.6); }
+.mode-title { font-size: 19px; letter-spacing: 5px; color: #fff; text-shadow: 0 0 14px rgba(0, 212, 255, 0.6); }
 .mode-subtitle { font-size: 9.5px; letter-spacing: 2px; color: rgba(0, 212, 255, 0.7); margin-top: 3px; }
 
+/* 1. Canvas 3D dos anéis giratórios - Centralizado com precisão e menor */
 #canvas-container {
-  width: 100%; height: 100%;
-  position: absolute; top: 0; left: 0;
+  position: absolute !important;
+  top: 40% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 360px !important;  /* Limita o diâmetro para não invadir cards nem cabeçalho */
+  height: 360px !important;
   pointer-events: none;
+  z-index: 2;
 }
 
-/* Câmera central com mira */
+/* 2. Círculo central com câmera/mira - No MESMO centro exato dos anéis (top: 40%, left: 50%) */
 .ring-overlay {
-  position: relative;
-  width: 150px; height: 150px;
+  position: absolute !important;
+  top: 40% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 135px;             /* Encaixe elegante dentro da primeira órbita */
+  height: 135px;
   border-radius: 50%;
   overflow: hidden;
-  border: 2px solid rgba(0, 212, 255, 0.5);
-  box-shadow: 0 0 25px rgba(0, 212, 255, 0.35);
+  border: 2px solid rgba(0, 212, 255, 0.6);
+  box-shadow: 0 0 25px rgba(0, 212, 255, 0.4), inset 0 0 15px rgba(0, 212, 255, 0.2);
   z-index: 4;
 }
+
 #user-camera {
   width: 100%; height: 100%; object-fit: cover;
   transform: scaleX(-1); filter: saturate(1.2) contrast(1.1);
 }
+
 .hud-crosshair { position: absolute; width: 12px; height: 12px; border: 2px solid #00d4ff; z-index: 5; }
 .hud-crosshair.top-left { top: 0; left: 0; border-right: none; border-bottom: none; }
 .hud-crosshair.top-right { top: 0; right: 0; border-left: none; border-bottom: none; }
 .hud-crosshair.bottom-left { bottom: 0; left: 0; border-right: none; border-top: none; }
 .hud-crosshair.bottom-right { bottom: 0; right: 0; border-left: none; border-top: none; }
+
 .scanner-line {
   position: absolute; top: 0; left: 0; width: 100%; height: 2px;
   background: linear-gradient(90deg, transparent, #00d4ff, transparent);
@@ -217,35 +235,41 @@ body::before {
   50% { opacity: 1; }
   100% { top: 100%; opacity: 0; }
 }
+
 .face-tag {
   position: absolute; bottom: 8px; width: 100%; text-align: center;
   font-size: 8px; letter-spacing: 1.5px; color: #00d4ff; font-weight: bold;
-  background: rgba(0,0,0,0.6); z-index: 6;
+  background: rgba(0,0,0,0.65); z-index: 6;
 }
 
-/* DECK HORIZONTAL DE CARDS */
+/* 3. Deck de cards fixado na base sem empurrar o centro */
 .horizontal-cards-deck {
-  position: relative;
+  position: absolute !important;
+  bottom: 12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
   z-index: 7;
   display: flex;
-  gap: 16px;
-  max-width: 95%;
-  overflow-x: auto;
-  padding: 10px 0;
-  margin-top: 140px; /* Posiciona logo abaixo do centro */
+  gap: 14px;
+  width: 96%;
+  max-width: 900px;
+  justify-content: center;
+  padding: 4px 0;
+  margin-top: 0 !important;
 }
 
 .deck-card {
-  min-width: 260px;
-  max-width: 320px;
-  background: rgba(4, 14, 30, 0.90);
+  flex: 1;
+  min-width: 220px;
+  max-width: 290px;
+  background: rgba(4, 14, 30, 0.88);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 212, 255, 0.4);
-  border-left: 4px solid #00d4ff;
+  border: 1px solid rgba(0, 212, 255, 0.35);
+  border-left: 3px solid #00d4ff;
   border-radius: 8px;
-  padding: 14px;
-  box-shadow: 0 0 25px rgba(0, 212, 255, 0.15);
+  padding: 12px 14px;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.12);
   animation: cardRise 0.5s forwards ease-out;
 }
 @keyframes cardRise {
