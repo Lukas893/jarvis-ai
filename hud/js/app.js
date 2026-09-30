@@ -9,11 +9,59 @@ const capsuleSub = document.getElementById('capsule-sub');
 const capsuleTitle = document.getElementById('capsule-title');
 const cardsStage = document.getElementById('cards-stage');
 
-// EFEITO SONORO FUTURISTA SINTETIZADO (Web Audio API)
+// 🎵 TRILHA SONORA AMBIENTE SCI-FI (Sintetizador Web Audio API)
 let audioCtx = null;
+let bgMusicGain = null;
+let bgOscillators = [];
+
+function initAudioSystem() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+}
+
+// Inicia a música ambiente suave estilo filme
+function startBackgroundMusic() {
+  try {
+    initAudioSystem();
+    if (bgOscillators.length > 0) return; // Já tocando
+
+    bgMusicGain = audioCtx.createGain();
+    bgMusicGain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+    bgMusicGain.gain.exponentialRampToValueAtTime(0.07, audioCtx.currentTime + 2.0); // Volume suave de fundo
+    bgMusicGain.connect(audioCtx.destination);
+
+    // Acorde atmosférico sci-fi suave (Frequências harmônicas profundas)
+    const freqs = [65.41, 98.00, 130.81, 196.00]; // C2, G2, C3, G3
+    freqs.forEach(f => {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+      osc.connect(bgMusicGain);
+      osc.start();
+      bgOscillators.push(osc);
+    });
+  } catch (e) {}
+}
+
+// Diminui suavemente e encerra a música
+function stopBackgroundMusic() {
+  try {
+    if (bgMusicGain && audioCtx) {
+      bgMusicGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 3.0);
+      setTimeout(() => {
+        bgOscillators.forEach(o => {
+          try { o.stop(); } catch(e){}
+        });
+        bgOscillators = [];
+      }, 3000);
+    }
+  } catch (e) {}
+}
+
 function playTechChime() {
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    initAudioSystem();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'sine';
@@ -33,7 +81,7 @@ function updateCapsule(sub, title) {
   if (capsuleTitle) capsuleTitle.textContent = title;
 }
 
-// Criação das Janelinhas Flutuantes do Vídeo
+// Janelinhas animadas que surgem ao som da música
 function renderWindows(cards) {
   if (!cardsStage || !cards || cards.length === 0) return;
   cardsStage.innerHTML = '';
@@ -43,7 +91,7 @@ function renderWindows(cards) {
       const win = document.createElement('div');
       win.className = 'hud-window active';
       win.innerHTML = `
-        <div class="window-header">${card.badge || 'TELEMETRIA'}</div>
+        <div class="window-header">${card.badge || 'STATUS'}</div>
         <div class="window-title">${card.title}</div>
         <div class="window-desc">${card.desc}</div>
       `;
@@ -54,6 +102,8 @@ function renderWindows(cards) {
 }
 
 function playAudioResponse(base64Audio, text, cards) {
+  startBackgroundMusic(); // Inicia a trilha sonora de fundo
+
   if (cards && cards.length > 0) {
     renderWindows(cards);
   }
@@ -68,24 +118,13 @@ function playAudioResponse(base64Audio, text, cards) {
     audio.onended = () => {
       setMode('IDLE');
       if (window.setOrbState) window.setOrbState('IDLE');
+      stopBackgroundMusic(); // Desliga a música suavemente no fim
     };
-    audio.play().catch(() => speakFallback(text));
+    audio.play().catch(() => {
+      stopBackgroundMusic();
+    });
   } else {
-    speakFallback(text);
-  }
-}
-
-function speakFallback(text) {
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const clean = text.replace(/[*#]/g, '');
-    const utter = new SpeechSynthesisUtterance(clean);
-    utter.lang = 'pt-BR';
-    utter.rate = 0.95;
-    utter.pitch = 0.85;
-    utter.onstart = () => setMode('SPEAKING');
-    utter.onend = () => setMode('IDLE');
-    window.speechSynthesis.speak(utter);
+    stopBackgroundMusic();
   }
 }
 
@@ -169,6 +208,7 @@ function resetMicUI() {
 
 async function handleMicToggle() {
   try {
+    initAudioSystem();
     await navigator.mediaDevices.getUserMedia({ audio: true });
     if (recognition) {
       if (!isListening) recognition.start();
