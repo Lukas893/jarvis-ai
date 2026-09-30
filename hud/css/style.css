@@ -236,3 +236,131 @@ body::before {
   .right-widgets { flex-direction: row; overflow-x: auto; padding-bottom: 6px; }
   .stark-widget { min-width: 200px; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   SISTEMA DE CARDS DINÂMICOS HOLOGRÁFICOS (ESTILO VÍDEO HUD)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Container de Cards Sobrepostos / Notificações Dinâmicas */
+.dynamic-cards-container {
+  position: absolute;
+  top: 70px;
+  left: 35px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 10;
+  pointer-events: none; /* Deixa cliques passarem */
+  max-width: 360px;
+}
+
+/* O Card Individual */
+.hud-dynamic-card {
+  background: rgba(4, 15, 30, 0.90);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  border-left: 4px solid #00d4ff;
+  border-radius: 8px;
+  padding: 14px 18px;
+  box-shadow: 0 0 25px rgba(0, 212, 255, 0.25), inset 0 0 15px rgba(0, 212, 255, 0.08);
+  color: #fff;
+  opacity: 0;
+  transform: translateX(-40px) scale(0.95);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: auto;
+}
+
+/* Quando o card é ativado (Entrada cinematográfica) */
+.hud-dynamic-card.visible {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+
+.hud-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+  padding-bottom: 4px;
+}
+
+.hud-card-type {
+  font-size: 9.5px;
+  letter-spacing: 2px;
+  color: #00d4ff;
+  font-weight: bold;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hud-card-time {
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 1px;
+}
+
+.hud-card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 4px;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.4);
+}
+
+.hud-card-body {
+  font-size: 11.5px;
+  color: #c4e8fa;
+  line-height: 1.5;
+}
+
+/* Estilos Temáticos por Categoria */
+.hud-dynamic-card.weather-card { border-left-color: #00d4ff; }
+.hud-dynamic-card.calendar-card { border-left-color: #38bdf8; }
+.hud-dynamic-card.tasks-card { border-left-color: #a855f7; box-shadow: 0 0 25px rgba(168, 85, 247, 0.25); }
+.hud-dynamic-card.tasks-card .hud-card-type { color: #c084fc; }
+.hud-dynamic-card.news-card { border-left-color: #22c55e; box-shadow: 0 0 25px rgba(34, 197, 94, 0.25); }
+.hud-dynamic-card.news-card .hud-card-type { color: #4ade80; }
+
+/* ═══════════════════════════════════════════════════════════════
+   ESTADOS DO STATUS-PILL: [FALANDO] vs [EM ESPERA]
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Em Espera (Modo Calmo) */
+.status-pill.waiting {
+  color: #00d4ff;
+  border-color: rgba(0, 212, 255, 0.4);
+  background: rgba(0, 212, 255, 0.08);
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.15);
+}
+
+/* Falando (Modo Ativo/Glow Intenso) */
+.status-pill.speaking {
+  color: #ffffff;
+  border-color: #00d4ff;
+  background: rgba(0, 212, 255, 0.25);
+  box-shadow: 0 0 30px #00d4ff, inset 0 0 15px rgba(0, 212, 255, 0.4);
+  animation: speaking-pulse 1.2s infinite ease-in-out;
+}
+
+@keyframes speaking-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(0, 212, 255, 0.4); }
+  50% { transform: scale(1.04); box-shadow: 0 0 40px #00d4ff; }
+}
+
+/* Animação ativa para as barras de áudio durante a fala */
+.audio-wave-bars.active span {
+  animation: wave-bounce 0.8s infinite ease-in-out alternate;
+}
+.audio-wave-bars.active span:nth-child(2) { animation-delay: 0.1s; }
+.audio-wave-bars.active span:nth-child(3) { animation-delay: 0.2s; }
+.audio-wave-bars.active span:nth-child(4) { animation-delay: 0.3s; }
+.audio-wave-bars.active span:nth-child(5) { animation-delay: 0.4s; }
+
+@keyframes wave-bounce {
+  0% { height: 4px; }
+  100% { height: 20px; background: #ffffff; box-shadow: 0 0 8px #00d4ff; }
+}

@@ -3,90 +3,232 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>J.A.R.V.I.S. // Stark Core HUD</title>
+  <title>J.A.R.V.I.S. // Stark Core HUD Ultrawide</title>
   <link rel="stylesheet" href="/static/css/style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
   <div class="stark-hud">
-    <!-- Topo -->
+    <!-- ═══════════════════════════════════════════════════════════════
+         TOPO: TELEMETRIA E CABEÇALHO TÁTICO
+         ═══════════════════════════════════════════════════════════════ -->
     <header class="stark-header">
-      <div class="system-id">J.A.R.V.I.S. <span class="tag">M-01 // AUTO-EVOLUTION</span></div>
-      <div id="hud-mode" class="status-pill">[ E M &nbsp; E S P E R A ]</div>
-      <div class="coordinates">000 0110 - 20 0120</div>
+      <div class="header-left">
+        <div class="system-id">
+          J.A.R.V.I.S. <span class="tag">MARK-VII // SPARK BRAIN</span>
+        </div>
+        <div class="system-sub">NÚCLEO NEURAL: OLLAMA (QWEN-2.5) // LATÊNCIA: 18ms</div>
+      </div>
+
+      <div class="header-center">
+        <div id="hud-mode" class="status-pill waiting">[ E M &nbsp; E S P E R A ]</div>
+        <div class="header-ticker">MONITORAMENTO AMBIENTAL E DE REDE // ATIVO</div>
+      </div>
+
+      <div class="header-right">
+        <div class="location-badge">📍 ANÁPOLIS - GO // BRASIL</div>
+        <div class="coordinates" id="hud-clock">16°19'36"S 48°57'10"W — --:--:--</div>
+      </div>
     </header>
 
-    <!-- Centro da Tela Estilo Carro/Setup -->
+    <!-- ═══════════════════════════════════════════════════════════════
+         PALCO PRINCIPAL: 3 COLUNAS ULTRA-TECNOLÓGICAS
+         ═══════════════════════════════════════════════════════════════ -->
     <main class="stark-stage">
-      <!-- Painel Esquerdo: Contexto e Tópico -->
+      
+      <!-- CAMADA DE CARDS DINÂMICOS FLUTUANTES (ENTRAM NA TELA DURANTE O BRIEFING) -->
+      <div class="dynamic-cards-container" id="dynamic-cards-layer">
+        
+        <!-- Card 1: Clima Local de Anápolis -->
+        <div class="hud-dynamic-card weather-card visible" id="card-weather">
+          <div class="hud-card-header">
+            <span class="hud-card-type">🌤️ CLIMA // RADAR ANÁPOLIS</span>
+            <span class="hud-card-time">ATUALIZADO</span>
+          </div>
+          <div class="hud-card-title">25°C • Parcialmente Nublado</div>
+          <div class="hud-card-body">
+            Umidade: 58% | Vento: 12 km/h E | Chuva: 10%<br>
+            Sensação térmica agradável para a tarde.
+          </div>
+        </div>
+
+        <!-- Card 2: Agenda do Dia -->
+        <div class="hud-dynamic-card calendar-card visible" id="card-calendar">
+          <div class="hud-card-header">
+            <span class="hud-card-type">📅 GOOGLE AGENDA // HOJE</span>
+            <span class="hud-card-time">SINCRONIZADO</span>
+          </div>
+          <div class="hud-card-title">Compromissos Agendados</div>
+          <div class="hud-card-body">
+            • 14:00 - Revisão de Código & Modelagem<br>
+            • 17:30 - Treino na Academia (Foco Superior)<br>
+            • 19:30 - Sessão de Desenvolvimento de Software
+          </div>
+        </div>
+
+        <!-- Card 3: Mensagens e Tarefas -->
+        <div class="hud-dynamic-card tasks-card visible" id="card-tasks">
+          <div class="hud-card-header">
+            <span class="hud-card-type">⚡ TAREFAS // GOOGLE TASKS</span>
+            <span class="hud-card-time">3 PENDENTES</span>
+          </div>
+          <div class="hud-card-title">Prioridades de Hoje</div>
+          <div class="hud-card-body">
+            ☑️ Otimizar endpoints da API Floyd Barbershop<br>
+            ☑️ Checar e-mails não lidos no Gmail<br>
+            ☑️ Revisar módulos de rede e topologia em anel
+          </div>
+        </div>
+
+      </div>
+
+      <!-- PAINEL ESQUERDO: CONSOLE, RECURSOS E ESPECTRO DE ÁUDIO -->
       <section class="left-panel">
-        <span class="panel-tag" id="panel-tag">/// LEITURA BIOMÉTRICA</span>
-        <h2 class="panel-title" id="panel-title">Panorama Geral</h2>
-        <p class="panel-desc" id="panel-desc">Sistemas operacionais consolidados e em prontidão.</p>
-        <div class="audio-wave-bars">
-          <span></span><span></span><span></span><span></span><span></span>
+        <div class="panel-section-header">
+          <span class="panel-tag">/// NÚCLEO DE CONTROLE</span>
+          <span class="panel-status-light">ONLINE</span>
+        </div>
+        
+        <h2 class="panel-title" id="panel-title">Sistemas Operacionais</h2>
+        <p class="panel-desc" id="panel-desc">Aguardando comando de voz ou entrada neural.</p>
+
+        <!-- Espectro de Frequência de Áudio Expandido (16 bandas) -->
+        <div class="audio-spectrum-container">
+          <span class="spectrum-label">ESPECTRO DE VOZ // 44.1 kHz</span>
+          <div class="audio-wave-bars" id="audio-bars">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Telemetria do Hardware do Usuário -->
+        <div class="hardware-telemetry">
+          <div class="hw-item">
+            <span class="hw-label">CPU (RYZEN)</span>
+            <div class="hw-bar"><div class="hw-fill" style="width: 28%;"></div></div>
+            <span class="hw-val">28%</span>
+          </div>
+          <div class="hw-item">
+            <span class="hw-label">GPU (RADEON)</span>
+            <div class="hw-bar"><div class="hw-fill" style="width: 42%;"></div></div>
+            <span class="hw-val">42%</span>
+          </div>
+          <div class="hw-item">
+            <span class="hw-label">MEMÓRIA</span>
+            <div class="hw-bar"><div class="hw-fill" style="width: 55%;"></div></div>
+            <span class="hw-val">55%</span>
+          </div>
+        </div>
+
+        <!-- Terminal de Logs em Tempo Real -->
+        <div class="hud-terminal">
+          <div class="term-line">> [SISTEMA] WebSocket conectado com sucesso.</div>
+          <div class="term-line">> [ÁUDIO] Edge-TTS pt-BR-Antonio calibrado.</div>
+          <div class="term-line">> [PALMAS] Módulo de escuta dupla ativo.</div>
+          <div class="term-line active">> [STATUS] Jarvis em prontidão total.</div>
         </div>
       </section>
 
-      <!-- Centro: O Anel Holográfico com Câmera/Scanner Facial -->
+      <!-- CENTRO: ANEL HOLOGRÁFICO 3D + SCANNER FACIAL COM MIRA -->
       <section class="center-ring-container">
         <div class="ring-overlay">
-          <!-- Câmera do usuário no centro do anel -->
+          <!-- Câmera do usuário -->
           <video id="user-camera" autoplay playsinline muted></video>
-          <!-- Miras holográficas -->
+          
+          <!-- Miras holográficas e retículo tático -->
           <div class="hud-crosshair top-left"></div>
           <div class="hud-crosshair top-right"></div>
           <div class="hud-crosshair bottom-left"></div>
           <div class="hud-crosshair bottom-right"></div>
+          <div class="hud-target-box"></div>
           <div class="scanner-line"></div>
+          
+          <!-- Selo interno de Reconhecimento -->
+          <div class="face-tag">ALVO: LUKAS // AUTORIZADO</div>
         </div>
+
+        <!-- Canvas 3D onde o orb_3d.js renderiza o anel de ondas -->
         <div id="canvas-container"></div>
       </section>
 
-      <!-- Painel Direito: Os Widgets Dinâmicos (Coração, Pulmão, Cérebro) -->
+      <!-- PAINEL DIREITO: BIOMETRIA, VITAIS E MÓDULOS DE ROTINA -->
       <section class="right-widgets" id="widgets-container">
-        <!-- Widget Coração (Vermelho) -->
-        <div class="stark-widget heart-widget" id="widget-heart">
+        
+        <!-- Widget 1: Frequência Cardíaca -->
+        <div class="stark-widget heart-widget active" id="widget-heart">
           <div class="widget-icon">❤️</div>
           <div class="widget-data">
-            <span class="label">RITMO CARDÍACO</span>
-            <div class="value">70 <small>BPM</small></div>
-            <div class="sub">Variabilidade: 34 ms</div>
+            <span class="label">FREQUÊNCIA CARDÍACA</span>
+            <div class="value">72 <small>BPM</small></div>
+            <div class="sub">Variabilidade HRV: 38 ms • Normal</div>
           </div>
         </div>
 
-        <!-- Widget Oxigênio (Ciano) -->
-        <div class="stark-widget oxy-widget" id="widget-oxy">
+        <!-- Widget 2: Oxigenação -->
+        <div class="stark-widget oxy-widget active" id="widget-oxy">
           <div class="widget-icon">🫁</div>
           <div class="widget-data">
-            <span class="label">SATURAÇÃO O₂</span>
-            <div class="value">95.9%</div>
-            <div class="sub">Oxigênio no sangue estável</div>
+            <span class="label">SATURAÇÃO SP-O₂</span>
+            <div class="value">98.4%</div>
+            <div class="sub">Troca gasosa estável</div>
           </div>
         </div>
 
-        <!-- Widget Mente/Sono (Roxo) -->
-        <div class="stark-widget mind-widget" id="widget-mind">
+        <!-- Widget 3: Eficiência e Foco Mental -->
+        <div class="stark-widget mind-widget active" id="widget-mind">
           <div class="widget-icon">🧠</div>
           <div class="widget-data">
-            <span class="label">CICLO COGNITIVO</span>
-            <div class="value">98% <small>EFICIÊNCIA</small></div>
-            <div class="sub">Frequência: 13.9 mov/min</div>
+            <span class="label">ESTADO COGNITIVO</span>
+            <div class="value">96% <small>FOCO</small></div>
+            <div class="sub">Ritmo de atenção sustentada</div>
           </div>
         </div>
+
+        <!-- Widget 4: Treino & Academia -->
+        <div class="stark-widget gym-widget" id="widget-gym">
+          <div class="widget-icon">🏋️</div>
+          <div class="widget-data">
+            <span class="label">ROTINA DE TREINO</span>
+            <div class="value">AQUECIDO</div>
+            <div class="sub">Próxima meta: Peito & Tríceps</div>
+          </div>
+        </div>
+
       </section>
     </main>
 
-    <!-- Barra de Comando Inferior -->
+    <!-- ═══════════════════════════════════════════════════════════════
+         RODAPÉ: BARRA DE COMANDO E CONTROLES DE VOZ
+         ═══════════════════════════════════════════════════════════════ -->
     <footer class="stark-footer">
-      <div class="command-bar">
-        <button id="mic-btn" class="mic-btn" title="Falar">🎤</button>
-        <input type="text" id="command-input" placeholder="Diga 'Jarvis, como está minha saúde?' ou faça uma pergunta..." />
-        <button id="send-btn" class="send-btn">ENVIAR</button>
+      <div class="command-bar-wrapper">
+        
+        <!-- Botão Rápido para Disparar o Briefing -->
+        <button id="briefing-quick-btn" class="quick-btn" title="Iniciar Briefing do Dia">
+          ⚡ BOM DIA
+        </button>
+
+        <div class="command-bar">
+          <button id="mic-btn" class="mic-btn" title="Ativar Microfone / Falar">🎤</button>
+          <input 
+            type="text" 
+            id="command-input" 
+            placeholder="Diga 'Jarvis, bom dia' ou pergunte sobre clima, tarefas e agenda..." 
+            autocomplete="off"
+          />
+          <button id="send-btn" class="send-btn">TRANSMITIR</button>
+        </div>
+
       </div>
     </footer>
   </div>
 
+  <!-- Player Invisível para o Áudio do Edge-TTS -->
+  <audio id="jarvis-audio" preload="auto"></audio>
+
+  <!-- Scripts -->
   <script src="/static/js/orb_3d.js"></script>
   <script src="/static/js/app.js"></script>
 </body>

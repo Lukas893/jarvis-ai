@@ -1,33 +1,31 @@
-# OpenJarvis configuration — GLM-4.7-Flash eval on 8x A100-80GB
+# OpenJarvis configuration — Local Desktop Setup (Ollama + J.A.R.V.I.S.)
 
 # ═══════════════════════════════════════════════════════════════
-# PILLAR 1: Intelligence — The Model
+# PILLAR 1: Intelligence — O Modelo Local
 # ═══════════════════════════════════════════════════════════════
 [intelligence]
-default_model = "zai-org/GLM-4.7-Flash"   # HuggingFace model ID
-fallback_model = "glm-4.7-flash"          # Catalog alias fallback
-preferred_engine = "vllm"                 # MoE model, vLLM is best for A100s
-provider = "local"                        # Running locally on this machine
-quantization = "none"                     # Full precision, we have 640GB VRAM
-# Generation defaults for eval
-temperature = 0.0                         # Deterministic for reproducibility
-max_tokens = 2048                         # Standard eval output length
+default_model = "qwen2.5:7b"               # Modelo rápido e inteligente para PC local
+fallback_model = "qwen2.5:7b"              # Modelo reserva se o principal falhar
+preferred_engine = "ollama"                # Motor local padrão
+provider = "local"
+temperature = 0.7                         # Respostas mais naturais e fluidas
+max_tokens = 2048
 top_p = 0.9
 top_k = 40
 repetition_penalty = 1.0
 
 # ═══════════════════════════════════════════════════════════════
-# PILLAR 2: Agent — The Agentic Harness
+# PILLAR 2: Agent — Configuração do Assistente
 # ═══════════════════════════════════════════════════════════════
 [agent]
-default_agent = "native_openhands"        # CodeAct-style agent
-max_turns = 10                            # Up to 10 tool-calling turns
-tools = "code_interpreter,web_search,file_read,calculator,think"
-objective = "Answer questions accurately using available tools"
-context_from_memory = false               # No memory injection during eval
+default_agent = "simple"                  # Agente padrão para conversas e comandos diários
+max_turns = 10
+tools = "code_interpreter,web_search,file_read,calculator,think,digest_collect,text_to_speech"
+objective = "Auxiliar o usuário com precisão utilizando ferramentas locais e de pesquisa"
+context_from_memory = true                # Consulta memória/histórico para manter contexto
 
 # ═══════════════════════════════════════════════════════════════
-# PILLAR 3: Tools — MCP Interface
+# PILLAR 3: Tools — Ferramentas e Armazenamento
 # ═══════════════════════════════════════════════════════════════
 [tools.storage]
 default_backend = "sqlite"
@@ -37,88 +35,63 @@ db_path = "~/.openjarvis/memory.db"
 enabled = true
 
 # ═══════════════════════════════════════════════════════════════
-# PILLAR 4: Engine — The Inference Runtime
+# PILLAR 4: Engine — Conexão com Motores Locais
 # ═══════════════════════════════════════════════════════════════
 [engine]
-default = "vllm"
-
-[engine.vllm]
-host = "http://localhost:8001"            # vLLM serving port
+default = "ollama"
 
 [engine.ollama]
 host = "http://localhost:11434"
 
-[engine.sglang]
-host = "http://localhost:30000"
-
 [engine.llamacpp]
 host = "http://localhost:8080"
 
-[engine.exo]
-host = "http://localhost:52415"
+# ═══════════════════════════════════════════════════════════════
+# PILLAR 5: Morning Digest — Briefing Matinal ("Bom dia")
+# ═══════════════════════════════════════════════════════════════
+[digest]
+enabled = true
+schedule = "0 7 * * *"                    # Disparo diário às 07:00 da manhã
+timezone = "America/Sao_Paulo"             # Fuso horário de Brasília
+persona = "jarvis"
+honorific = "senhor"
 
-[engine.nexa]
-host = "http://localhost:18181"
-# device = "npu"  # optional: cpu, gpu, npu
+# Síntese de voz com Edge-TTS (gratuito e sem necessidade de chave de API)
+tts_backend = "edge-tts"
+voice_id = "pt-BR-AntonioNeural"           # Voz grave masculina em português
+voice_speed = "-4%"                        # Ritmo cadenciado
+voice_pitch = "-3Hz"                       # Tom mais encorpado
 
-[engine.uzu]
-host = "http://localhost:8080"
+# Seções ativas no resumo
+sections = ["calendar", "messages", "world"]
 
-[engine.apple_fm]
-host = "http://localhost:8079"                # OpenAI-compatible shim
+[digest.calendar]
+sources = ["gcalendar"]
 
-# In-process Apple Foundation Models (macOS 26+, Apple Intelligence enabled).
-# Install with: uv pip install -e '.[afm]'
-[engine.afm]
-# instructions = ""                           # applied to every session
-# use_case = "general"                        # or "content_tagging"
-# guardrails = "default"                      # or "permissive_content_transformations"
-sampling = "greedy"                           # or "random" (the SDK default)
+[digest.messages]
+sources = ["google_tasks", "gmail"]
+
+[digest.world]
+sources = ["weather", "news_rss"]          # Clima e notícias
 
 # ═══════════════════════════════════════════════════════════════
-# PILLAR 5: Learning — Improvement Methodologies
+# PILLAR 6: Learning & Telemetria
 # ═══════════════════════════════════════════════════════════════
 [learning]
-enabled = false                           # No learning during eval
+enabled = false
 
-[learning.routing]
-policy = "heuristic"
-
-[learning.intelligence]
-policy = "none"
-
-[learning.agent]
-policy = "none"
-
-[learning.metrics]
-accuracy_weight = 0.6
-latency_weight = 0.2
-cost_weight = 0.1
-efficiency_weight = 0.1
-
-# ═══════════════════════════════════════════════════════════════
-# Supporting config
-# ═══════════════════════════════════════════════════════════════
 [telemetry]
-enabled = true
-db_path = "~/.openjarvis/telemetry.db"
-gpu_metrics = true
-gpu_poll_interval_ms = 50
-energy_vendor = ""                       # Auto-detect; or force "nvidia"/"amd"/"apple"/"cpu_rapl"
-warmup_samples = 0                       # Warmup iterations before steady-state measurement
-steady_state_window = 5                  # Sliding window size for CV stability check
-steady_state_threshold = 0.05            # Coefficient of variation threshold for steady state
+enabled = false                           # Desativado para economizar recursos da máquina local
+gpu_metrics = false
 
 [traces]
-enabled = true                            # Record traces for analysis
+enabled = true
 db_path = "~/.openjarvis/traces.db"
 
+# ═══════════════════════════════════════════════════════════════
+# PILLAR 7: Servidor Local
+# ═══════════════════════════════════════════════════════════════
 [server]
-# Bind to loopback by default so the API is not exposed to the local network.
-# To serve other devices on your LAN, set host = "0.0.0.0" AND set an API key
-# (OPENJARVIS_API_KEY / `jarvis auth generate-key`) — startup refuses a
-# non-loopback bind without a key. The "server" security profile also flips
-# this to 0.0.0.0 intentionally.
 host = "127.0.0.1"
 port = 8000
-agent = "native_openhands"
+agent = "simple"
