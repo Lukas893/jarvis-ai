@@ -335,11 +335,11 @@ async def generate_speech_base64(text: str) -> Optional[str]:
 # ═══════════════════════════════════════════════════════════════
 # 7. ROTAS REST DO SISTEMA
 # ═══════════════════════════════════════════════════════════════
-@app.get("/", methods=["GET", "HEAD"])
+@app.get("/")
 async def get_index():
     return FileResponse(HUD_PATH / "index.html")
 
-@app.get("/health", methods=["GET", "HEAD"])
+@app.get("/health")
 async def health():
     return {
         "status": "online",
