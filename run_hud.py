@@ -208,52 +208,51 @@ def get_google_connector(service: str) -> Optional[Dict[str, Any]]:
     return None
 
 # ═══════════════════════════════════════════════════════════════
-# 6. CÉREBRO MULTI-IA COM CASCATA DE REDUNDÂNCIA
+# CÉREBRO MULTI-IA COM DIAGNÓSTICO EM TEMPO REAL
 # ═══════════════════════════════════════════════════════════════
 
-# IA 1: Google Gemini (gemini-2.5-flash com SDK e Fallback REST direto)
-async def ask_gemini(user_prompt: str) -> Optional[str]:
+async def ask_gemini(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
     if not gemini_key:
-        return None
-    try:
-        from google import genai
-        client = genai.Client(api_key=gemini_key)
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=user_prompt,
-            config={"system_instruction": SYSTEM_PROMPT},
-        )
-        if response and response.text:
-            logger.info("--> [Resposta via Gemini SDK: gemini-2.5-flash]")
-            return response.text.strip()
-    except Exception as e:
-        logger.warning("Gemini SDK erro: %s", e)
+        return None, "Sem GEMINI_API_KEY no .env"
+    
+    # Lista de modelos suportados para testar em ordem
+    models_to_try = ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+    
+    for model in models_to_try:
+        try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+            headers = {"Content-Type": "application/json"}
+            payload = {
+                "contents": [{"parts": [{"text": f"{SYSTEM_PROMPT}\n\nUsuário: {user_prompt}"}]}],
+                "generationConfig": {"temperature": 0.7, "maxOutputTokens": 350}
+            }
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                res = await client.post(url, headers=headers, json=payload)
+                if res.status_code == 200:
+                    data = res.json()
+                    candidates = data.get("candidates", [])
+                    if candidates:
+                        text = candidates[0].get("content", {}).get("parts", [{}])[0].get("text", "")
+                        if text:
+                            logger.info("--> [Sucesso via Gemini REST: %s]", model)
+                            return text.strip(), None
+                else:
+                    err_msg = res.json().get("error", {}).get("message", res.text[:80])
+                    logger.warning("Gemini %s retornou %s: %s", model, res.status_code, err_msg)
+        except Exception as e:
+            logger.warning("Erro conexão Gemini %s: %s", model, e)
+            
+    return None, "Gemini falhou nos modelos testados"
 
-    try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
-        payload = {
-            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-            "contents": [{"parts": [{"text": user_prompt}]}],
-            "generationConfig": {"temperature": 0.7, "maxOutputTokens": 350}
-        }
-        async with httpx.AsyncClient(timeout=8.0) as client:
-            res = await client.post(url, json=payload)
-            if res.status_code == 200:
-                data = res.json()
-                text = data["candidates"][0]["content"]["parts"][0]["text"]
-                logger.info("--> [Resposta via Gemini REST: gemini-2.5-flash]")
-                return text.strip()
-    except Exception as e:
-        logger.warning("Gemini REST erro: %s", e)
-    return None
-
-# IA 2: Groq (Llama 3.3 Versatile / Llama 3.1)
-async def ask_groq(user_prompt: str) -> Optional[str]:
+async def ask_groq(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
     if not groq_key:
-        return None
+        return None, "Sem GROQ_API_KEY no .env"
     try:
         url = "https://api.groq.com/openai/v1/chat/completions"
-        headers = {"Authorization": f"Bearer {groq_key}", "Content-Type": "application/json"}
+        headers = {
+            "Authorization": f"Bearer {groq_key}",
+            "Content-Type": "application/json"
+        }
         for model in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]:
             payload = {
                 "model": model,
@@ -261,65 +260,22 @@ async def ask_groq(user_prompt: str) -> Optional[str]:
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": user_prompt}
                 ],
-                "max_tokens": 350,
+                "max_tokens": 300,
                 "temperature": 0.7
             }
             async with httpx.AsyncClient(timeout=8.0) as client:
                 resp = await client.post(url, headers=headers, json=payload)
                 if resp.status_code == 200:
                     data = resp.json()
-                    logger.info("--> [Resposta via Groq: %s]", model)
-                    return data["choices"][0]["message"]["content"].strip()
+                    return data["choices"][0]["message"]["content"].strip(), None
+                else:
+                    err = resp.json().get("error", {}).get("message", resp.text[:80])
+                    logger.warning("Groq %s erro %s: %s", model, resp.status_code, err)
     except Exception as e:
-        logger.warning("Groq erro: %s", e)
-    return None
+        return None, f"Groq erro: {e}"
+    return None, "Groq indisponível"
 
-# IA 3: OpenAI (GPT-4o / GPT-4o-mini)
-async def ask_openai(user_prompt: str) -> Optional[str]:
-    if not openai_key:
-        return None
-    try:
-        from openai import OpenAI
-        client = OpenAI(api_key=openai_key)
-        comp = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
-            ],
-            max_tokens=350,
-            temperature=0.7,
-        )
-        if comp.choices and comp.choices[0].message.content:
-            logger.info("--> [Resposta via OpenAI GPT-4o-mini]")
-            return comp.choices[0].message.content.strip()
-    except Exception as e:
-        logger.debug("OpenAI indisponível ou sem saldo: %s", e)
-    return None
-
-# IA 4: Anthropic Claude (Claude 3.5 Haiku / Sonnet)
-async def ask_claude(user_prompt: str) -> Optional[str]:
-    if not anthropic_key:
-        return None
-    try:
-        import anthropic
-        client = anthropic.Anthropic(api_key=anthropic_key)
-        msg = client.messages.create(
-            model="claude-3-5-haiku-latest",
-            max_tokens=350,
-            system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": user_prompt}],
-            temperature=0.7,
-        )
-        if msg.content:
-            logger.info("--> [Resposta via Anthropic Claude]")
-            return msg.content[0].text.strip()
-    except Exception as e:
-        logger.debug("Claude indisponível: %s", e)
-    return None
-
-# IA 5: Ollama Local (Offline na máquina do usuário)
-async def ask_ollama(user_prompt: str) -> Optional[str]:
+async def ask_ollama(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
     try:
         url = f"{ollama_host}/api/chat"
         payload = {
@@ -331,52 +287,59 @@ async def ask_ollama(user_prompt: str) -> Optional[str]:
             "stream": False,
             "options": {"temperature": 0.7, "num_predict": 300},
         }
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=6.0) as client:
             resp = await client.post(url, json=payload)
             if resp.status_code == 200:
-                content = resp.json().get("message", {}).get("content", "").strip()
-                if content:
-                    logger.info("--> [Resposta via Ollama Local: %s]", ollama_model)
-                    return content
-    except Exception:
-        pass
-    return None
+                text = resp.json().get("message", {}).get("content", "").strip()
+                if text:
+                    return text, None
+    except Exception as e:
+        return None, f"Ollama local offline ({e})"
+    return None, "Ollama sem resposta"
 
-def extract_cards_and_clean_text(raw_text: str) -> Tuple[str, List[Dict[str, str]]]:
-    """Separa a fala limpa dos cards JSON."""
-    cards = []
-    cards_match = re.search(r":::cards\s*(\[.*?\])\s*:::", raw_text, re.DOTALL)
-    if cards_match:
+def extract_cards_and_clean_text(raw: str) -> Tuple[str, List[Dict[str, str]]]:
+    cards: List[Dict[str, str]] = []
+    clean_text = raw
+    if "```json" in raw:
         try:
-            cards = json.loads(cards_match.group(1))
+            parts = raw.split("```json")
+            clean_text = parts[0].strip()
+            json_str = parts.split("```")[0].strip()
+            data = json.loads(json_str)
+            if isinstance(data, list):
+                cards = data
         except Exception:
             cards = []
-        speech_text = raw_text[:cards_match.start()].strip()
-    else:
-        speech_text = raw_text.strip()
-
-    return speech_text, cards
+    return clean_text, cards
 
 async def ask_ai(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
-    """Orquestrador em cascata com redundância total."""
-    raw = await ask_gemini(user_prompt)
-    if not raw:
-        raw = await ask_groq(user_prompt)
-    if not raw:
-        raw = await ask_openai(user_prompt)
-    if not raw:
-        raw = await ask_claude(user_prompt)
-    if not raw:
-        raw = await ask_ollama(user_prompt)
+    """Testa as IAs e, se falhar, retorna o diagnóstico exato."""
+    erros = []
 
-    if raw:
-        return extract_cards_and_clean_text(raw)
+    # 1. Tenta Gemini
+    resp, err = await ask_gemini(user_prompt)
+    if resp:
+        return extract_cards_and_clean_text(resp)
+    if err: erros.append(f"Gemini: {err}")
 
+    # 2. Tenta Groq
+    resp, err = await ask_groq(user_prompt)
+    if resp:
+        return extract_cards_and_clean_text(resp)
+    if err: erros.append(f"Groq: {err}")
+
+    # 3. Tenta Ollama Local
+    resp, err = await ask_ollama(user_prompt)
+    if resp:
+        return extract_cards_and_clean_text(resp)
+    if err: erros.append(f"Ollama: {err}")
+
+    # Se todas falharem, avisa exatamente qual o erro no chat!
+    detalhes = " | ".join(erros)
     return (
-        "Senhor, os sistemas centrais continuam operacionais e em prontidão para novos comandos.",
+        f"Senhor, não foi possível obter resposta das IAs conectadas. Diagnóstico: {detalhes}",
         []
     )
-
 # ═══════════════════════════════════════════════════════════════
 # 7. SÍNTESE DE VOZ NEURAL (ELEVENLABS + EDGE-TTS MODULADO)
 # ═══════════════════════════════════════════════════════════════
