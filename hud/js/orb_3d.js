@@ -1,3 +1,7 @@
+// ═══════════════════════════════════════════════════════════════
+// J.A.R.V.I.S. Core — Orbe 3D de Ondas Senoidais (orb_3d.js)
+// ═══════════════════════════════════════════════════════════════
+
 const container = document.getElementById('canvas-container');
 let scene, camera, renderer, waveRings = [];
 const ringCount = 8;
@@ -5,16 +9,22 @@ const pointsPerRing = 120;
 let currentOrbState = 'IDLE';
 
 function initOrb() {
+  if (!container) return;
+
   scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(55, container.clientWidth / container.clientHeight, 1, 1000);
+  
+  const width = container.clientWidth || window.innerWidth;
+  const height = container.clientHeight || window.innerHeight;
+
+  camera = new THREE.PerspectiveCamera(55, width / height, 1, 1000);
   camera.position.z = 210;
 
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   container.appendChild(renderer.domElement);
 
-  // Criar os múltiplos anéis de ondas azuis sobrepostos do vídeo
+  // Paleta de ondas azuis holográficas
   const colors = [0x00d4ff, 0x0088ff, 0x00f0ff, 0x3a86ff];
 
   for (let r = 0; r < ringCount; r++) {
@@ -30,7 +40,12 @@ function initOrb() {
     });
 
     const line = new THREE.Line(geometry, material);
-    line.userData = { radius: 65 + (r * 3.5), speed: 0.008 + (r * 0.002), phase: r * 0.6 };
+    line.userData = { 
+      radius: 65 + (r * 3.5), 
+      speed: 0.008 + (r * 0.002), 
+      phase: r * 0.6,
+      baseOpacity: 0.65 + (r * 0.04)
+    };
     waveRings.push(line);
     scene.add(line);
   }
@@ -41,9 +56,13 @@ function initOrb() {
 
 function onWindowResize() {
   if (!container || !renderer || !camera) return;
-  camera.aspect = container.clientWidth / container.clientHeight;
+  const width = container.clientWidth;
+  const height = container.clientHeight;
+  if (!width || !height) return;
+
+  camera.aspect = width / height;
   camera.updateProjectionMatrix();
-  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setSize(width, height);
 }
 
 function updateRingPositions(time) {
@@ -54,25 +73,34 @@ function updateRingPositions(time) {
     
     let amp = 3.5;
     let freq = 4.0;
+    let speedMult = 1.0;
+
     if (currentOrbState === 'SPEAKING') {
-      amp = 12.0;
-      freq = 8.0;
+      amp = 14.0;        // Ondas mais altas na voz
+      freq = 9.0;
+      speedMult = 2.2;   // Gira mais rápido ao falar
+      ring.material.opacity = Math.min(1.0, ring.userData.baseOpacity + 0.25);
     } else if (currentOrbState === 'LISTENING') {
-      amp = 7.0;
+      amp = 8.0;
       freq = 6.0;
+      speedMult = 1.5;
+      ring.material.opacity = ring.userData.baseOpacity;
+    } else {
+      ring.material.opacity = ring.userData.baseOpacity;
     }
 
     for (let i = 0; i <= pointsPerRing; i++) {
       const theta = (i / pointsPerRing) * Math.PI * 2;
-      const wave = Math.sin(theta * freq + time * 3 + phase) * amp;
+      const wave = Math.sin(theta * freq + time * 3.5 + phase) * amp;
       const r = baseR + wave;
 
       positions[i * 3] = r * Math.cos(theta);
       positions[i * 3 + 1] = r * Math.sin(theta);
       positions[i * 3 + 2] = Math.cos(theta * 2 + time * 2) * (amp * 0.8);
     }
+    
     ring.geometry.attributes.position.needsUpdate = true;
-    ring.rotation.z += ring.userData.speed;
+    ring.rotation.z += ring.userData.speed * speedMult;
   });
 }
 
@@ -80,11 +108,15 @@ function animate(time) {
   requestAnimationFrame(animate);
   const t = time * 0.001;
   updateRingPositions(t);
-  renderer.render(scene, camera);
+  if (renderer && scene && camera) {
+    renderer.render(scene, camera);
+  }
 }
 
+// Controle de estado público para o app.js chamar
 window.setOrbState = function(state) {
   currentOrbState = state;
 };
 
-window.onload = initOrb;
+// Inicialização segura sem conflitos
+window.addEventListener('load', initOrb);
