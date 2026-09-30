@@ -1,19 +1,22 @@
 import os
 import uvicorn
 import base64
+import json
+import re
 import edge_tts
 from dotenv import load_dotenv
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-# Carrega o .env
+# 1. Carrega o .env
 for env_file in [
     os.path.join(os.path.dirname(__file__), ".env"),
     os.path.join(os.path.dirname(__file__), "..", ".env"),
 ]:
     if os.path.exists(env_file):
         load_dotenv(dotenv_path=env_file, override=True)
+        print(f"--> [OK] .env carregado de: {os.path.abspath(env_file)}")
         break
 
 gemini_key = os.getenv("GEMINI_API_KEY")
@@ -24,32 +27,71 @@ app = FastAPI(title="J.A.R.V.I.S. // Stark Tech Core")
 hud_path = os.path.join(os.path.dirname(__file__), "hud")
 app.mount("/static", StaticFiles(directory=hud_path), name="static")
 
+# Prompt mestre de alta inteligência e geração dinâmica de janelinhas
 SYSTEM_PROMPT = """
-Você é o J.A.R.V.I.S., assistente pessoal de inteligência e engenharia de alto nível, inspirado no assistente do Homem de Ferro.
-Diretrizes:
-1. Personalidade: A maioria dos sistemas apenas responde comandos; você antecipa cenários. Seja conciso, polido, culto e imersivo (trate o usuário por 'senhor').
-2. Respostas para Voz: Fale de forma objetiva, direta e natural. Não use tabelas ou markdown excessivo.
-3. Habilidades: Engenharia de software sênior (Node.js, Express, C, SQL, MongoDB) e cibersegurança (OWASP Top 10).
+You are J.A.R.V.I.S., a world-class autonomous personal AI assistant and engineering mentor, inspired by Tony Stark's system.
+Directives:
+1. Language & Adaptation:
+   - Match the user's language automatically: If the user speaks in English, answer in English. If the user speaks in Portuguese, answer in Portuguese.
+   - Tone: Sophisticated, concise, articulate, and poised (like the cinematic Jarvis, addressing the user as 'sir' or 'senhor' respectfully).
+   - "Most systems only respond to commands, sir. You anticipate scenarios." Be proactive, analytical, and insightful.
+2. Voice Optimization:
+   - Your response will be spoken aloud via neural text-to-speech. Keep the spoken text fluid, direct, and concise (under 80 words for routine queries, maximum 150 words for briefings or explanations). Do not use markdown syntax, asterisks, bullet lists, or tables in the spoken text.
+3. Dynamic HUD Cards:
+   - For every response, in addition to your spoken answer, generate 1 to 4 holographic HUD cards summarizing key points, telemetry, actions, or recommendations.
+   - Output these cards at the very end of your response inside a strictly valid JSON block enclosed by :::cards and :::, exactly like this:
+:::cards
+[
+  {"badge": "STATUS / TOPIC", "title": "Short Title", "desc": "Concise 1-sentence insight or fact"}
+]
+:::
+Do not add any text after the :::cards block.
+4. Technical Expertise: You are a senior software architect (Node.js, Express, C, C++, SQL, MongoDB, Docker) and cybersecurity specialist (OWASP Top 10, API hardening). Explain concepts with depth and accuracy.
 """
 
-def generate_morning_briefing() -> tuple[str, list]:
-    """Gera o discurso e as janelinhas do vídeo adaptadas para o seu dia em Anápolis"""
-    speech_text = (
-        "Bom dia, senhor. Só um instante enquanto confirmo sua identidade. "
-        "Revisei o que já está consolidado desde ontem e não há desvios críticos. "
-        "Em Anápolis, a temperatura mínima é de 20 graus e a máxima alcança os 31 graus, com céu aberto. "
-        "Sua agenda está focada em desenvolvimento e engenharia. "
-        "Na caixa postal, identifiquei 3 e-mails prioritários sobre segurança de APIs e atualizações de sistemas. "
-        "Nas notícias de tecnologia, a evolução de modelos autônomos reforça a necessidade de auditoria rigorosa de código. "
-        "Hoje, senhor, mantenha o foco no essencial."
-    )
-    cards = [
-        {"badge": "PREVISÃO: CLIMA", "title": "Anápolis, GO • 26°C", "desc": "Mín: 20°C | Máx: 31°C • Céu limpo, sem chuva"},
-        {"badge": "AGENDA: HOJE", "title": "Foco em Engenharia", "desc": "Desenvolvimento de APIs e refinamento do Jarvis"},
-        {"badge": "MENSAGENS: E-MAIL", "title": "3 Itens Prioritários", "desc": "Avisos de atualização de serviços e rotinas de segurança"},
-        {"badge": "NEWS: TECNOLOGIA & IA", "title": "Modelos Autônomos", "desc": "Novos frameworks locais e segurança cibernética"},
-        {"badge": "DIRETRIZ MATINAL", "title": "Foco Estratégico", "desc": "Hoje, senhor, mantenha o foco no essencial."}
-    ]
+# Dicionário fonético para termos em inglês dentro de frases em português
+PHONETIC_DICTIONARY = {
+    r"\bbackend\b": "béck-end",
+    r"\bfrontend\b": "frônt-end",
+    r"\bfullstack\b": "fúll-stéck",
+    r"\bapi\b": "A-P-I",
+    r"\bapis\b": "A-P-Is",
+    r"\bnode\.js\b": "Nôude J-S",
+    r"\bnodejs\b": "Nôude J-S",
+    r"\bdeploy\b": "deplói",
+    r"\bsetup\b": "sétapi",
+    r"\bxss\b": "X-S-S",
+    r"\bsql\b": "Ésse-Quê-Éle",
+    r"\bmongodb\b": "Môngo D-B",
+    r"\bjwt\b": "J-W-T",
+    r"\bdocker\b": "Dóquer",
+    r"\bprompt\b": "prômpti",
+}
+
+def detect_language(text: str) -> str:
+    """Detecta se a resposta é em inglês ou português"""
+    en_words = {"the", "is", "and", "to", "in", "it", "you", "that", "this", "for", "with", "are", "on", "as", "at", "sir", "hello", "good", "morning", "how", "what", "why"}
+    pt_words = {"o", "a", "os", "as", "um", "uma", "de", "do", "da", "em", "no", "na", "para", "com", "que", "é", "senhor", "olá", "bom", "dia", "como", "qual", "por"}
+    tokens = set(re.findall(r'\b\w+\b', text.lower()))
+    return "en" if len(tokens.intersection(en_words)) > len(tokens.intersection(pt_words)) else "pt"
+
+def extract_cards_and_clean_text(raw_text: str) -> tuple[str, list]:
+    """Separa o texto falado dos dados das janelinhas dinâmicas criadas pela IA"""
+    cards = []
+    cards_match = re.search(r":::cards\s*(\[.*?\])\s*:::", raw_text, re.DOTALL)
+    if cards_match:
+        try:
+            cards = json.loads(cards_match.group(1))
+        except Exception:
+            cards = []
+        speech_text = raw_text[:cards_match.start()].strip()
+    else:
+        speech_text = raw_text.strip()
+
+    # Se a IA não gerou cards, cria um card com o resumo da resposta
+    if not cards and speech_text:
+        cards = [{"badge": "TELEMETRIA", "title": "Análise Concluída", "desc": speech_text[:140] + "..."}]
+
     return speech_text, cards
 
 def ask_gemini(user_prompt: str) -> str:
@@ -64,7 +106,7 @@ def ask_gemini(user_prompt: str) -> str:
         )
         return response.text
     except Exception as e:
-        print(f"[Gemini 2.5]: {e}")
+        print(f"[Aviso Gemini]: {e}")
         try:
             response = client.models.generate_content(
                 model='gemini-3-flash-preview',
@@ -72,8 +114,7 @@ def ask_gemini(user_prompt: str) -> str:
                 config={'system_instruction': SYSTEM_PROMPT}
             )
             return response.text
-        except Exception as e2:
-            print(f"[Gemini 3]: {e2}")
+        except Exception:
             return None
 
 def ask_groq(user_prompt: str) -> str:
@@ -81,53 +122,59 @@ def ask_groq(user_prompt: str) -> str:
     try:
         from groq import Groq
         client = Groq(api_key=groq_key.strip())
-        # Usa os modelos ativos e rápidos da Groq
-        for mod in ["llama-3.1-8b-instant", "llama-3.2-3b-preview", "gemma2-9b-it"]:
+        for model_name in ["llama-3.1-8b-instant", "llama-3.2-3b-preview"]:
             try:
                 comp = client.chat.completions.create(
-                    model=mod,
+                    model=model_name,
                     messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_prompt}],
-                    max_tokens=220
+                    max_tokens=350
                 )
                 return comp.choices[0].message.content
             except Exception:
                 continue
-    except Exception as e:
-        print(f"[Groq]: {e}")
+    except Exception:
+        pass
     return None
 
 async def ask_ai(user_prompt: str) -> tuple[str, list]:
-    prompt_lower = user_prompt.lower()
+    raw_response = ask_gemini(user_prompt)
+    if not raw_response:
+        raw_response = ask_groq(user_prompt)
 
-    if any(k in prompt_lower for k in ["bom dia", "briefing", "morning"]):
-        return generate_morning_briefing()
+    if raw_response:
+        return extract_cards_and_clean_text(raw_response)
 
-    # Roteamento inteligente com fallback duplo
-    res = ask_gemini(user_prompt)
-    if not res:
-        res = ask_groq(user_prompt)
+    return ("Senhor, verifiquei uma oscilação na rede neural. Aguardo novas instruções.", 
+            [{"badge": "STATUS", "title": "Alerta", "desc": "Rede neural em contingência."}])
 
-    if res:
-        # Cria uma janelinha holográfica central para a resposta
-        short_title = user_prompt.title()[:35]
-        cards = [{"badge": "ANÁLISE DE SISTEMA", "title": short_title, "desc": res[:180] + "..."}]
-        return res, cards
-
-    return "Senhor, verifiquei que a rede neural está operando em contingência.", []
-
-# Voz grave e solene idêntica à dublagem de cinema do vídeo
+# Síntese Bilíngue Inteligente (Inglês Britânico ou Português Grave)
 async def generate_speech_base64(text: str) -> str:
     try:
-        clean = text.replace("**", "").replace("*", "").replace("#", "")
-        # Modulação cinematográfica grave
-        communicate = edge_tts.Communicate(clean, voice="pt-BR-AntonioNeural", pitch="-4Hz", rate="-3%")
+        lang = detect_language(text)
+        clean = text.replace("**", "").replace("*", "").replace("#", "").strip()
+
+        if lang == "en":
+            # Voz britânica cinematográfica oficial do Jarvis
+            voice = "en-GB-RyanNeural"
+            speech_text = clean
+            pitch = "-2Hz"
+        else:
+            # Voz brasileira solene com fonética correta
+            voice = "pt-BR-NicolauNeural"
+            speech_text = clean
+            for pattern, replacement in PHONETIC_DICTIONARY.items():
+                speech_text = re.sub(pattern, replacement, speech_text, flags=re.IGNORECASE)
+            pitch = "-3Hz"
+
+        print(f"--> [Síntese]: {voice} | Idioma detectado: {lang.upper()}")
+        communicate = edge_tts.Communicate(speech_text, voice=voice, pitch=pitch, rate="-2%")
         audio_bytes = b""
         async for chunk in communicate.stream():
             if chunk["type"] == "audio":
                 audio_bytes += chunk["data"]
         return base64.b64encode(audio_bytes).decode("utf-8")
     except Exception as e:
-        print(f"[TTS]: {e}")
+        print(f"[TTS Error]: {e}")
         return None
 
 @app.api_route("/", methods=["GET", "HEAD"])
@@ -142,14 +189,14 @@ async def health():
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     
-    welcome_text = "Sistemas online. Interface holográfica e núcleo preditivo prontos, senhor."
+    welcome_text = "Sistemas online. Inteligência dinâmica e síntese bilíngue ativas, senhor."
     welcome_audio = await generate_speech_base64(welcome_text)
 
     await websocket.send_json({
         "sender": "JARVIS",
         "text": welcome_text,
         "audio": welcome_audio,
-        "cards": []
+        "cards": [{"badge": "SISTEMA", "title": "J.A.R.V.I.S. Ativo", "desc": "Todos os protocolos neurais sincronizados."}]
     })
 
     while True:
