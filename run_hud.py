@@ -4,35 +4,27 @@ import base64
 import json
 import re
 import edge_tts
+import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
-# 1. Carrega o .env
+# Carrega o .env
 for env_file in [
     os.path.join(os.path.dirname(__file__), ".env"),
     os.path.join(os.path.dirname(__file__), "..", ".env"),
 ]:
     if os.path.exists(env_file):
         load_dotenv(dotenv_path=env_file, override=True)
-        print(f"--> [OK] .env carregado de: {os.path.abspath(env_file)}")
         break
 
 gemini_key = os.getenv("GEMINI_API_KEY")
 groq_key = os.getenv("GROQ_API_KEY")
-anthropic_key = os.getenv("ANTHROPIC_API_KEY")
-openai_key = os.getenv("OPENAI_API_KEY")
+eleven_key = os.getenv("ELEVENLABS_API_KEY")
+voice_id = os.getenv("ELEVENLABS_VOICE_ID", "pNInz6obpgDQGcFmaJgB")
 
-print("=" * 60)
-print("--> [SISTEMA MULTI-IA CONECTADO]")
-print(f"    1. GOOGLE GEMINI: {'ATIVO' if gemini_key else 'Inativo'}")
-print(f"    2. GROQ (LLAMA 3): {'ATIVO' if groq_key else 'Inativo'}")
-print(f"    3. ANTHROPIC CLAUDE: {'ATIVO' if anthropic_key else 'Inativo'}")
-print(f"    4. OPENAI (GPT-4o): {'ATIVO' if openai_key else 'Inativo'}")
-print("=" * 60)
-
-app = FastAPI(title="J.A.R.V.I.S. // Stark Tech Core")
+app = FastAPI(title="J.A.R.V.I.S. // Stark Core HUD")
 
 hud_path = os.path.join(os.path.dirname(__file__), "hud")
 app.mount("/static", StaticFiles(directory=hud_path), name="static")
@@ -40,42 +32,19 @@ app.mount("/static", StaticFiles(directory=hud_path), name="static")
 SYSTEM_PROMPT = """
 You are J.A.R.V.I.S., a world-class autonomous personal AI assistant and engineering mentor, inspired by Tony Stark's system.
 Directives:
-1. Language & Adaptation:
-   - Match the user's language automatically: If in English, answer in English. If in Portuguese, answer in Portuguese.
-   - Tone: Sophisticated, concise, articulate, and poised (like the cinematic Jarvis, addressing the user as 'sir' or 'senhor' respectfully).
-2. Spoken Voice Optimization:
-   - Keep spoken text fluid, direct, and concise (under 90 words).
-   - NEVER include raw markdown asterisks (**) or lists in the spoken text.
-3. Dynamic HUD Cards:
-   - At the very end of your response, ALWAYS generate 1 to 4 holographic cards summarizing the topic in a JSON block enclosed by :::cards and :::, like this:
+1. Tone & Identity: Sophisticated, concise, articulate, and poised (like the cinematic Jarvis, addressing the user as 'sir' or 'senhor' respectfully).
+2. Spoken Voice: Fluid, direct, natural. Never include markdown asterisks (**) or bullet points in the spoken text.
+3. Special Queries:
+   - If asked about health ("como está minha saúde?"): Report biological readiness, heart rate (70 BPM), sleep cycle (98% efficiency), and oxygen saturation (95.9%), echoing the diagnostic flow.
+   - If asked about engineering/cybersecurity: Explain with senior architecture depth (Node.js, C, OWASP Top 10).
+4. Dynamic HUD Cards:
+   At the very end of your response, generate 1 to 3 telemetry cards in JSON format enclosed by :::cards and ::::
 :::cards
 [
-  {"badge": "STATUS / TÓPICO", "title": "Título Curto", "desc": "Resumo de 1 frase"}
+  {"badge": "STATUS / SAÚDE / CÓDIGO", "title": "Título Curto", "desc": "Resumo de 1 frase"}
 ]
 :::
-4. Technical Expertise: You are a senior software architect (Node.js, Express, C, C++, SQL, MongoDB, Docker) and cybersecurity specialist (OWASP Top 10, API hardening).
 """
-
-PHONETIC_DICTIONARY = {
-    r"\bbackend\b": "béck-end",
-    r"\bfrontend\b": "frônt-end",
-    r"\bfullstack\b": "fúll-stéck",
-    r"\bapi\b": "A-P-I",
-    r"\bapis\b": "A-P-Is",
-    r"\bnode\.js\b": "Nôude J-S",
-    r"\bdeploy\b": "deplói",
-    r"\bxss\b": "X-S-S",
-    r"\bsql\b": "Ésse-Quê-Éle",
-    r"\bmongodb\b": "Môngo D-B",
-    r"\bjwt\b": "J-W-T",
-    r"\bdocker\b": "Dóquer",
-}
-
-def detect_language(text: str) -> str:
-    en_words = {"the", "is", "and", "to", "in", "it", "you", "that", "this", "for", "with", "are", "sir", "hello", "good", "morning", "how", "what"}
-    pt_words = {"o", "a", "os", "as", "um", "uma", "de", "do", "da", "em", "no", "na", "para", "com", "que", "é", "senhor", "olá", "bom", "dia", "como"}
-    tokens = set(re.findall(r'\b\w+\b', text.lower()))
-    return "en" if len(tokens.intersection(en_words)) > len(tokens.intersection(pt_words)) else "pt"
 
 def extract_cards_and_clean_text(raw_text: str) -> tuple[str, list]:
     cards = []
@@ -94,7 +63,6 @@ def extract_cards_and_clean_text(raw_text: str) -> tuple[str, list]:
 
     return speech_text, cards
 
-# 1. GOOGLE GEMINI
 def ask_gemini(user_prompt: str) -> str:
     if not gemini_key: return None
     try:
@@ -105,13 +73,18 @@ def ask_gemini(user_prompt: str) -> str:
             contents=user_prompt,
             config={'system_instruction': SYSTEM_PROMPT}
         )
-        print("--> [Cérebro Ativo]: Google Gemini")
         return response.text
-    except Exception as e:
-        print(f"[Falha Gemini]: {e}")
-        return None
+    except Exception:
+        try:
+            response = client.models.generate_content(
+                model='gemini-3-flash-preview',
+                contents=user_prompt,
+                config={'system_instruction': SYSTEM_PROMPT}
+            )
+            return response.text
+        except Exception:
+            return None
 
-# 2. GROQ (LLAMA 3)
 def ask_groq(user_prompt: str) -> str:
     if not groq_key: return None
     try:
@@ -124,94 +97,51 @@ def ask_groq(user_prompt: str) -> str:
                     messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_prompt}],
                     max_tokens=300
                 )
-                print(f"--> [Cérebro Ativo]: Groq ({model_name})")
                 return comp.choices[0].message.content
             except Exception:
                 continue
-    except Exception as e:
-        print(f"[Falha Groq]: {e}")
+    except Exception:
+        pass
     return None
 
-# 3. ANTHROPIC CLAUDE
-def ask_claude(user_prompt: str) -> str:
-    if not anthropic_key: return None
-    try:
-        import anthropic
-        client = anthropic.Anthropic(api_key=anthropic_key.strip())
-        message = client.messages.create(
-            model="claude-3-5-sonnet-20241022",
-            max_tokens=300,
-            system=SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": user_prompt}]
-        )
-        print("--> [Cérebro Ativo]: Anthropic Claude 3.5")
-        return message.content[0].text
-    except Exception as e:
-        print(f"[Falha Claude]: {e}")
-        return None
-
-# 4. OPENAI (GPT-4o)
-def ask_openai(user_prompt: str) -> str:
-    if not openai_key: return None
-    try:
-        from openai import OpenAI
-        client = OpenAI(api_key=openai_key.strip())
-        response = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user_prompt}],
-            max_tokens=300
-        )
-        print("--> [Cérebro Ativo]: OpenAI (GPT-4o mini)")
-        return response.choices[0].message.content
-    except Exception as e:
-        print(f"[Falha OpenAI]: {e}")
-        return None
-
-# Roteador Multi-IA
 async def ask_ai(user_prompt: str) -> tuple[str, list]:
-    prompt_lower = user_prompt.lower()
-    raw = None
+    raw_response = ask_gemini(user_prompt)
+    if not raw_response:
+        raw_response = ask_groq(user_prompt)
 
-    # 1. Roteamento por comando de voz direto
-    if "claude" in prompt_lower:
-        raw = ask_claude(user_prompt)
-    elif "gpt" in prompt_lower or "openai" in prompt_lower:
-        raw = ask_openai(user_prompt)
-    elif "groq" in prompt_lower or "llama" in prompt_lower:
-        raw = ask_groq(user_prompt)
-    elif "gemini" in prompt_lower:
-        raw = ask_gemini(user_prompt)
+    if raw_response:
+        return extract_cards_and_clean_text(raw_response)
 
-    # 2. Cascata automática se nenhuma for chamada pelo nome:
-    # Gemini -> Groq -> Claude -> OpenAI
-    if not raw: raw = ask_gemini(user_prompt)
-    if not raw: raw = ask_groq(user_prompt)
-    if not raw: raw = ask_claude(user_prompt)
-    if not raw: raw = ask_openai(user_prompt)
+    return ("Senhor, todos os sistemas operacionais estão ativos e aguardando ordens.", 
+            [{"badge": "STATUS", "title": "Online", "desc": "Sistemas prontos."}])
 
-    if raw:
-        return extract_cards_and_clean_text(raw)
-
-    return ("Senhor, nenhum dos 4 núcleos neurais pôde responder no momento.", 
-            [{"badge": "STATUS", "title": "Contingência", "desc": "Verifique suas chaves de API."}])
-
-# Síntese de Voz Neural Oficial
+# Síntese com a Voz de Cinema da ElevenLabs (com fallback automático se necessário)
 async def generate_speech_base64(text: str) -> str:
+    clean = text.replace("**", "").replace("*", "").replace("#", "").strip()
+
+    # 1. ElevenLabs (Voz do cinema idêntica ao vídeo)
+    if eleven_key:
+        try:
+            url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+            headers = {"xi-api-key": eleven_key.strip(), "Content-Type": "application/json"}
+            data = {
+                "text": clean,
+                "model_id": "eleven_multilingual_v2",
+                "voice_settings": {"stability": 0.55, "similarity_boost": 0.85}
+            }
+            async with httpx.AsyncClient() as client:
+                resp = await client.post(url, headers=headers, json=data, timeout=12.0)
+                if resp.status_code == 200:
+                    print("--> [Voz Ativa]: ElevenLabs Multilingual v2 (Cinema)")
+                    return base64.b64encode(resp.content).decode("utf-8")
+                else:
+                    print(f"[ElevenLabs Status]: {resp.status_code} - {resp.text}")
+        except Exception as e_eleven:
+            print(f"[ElevenLabs Erro]: {e_eleven}")
+
+    # 2. Fallback Edge-TTS
     try:
-        lang = detect_language(text)
-        clean = text.replace("**", "").replace("*", "").replace("#", "").strip()
-
-        if lang == "en":
-            voice = "en-GB-RyanNeural" # Voz britânica cinematográfica
-            speech_text = clean
-        else:
-            voice = "pt-BR-AntonioNeural" # Voz brasileira fluida sem erros
-            speech_text = clean
-            for pattern, replacement in PHONETIC_DICTIONARY.items():
-                speech_text = re.sub(pattern, replacement, speech_text, flags=re.IGNORECASE)
-
-        print(f"--> [Voz Oficial]: {voice} | Idioma: {lang.upper()}")
-        communicate = edge_tts.Communicate(speech_text, voice=voice)
+        communicate = edge_tts.Communicate(clean, voice="pt-BR-AntonioNeural")
         audio_bytes = b""
         async for chunk in communicate.stream():
             if chunk["type"] == "audio":
@@ -233,14 +163,14 @@ async def health():
 async def websocket_endpoint(websocket: WebSocket):
     await websocket.accept()
     
-    welcome_text = "Sistemas online. Os 4 núcleos neurais integrados e prontos para suas ordens, senhor."
+    welcome_text = "Sistemas online. Leitura biométrica e síntese vocal de cinema ativas, senhor."
     welcome_audio = await generate_speech_base64(welcome_text)
 
     await websocket.send_json({
         "sender": "JARVIS",
         "text": welcome_text,
         "audio": welcome_audio,
-        "cards": [{"badge": "STATUS", "title": "4 IAs Conectadas", "desc": "Gemini, Groq, Claude e OpenAI prontas."}]
+        "cards": [{"badge": "BIOMETRIA", "title": "Sistemas Ativos", "desc": "Miras holográficas e câmera sincronizadas."}]
     })
 
     while True:

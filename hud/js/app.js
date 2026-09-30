@@ -5,34 +5,44 @@ const commandInput = document.getElementById('command-input');
 const sendBtn = document.getElementById('send-btn');
 const micBtn = document.getElementById('mic-btn');
 const modePill = document.getElementById('hud-mode');
-const capsuleSub = document.getElementById('capsule-sub');
-const capsuleTitle = document.getElementById('capsule-title');
-const cardsStage = document.getElementById('cards-stage');
+const panelTag = document.getElementById('panel-tag');
+const panelTitle = document.getElementById('panel-title');
+const panelDesc = document.getElementById('panel-desc');
 
-// 🎵 TRILHA SONORA AMBIENTE SCI-FI (Sintetizador Web Audio API)
+// Ativar Webcam no Centro do Anel
+async function initUserCamera() {
+  const video = document.getElementById('user-camera');
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 400, height: 400 } });
+      video.srcObject = stream;
+    } catch (e) {
+      console.warn("Câmera não autorizada ou indisponível:", e);
+    }
+  }
+}
+window.addEventListener('load', initUserCamera);
+
+// 🎵 Trilha Sonora Sci-Fi Contínua de Fundo
 let audioCtx = null;
 let bgMusicGain = null;
 let bgOscillators = [];
 
 function initAudioSystem() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 }
 
-// Inicia a música ambiente suave estilo filme
 function startBackgroundMusic() {
   try {
     initAudioSystem();
-    if (bgOscillators.length > 0) return; // Já tocando
+    if (bgOscillators.length > 0) return;
 
     bgMusicGain = audioCtx.createGain();
     bgMusicGain.gain.setValueAtTime(0.01, audioCtx.currentTime);
-    bgMusicGain.gain.exponentialRampToValueAtTime(0.07, audioCtx.currentTime + 2.0); // Volume suave de fundo
+    bgMusicGain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 1.5);
     bgMusicGain.connect(audioCtx.destination);
 
-    // Acorde atmosférico sci-fi suave (Frequências harmônicas profundas)
-    const freqs = [65.41, 98.00, 130.81, 196.00]; // C2, G2, C3, G3
+    const freqs = [65.41, 98.00, 130.81, 196.00];
     freqs.forEach(f => {
       const osc = audioCtx.createOscillator();
       osc.type = 'sine';
@@ -44,70 +54,74 @@ function startBackgroundMusic() {
   } catch (e) {}
 }
 
-// Diminui suavemente e encerra a música
 function stopBackgroundMusic() {
   try {
     if (bgMusicGain && audioCtx) {
-      bgMusicGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 3.0);
+      bgMusicGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.5);
       setTimeout(() => {
-        bgOscillators.forEach(o => {
-          try { o.stop(); } catch(e){}
-        });
+        bgOscillators.forEach(o => { try { o.stop(); } catch(e){} });
         bgOscillators = [];
-      }, 3000);
+      }, 2500);
     }
   } catch (e) {}
 }
 
-function playTechChime() {
-  try {
-    initAudioSystem();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(1760, audioCtx.currentTime + 0.12);
-    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.12);
-  } catch (e) {}
-}
-
-function updateCapsule(sub, title) {
-  if (capsuleSub) capsuleSub.textContent = sub;
-  if (capsuleTitle) capsuleTitle.textContent = title;
-}
-
-// Janelinhas animadas que surgem ao som da música
-function renderWindows(cards) {
-  if (!cardsStage || !cards || cards.length === 0) return;
-  cardsStage.innerHTML = '';
-  cards.forEach((card, index) => {
-    setTimeout(() => {
-      playTechChime();
-      const win = document.createElement('div');
-      win.className = 'hud-window active';
-      win.innerHTML = `
-        <div class="window-header">${card.badge || 'STATUS'}</div>
-        <div class="window-title">${card.title}</div>
-        <div class="window-desc">${card.desc}</div>
-      `;
-      cardsStage.appendChild(win);
-      setTimeout(() => win.classList.remove('active'), 2500);
-    }, index * 1200);
+function animateWaveBars(active) {
+  const bars = document.querySelectorAll('.audio-wave-bars span');
+  bars.forEach(b => {
+    b.style.height = active ? (Math.random() * 14 + 3) + 'px' : '4px';
   });
+}
+let waveInterval = null;
+
+function setMode(mode) {
+  if (!modePill) return;
+  if (mode === 'SPEAKING') {
+    modePill.innerHTML = '[ F A L A N D O ]';
+    modePill.style.borderColor = '#00d4ff';
+    modePill.style.color = '#00d4ff';
+    if (!waveInterval) waveInterval = setInterval(() => animateWaveBars(true), 150);
+  } else if (mode === 'LISTENING') {
+    modePill.innerHTML = '[ O U V I N D O ]';
+    modePill.style.borderColor = '#ff0055';
+    modePill.style.color = '#ff0055';
+  } else {
+    modePill.innerHTML = '[ E M &nbsp; E S P E R A ]';
+    modePill.style.borderColor = 'rgba(0, 212, 255, 0.4)';
+    modePill.style.color = '#00d4ff';
+    if (waveInterval) { clearInterval(waveInterval); waveInterval = null; animateWaveBars(false); }
+  }
+}
+
+// Acende os widgets conforme o assunto
+function highlightWidget(topic) {
+  document.querySelectorAll('.stark-widget').forEach(w => w.classList.remove('active'));
+  const t = topic.toLowerCase();
+  if (t.includes('coração') || t.includes('cardíaco') || t.includes('heart') || t.includes('bpm')) {
+    document.getElementById('widget-heart').classList.add('active');
+  } else if (t.includes('oxigênio') || t.includes('respiração') || t.includes('oxy') || t.includes('saturação')) {
+    document.getElementById('widget-oxy').classList.add('active');
+  } else if (t.includes('sono') || t.includes('cognitivo') || t.includes('mente') || t.includes('eficiência')) {
+    document.getElementById('widget-mind').classList.add('active');
+  } else {
+    document.querySelectorAll('.stark-widget').forEach(w => w.classList.add('active'));
+  }
 }
 
 function playAudioResponse(base64Audio, text, cards) {
-  startBackgroundMusic(); // Inicia a trilha sonora de fundo
+  startBackgroundMusic();
 
   if (cards && cards.length > 0) {
-    renderWindows(cards);
+    panelTag.textContent = '/// ' + (cards[0].badge || 'TELEMETRIA');
+    panelTitle.textContent = cards[0].title;
+    panelDesc.textContent = cards[0].desc;
+    highlightWidget(cards[0].badge + ' ' + cards[0].title + ' ' + cards[0].desc);
+  } else {
+    panelTag.textContent = '/// RESPOSTA OPERACIONAL';
+    panelTitle.textContent = 'Análise Concluída';
+    panelDesc.textContent = text;
+    highlightWidget(text);
   }
-  updateCapsule('TRANSMISSÃO DE ÁUDIO', text);
 
   if (base64Audio) {
     const audio = new Audio("data:audio/mp3;base64," + base64Audio);
@@ -118,30 +132,11 @@ function playAudioResponse(base64Audio, text, cards) {
     audio.onended = () => {
       setMode('IDLE');
       if (window.setOrbState) window.setOrbState('IDLE');
-      stopBackgroundMusic(); // Desliga a música suavemente no fim
-    };
-    audio.play().catch(() => {
       stopBackgroundMusic();
-    });
+    };
+    audio.play().catch(() => stopBackgroundMusic());
   } else {
     stopBackgroundMusic();
-  }
-}
-
-function setMode(mode) {
-  if (!modePill) return;
-  if (mode === 'SPEAKING') {
-    modePill.innerHTML = '[ F A L A N D O ]';
-    modePill.style.borderColor = '#00d4ff';
-    modePill.style.color = '#00d4ff';
-  } else if (mode === 'LISTENING') {
-    modePill.innerHTML = '[ O U V I N D O ]';
-    modePill.style.borderColor = '#ff0055';
-    modePill.style.color = '#ff0055';
-  } else {
-    modePill.innerHTML = '[ E M &nbsp; E S P E R A ]';
-    modePill.style.borderColor = 'rgba(0, 212, 255, 0.4)';
-    modePill.style.color = '#00d4ff';
   }
 }
 
@@ -153,8 +148,9 @@ socket.onmessage = (event) => {
 function sendCommand() {
   const text = commandInput.value.trim();
   if (text && socket.readyState === WebSocket.OPEN) {
-    playTechChime();
-    updateCapsule('PROCESSANDO COMANDO', text);
+    panelTag.textContent = '/// COMANDO ENVIADO';
+    panelTitle.textContent = 'Processando...';
+    panelDesc.textContent = text;
     socket.send(JSON.stringify({ text }));
     commandInput.value = '';
     setMode('LISTENING');
@@ -169,7 +165,7 @@ if (commandInput) {
   });
 }
 
-// MICROFONE MULTIPLATAFORMA
+// Microfone
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recognition = null;
 let isListening = false;
@@ -182,9 +178,10 @@ if (SpeechRecognition) {
 
   recognition.onstart = () => {
     isListening = true;
-    playTechChime();
     setMode('LISTENING');
-    updateCapsule('MICROFONE ATIVO', 'Ouvindo suas instruções, senhor...');
+    panelTag.textContent = '/// ESCUTA ATIVA';
+    panelTitle.textContent = 'Ouvindo...';
+    panelDesc.textContent = 'Fale seu comando próximo ao microfone, senhor.';
     if (window.setOrbState) window.setOrbState('LISTENING');
     if (micBtn) micBtn.style.background = "#ff0055";
   };
@@ -207,8 +204,8 @@ function resetMicUI() {
 }
 
 async function handleMicToggle() {
+  initAudioSystem();
   try {
-    initAudioSystem();
     await navigator.mediaDevices.getUserMedia({ audio: true });
     if (recognition) {
       if (!isListening) recognition.start();
