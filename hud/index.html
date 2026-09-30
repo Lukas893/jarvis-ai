@@ -3,44 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>J.A.R.V.I.S. // Unified HUD</title>
+  <title>J.A.R.V.I.S. // Stark Tech Core</title>
   <link rel="stylesheet" href="/static/css/style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-  <div class="hud-container">
-    <!-- Cabeçalho -->
-    <header class="hud-header">
-      <div class="logo">
-        J.A.R.V.I.S.
-        <span class="sub">v2.0 // PREDITIVE SYSTEM</span>
-      </div>
-      <div id="status" class="status-indicator">ONLINE</div>
+  <div class="hud-fullscreen">
+    <!-- Top Bar Futurista -->
+    <header class="hud-topbar">
+      <div class="hud-tag">SISTEMA: J.A.R.V.I.S. // v3.0</div>
+      <div id="hud-mode" class="hud-status-pill">[ E M &nbsp; E S P E R A ]</div>
+      <div class="hud-telemetry" id="hud-telemetry">NÚCLEOS ATIVOS: ONLINE</div>
     </header>
 
-    <!-- Área Principal: Anel de Ondas e Cards Flutuantes -->
-    <main class="hud-main">
-      <div id="hud-mode" class="hud-mode-pill">[ E M &nbsp; E S P E R A ]</div>
+    <!-- Centro da Tela: Ondas Azuis + Janelinhas Flutuantes -->
+    <main class="hud-stage">
       <div id="canvas-container"></div>
-      
-      <!-- Container dos Cards Dinâmicos do Vídeo -->
-      <div id="briefing-cards" class="briefing-cards-container"></div>
 
-      <div class="controls-hint">
-        PRESSIONE <span class="key">[Z]</span> OU TOQUE NO <span class="key">🎤</span> PARA FALAR
+      <!-- Cápsula Central de Status/Legenda do Vídeo -->
+      <div id="status-capsule" class="status-capsule">
+        <span class="capsule-sub" id="capsule-sub">SISTEMAS PRONTOS</span>
+        <div class="capsule-title" id="capsule-title">Às suas ordens, senhor.</div>
       </div>
+
+      <!-- Área Onde Abrem as "Janelinhas" Conforme Ele Fala -->
+      <div id="cards-stage" class="cards-stage"></div>
     </main>
 
-    <!-- Terminal Lateral (Adaptável ao Celular) -->
-    <aside class="hud-log">
-      <div class="log-header">TERMINAL DE COMANDO</div>
-      <div id="chat-messages" class="messages-container"></div>
-      <div class="input-area">
-        <input type="text" id="command-input" placeholder="Comando por voz ou texto..." />
-        <button id="mic-btn" class="touch-btn" title="Falar">🎤</button>
-        <button id="send-btn" class="touch-btn">ENVIAR</button>
+    <!-- Barra de Comando Flutuante Centralizada na Parte Inferior -->
+    <footer class="hud-footer">
+      <div class="input-glass-bar">
+        <button id="mic-btn" class="mic-glow-btn" title="Falar">🎤</button>
+        <input type="text" id="command-input" placeholder="Fale ou digite um comando, senhor..." autocomplete="off" />
+        <button id="send-btn" class="send-glow-btn">ENVIAR</button>
       </div>
-    </aside>
+    </footer>
   </div>
 
   <script src="/static/js/orb_3d.js"></script>

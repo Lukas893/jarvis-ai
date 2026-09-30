@@ -7,286 +7,249 @@
 }
 
 body {
-  background-color: #03060f;
+  background-color: #020409;
   color: #00d4ff;
   height: 100vh;
+  width: 100vw;
   overflow: hidden;
   position: relative;
 }
 
-/* Fundo com grid cibernético sutil */
+/* Malha de grid tecnológico do monitor */
 body::before {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
   background-image: 
-    linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+  background-size: 50px 50px;
   pointer-events: none;
 }
 
-.hud-container {
-  display: grid;
-  grid-template-rows: 60px minmax(0, 1fr);
-  grid-template-columns: 1fr 420px;
+.hud-fullscreen {
+  display: flex;
+  flex-direction: column;
   height: 100vh;
-  max-height: 100vh;
-  padding: 20px;
-  gap: 20px;
+  width: 100vw;
+  padding: 20px 30px;
   position: relative;
   z-index: 1;
 }
 
-.hud-header {
-  grid-column: 1 / -1;
+/* Barra Superior */
+.hud-topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(0, 212, 255, 0.2);
-  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(0, 212, 255, 0.15);
+  padding-bottom: 12px;
 }
 
-.logo {
-  font-size: 20px;
-  font-weight: bold;
+.hud-tag {
+  font-size: 13px;
   letter-spacing: 3px;
   color: #fff;
-  text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.6);
 }
 
-.logo .sub {
-  font-size: 11px;
+.hud-status-pill {
+  font-size: 13px;
+  letter-spacing: 5px;
   color: #00d4ff;
-  letter-spacing: 1.5px;
-  margin-left: 10px;
-}
-
-.status-indicator {
-  font-size: 11px;
-  background: rgba(0, 212, 255, 0.1);
-  padding: 5px 14px;
-  border: 1px solid #00d4ff;
-  border-radius: 4px;
-  letter-spacing: 1px;
-  color: #00d4ff;
+  background: rgba(0, 212, 255, 0.08);
+  border: 1px solid rgba(0, 212, 255, 0.4);
+  padding: 6px 24px;
+  border-radius: 20px;
+  box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
   transition: all 0.3s ease;
 }
 
-.hud-main {
+.hud-telemetry {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: rgba(0, 212, 255, 0.7);
+}
+
+/* Palco Central */
+.hud-stage {
+  flex: 1;
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 0;
 }
 
-.hud-mode-pill {
-  position: absolute;
-  top: 15px;
-  font-size: 13px;
-  letter-spacing: 4px;
-  color: #00d4ff;
-  background: rgba(0, 212, 255, 0.08);
-  border: 1px solid rgba(0, 212, 255, 0.3);
-  padding: 6px 18px;
-  border-radius: 20px;
-  text-transform: uppercase;
-  z-index: 10;
-  transition: all 0.3s ease;
-}
-
 #canvas-container {
-  width: 100%;
-  height: 100%;
-}
-
-.controls-hint {
   position: absolute;
-  bottom: 15px;
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  color: rgba(255, 255, 255, 0.5);
+  top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 2;
 }
 
-.key {
-  color: #00d4ff;
-  font-weight: bold;
-}
-
-/* CARDS DINÂMICOS DO BRIEFING */
-.briefing-cards-container {
+/* Cápsula de Legenda/Status central */
+.status-capsule {
   position: absolute;
-  bottom: 60px;
-  display: flex;
-  gap: 12px;
-  max-width: 90%;
-  overflow-x: auto;
-  padding: 10px;
-  z-index: 15;
-}
-
-.briefing-cards-container::-webkit-scrollbar {
-  height: 4px;
-}
-.briefing-cards-container::-webkit-scrollbar-thumb {
-  background: rgba(0, 212, 255, 0.4);
-  border-radius: 2px;
-}
-
-.hud-card {
-  background: rgba(5, 18, 38, 0.85);
+  top: 15%;
+  z-index: 10;
+  text-align: center;
+  background: rgba(4, 15, 32, 0.75);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(0, 212, 255, 0.35);
-  box-shadow: 0 0 15px rgba(0, 212, 255, 0.15);
-  border-radius: 6px;
-  padding: 12px 16px;
-  min-width: 220px;
-  max-width: 260px;
-  animation: cardIn 0.5s ease-out;
+  padding: 10px 28px;
+  border-radius: 8px;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.15);
+  max-width: 600px;
+  animation: fadeIn 0.4s ease;
 }
 
-@keyframes cardIn {
-  from { opacity: 0; transform: translateY(20px) scale(0.95); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.hud-card .card-badge {
-  font-size: 9px;
-  letter-spacing: 1.5px;
+.capsule-sub {
+  font-size: 10px;
+  letter-spacing: 3px;
   color: #00d4ff;
-  border-bottom: 1px solid rgba(0, 212, 255, 0.2);
-  padding-bottom: 4px;
-  margin-bottom: 8px;
   display: block;
-}
-
-.hud-card .card-title {
-  font-size: 13px;
-  color: #fff;
-  font-weight: bold;
   margin-bottom: 4px;
+  text-transform: uppercase;
 }
 
-.hud-card .card-desc {
-  font-size: 11px;
-  color: #a8d5e5;
+.capsule-title {
+  font-size: 14px;
+  color: #fff;
   line-height: 1.4;
 }
 
-/* TERMINAL LATERAL */
-.hud-log {
-  background: rgba(6, 14, 28, 0.9);
-  border: 1px solid rgba(0, 212, 255, 0.25);
-  border-radius: 6px;
+/* AS JANELINHAS FLUTUANTES (CARDS DO VÍDEO) */
+.cards-stage {
+  position: absolute;
+  bottom: 25px;
   display: flex;
-  flex-direction: column;
-  padding: 15px;
-  min-height: 0;
-  height: 100%;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+  gap: 16px;
+  max-width: 95%;
+  overflow-x: auto;
+  padding: 15px 5px;
+  z-index: 12;
+  justify-content: center;
 }
 
-.log-header {
-  font-size: 12px;
-  border-bottom: 1px solid rgba(0, 212, 255, 0.2);
-  padding-bottom: 8px;
-  margin-bottom: 10px;
-  letter-spacing: 1.5px;
+.cards-stage::-webkit-scrollbar { height: 4px; }
+.cards-stage::-webkit-scrollbar-thumb { background: rgba(0, 212, 255, 0.4); border-radius: 2px; }
+
+.hud-window {
+  background: rgba(5, 18, 38, 0.88);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 212, 255, 0.45);
+  box-shadow: 0 0 25px rgba(0, 212, 255, 0.2);
+  border-radius: 8px;
+  padding: 16px 20px;
+  min-width: 250px;
+  max-width: 320px;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  animation: windowPop 0.5s ease-out;
+}
+
+@keyframes windowPop {
+  0% { opacity: 0; transform: translateY(40px) scale(0.85); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.hud-window.active {
+  border-color: #00ffff;
+  box-shadow: 0 0 35px rgba(0, 255, 255, 0.4);
+  transform: translateY(-8px) scale(1.03);
+}
+
+.hud-window .window-header {
+  font-size: 10px;
+  letter-spacing: 2px;
   color: #00d4ff;
+  border-bottom: 1px solid rgba(0, 212, 255, 0.25);
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  text-transform: uppercase;
 }
 
-.messages-container {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-right: 6px;
-}
-
-.messages-container::-webkit-scrollbar {
-  width: 5px;
-}
-.messages-container::-webkit-scrollbar-thumb {
-  background: rgba(0, 212, 255, 0.3);
-  border-radius: 3px;
-}
-
-.msg {
-  font-size: 12.5px;
-  line-height: 1.5;
-  word-break: break-word;
-}
-.msg.jarvis { color: #00d4ff; }
-.msg.user { color: #e0aaff; text-align: right; }
-
-.input-area {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(0, 212, 255, 0.15);
-}
-
-input {
-  flex: 1;
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(0, 212, 255, 0.3);
-  color: #fff;
-  padding: 10px 12px;
-  border-radius: 4px;
-  outline: none;
-  font-size: 13px;
-}
-input:focus {
-  border-color: #00d4ff;
-  box-shadow: 0 0 10px rgba(0, 212, 255, 0.25);
-}
-
-.touch-btn {
-  background: #00d4ff;
-  color: #03060f;
-  border: none;
-  padding: 10px 14px;
+.hud-window .window-title {
+  font-size: 14px;
+  color: #ffffff;
   font-weight: bold;
-  border-radius: 4px;
-  cursor: pointer;
+  margin-bottom: 6px;
+}
+
+.hud-window .window-desc {
+  font-size: 12px;
+  color: #c0e6f5;
+  line-height: 1.5;
+}
+
+/* Barra de Comando Inferior Centralizada */
+.hud-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 10px;
+  z-index: 20;
+}
+
+.input-glass-bar {
+  display: flex;
+  align-items: center;
+  background: rgba(6, 16, 32, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 212, 255, 0.35);
+  box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+  border-radius: 30px;
+  padding: 6px 14px;
+  width: 100%;
+  max-width: 650px;
+  gap: 10px;
+}
+
+.input-glass-bar input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
   font-size: 13px;
+  padding: 8px;
+}
+
+.mic-glow-btn {
+  background: #7b2cbf;
+  border: none;
+  color: #fff;
+  font-size: 18px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(123, 44, 191, 0.5);
   transition: all 0.2s ease;
 }
-.touch-btn:active { transform: scale(0.95); }
-#mic-btn { background: #7b2cbf; color: #fff; font-size: 16px; width: 44px; }
+.mic-glow-btn:hover { transform: scale(1.05); }
 
-/* 📱 RESPONSIVIDADE TOTAL PARA CELULAR */
+.send-glow-btn {
+  background: #00d4ff;
+  border: none;
+  color: #020409;
+  font-weight: bold;
+  font-size: 12px;
+  padding: 8px 18px;
+  border-radius: 20px;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+
+/* Responsividade Celular */
 @media (max-width: 768px) {
-  body {
-    overflow: auto;
-  }
-  .hud-container {
-    grid-template-columns: 1fr;
-    grid-template-rows: 50px 220px 1fr;
-    height: 100vh;
-    padding: 10px;
-    gap: 10px;
-  }
-  .hud-header { font-size: 14px; padding-bottom: 5px; }
-  .logo { font-size: 16px; }
-  .logo .sub { display: none; }
-  .hud-main { height: 220px; }
-  .controls-hint { display: none; }
-  .briefing-cards-container {
+  .hud-fullscreen { padding: 12px; }
+  .hud-tag { font-size: 11px; }
+  .hud-status-pill { font-size: 11px; padding: 4px 14px; }
+  .hud-telemetry { display: none; }
+  .status-capsule { top: 10%; max-width: 90%; }
+  .cards-stage {
+    justify-content: flex-start;
     bottom: 10px;
-    max-width: 95%;
   }
-  .hud-card { min-width: 180px; padding: 8px 12px; }
-  .hud-log {
-    height: 100%;
-    min-height: 280px;
-  }
-  input { font-size: 14px; padding: 12px; }
-  .touch-btn { padding: 12px 16px; font-size: 14px; }
-  #mic-btn { width: 50px; font-size: 20px; }
+  .hud-window { min-width: 220px; }
+  .input-glass-bar { max-width: 100%; }
 }
