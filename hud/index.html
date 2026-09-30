@@ -2,31 +2,43 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <title>J.A.R.V.I.S. // System HUD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>J.A.R.V.I.S. // Unified HUD</title>
   <link rel="stylesheet" href="/static/css/style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
   <div class="hud-container">
+    <!-- Cabeçalho -->
     <header class="hud-header">
-      <div class="logo">J.A.R.V.I.S. <span class="sub">v1.0 // PREDITIVE SYSTEM</span></div>
+      <div class="logo">
+        J.A.R.V.I.S.
+        <span class="sub">v2.0 // PREDITIVE SYSTEM</span>
+      </div>
       <div id="status" class="status-indicator">ONLINE</div>
     </header>
 
+    <!-- Área Principal: Anel de Ondas e Cards Flutuantes -->
     <main class="hud-main">
+      <div id="hud-mode" class="hud-mode-pill">[ E M &nbsp; E S P E R A ]</div>
       <div id="canvas-container"></div>
+      
+      <!-- Container dos Cards Dinâmicos do Vídeo -->
+      <div id="briefing-cards" class="briefing-cards-container"></div>
+
       <div class="controls-hint">
-        CLIQUE NO BOTÃO <span class="key">🎤</span> OU APERTE <span class="key">[Z]</span> PARA FALAR
+        PRESSIONE <span class="key">[Z]</span> OU TOQUE NO <span class="key">🎤</span> PARA FALAR
       </div>
     </main>
 
+    <!-- Terminal Lateral (Adaptável ao Celular) -->
     <aside class="hud-log">
       <div class="log-header">TERMINAL DE COMANDO</div>
       <div id="chat-messages" class="messages-container"></div>
       <div class="input-area">
-        <input type="text" id="command-input" placeholder="Digite uma instrução..." />
-        <button id="mic-btn" style="background: #7b2cbf; color: #fff; font-size: 16px; width: 44px; cursor: pointer;">🎤</button>
-        <button id="send-btn">ENVIAR</button>
+        <input type="text" id="command-input" placeholder="Comando por voz ou texto..." />
+        <button id="mic-btn" class="touch-btn" title="Falar">🎤</button>
+        <button id="send-btn" class="touch-btn">ENVIAR</button>
       </div>
     </aside>
   </div>
