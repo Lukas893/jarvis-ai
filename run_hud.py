@@ -61,9 +61,7 @@ connectors_dir = Path.home() / ".openjarvis" / "connectors"
 # ═══════════════════════════════════════════════════════════════
 # 2. DIRETRIZES DA PERSONA J.A.R.V.I.S.
 # ═══════════════════════════════════════════════════════════════
-# ═══════════════════════════════════════════════════════════════
-# 2. DIRETRIZES DA PERSONA J.A.R.V.I.S.
-# ═══════════════════════════════════════════════════════════════
+
 SYSTEM_PROMPT = """
 Você é o J.A.R.V.I.S., o assistente de inteligência artificial de Lukas, sofisticado, leal e extremamente direto.
 
@@ -133,76 +131,53 @@ def get_google_connector(service: str) -> Optional[Dict[str, Any]]:
 # 5. CÉREBRO MULTI-IA (GEMINI, GROQ, OPENAI, CLAUDE, OLLAMA)
 # ═══════════════════════════════════════════════════════════════
 
-# IA 1: Google Gemini
+# IA 1: Google Gemini (Modelo Oficial: gemini-2.0-flash)
 def ask_gemini(user_prompt: str) -> Optional[str]:
     if not gemini_key:
         return None
     try:
         from google import genai
         client = genai.Client(api_key=gemini_key)
-        for model in ["gemini-2.5-flash", "gemini-1.5-flash"]:
-            try:
-                response = client.models.generate_content(
-                    model=model,
-                    contents=user_prompt,
-                    config={"system_instruction": SYSTEM_PROMPT},
-                )
-                if response and response.text:
-                    logger.info("--> [Resposta via Gemini: %s]", model)
-                    return response.text.strip()
-            except Exception:
-                continue
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=user_prompt,
+            config={"system_instruction": SYSTEM_PROMPT},
+        )
+        if response and response.text:
+            logger.info("--> [Resposta via Gemini 2.0 Flash]")
+            return response.text.strip()
     except Exception as e:
-        logger.debug("Gemini indisponível: %s", e)
+        logger.warning("Gemini 2.0 Flash erro: %s", e)
     return None
 
-# IA 2: Groq (Llama 3.1 Ultrarrápido)
+# IA 2: Groq (Llama 3.3 / Llama 3.1)
 def ask_groq(user_prompt: str) -> Optional[str]:
     if not groq_key:
         return None
     try:
         from groq import Groq
         client = Groq(api_key=groq_key)
-        comp = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
-            ],
-            max_tokens=350,
-            temperature=0.7,
-        )
-        if comp.choices and comp.choices[0].message.content:
-            logger.info("--> [Resposta via Groq Llama-3.1]")
-            return comp.choices[0].message.content.strip()
+        for model in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]:
+            try:
+                comp = client.chat.completions.create(
+                    model=model,
+                    messages=[
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    max_tokens=350,
+                    temperature=0.7,
+                )
+                if comp.choices and comp.choices[0].message.content:
+                    logger.info("--> [Resposta via Groq: %s]", model)
+                    return comp.choices[0].message.content.strip()
+            except Exception:
+                continue
     except Exception as e:
-        logger.debug("Groq indisponível: %s", e)
+        logger.warning("Groq erro: %s", e)
     return None
 
-# IA 3: OpenAI (GPT-4o)
-def ask_openai(user_prompt: str) -> Optional[str]:
-    if not openai_key:
-        return None
-    try:
-        from openai import OpenAI
-        client = OpenAI(api_key=openai_key)
-        comp = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
-            ],
-            max_tokens=350,
-            temperature=0.7,
-        )
-        if comp.choices and comp.choices[0].message.content:
-            logger.info("--> [Resposta via OpenAI GPT-4o-mini]")
-            return comp.choices[0].message.content.strip()
-    except Exception as e:
-        logger.debug("OpenAI indisponível: %s", e)
-    return None
-
-# IA 4: Anthropic Claude (Claude 3.5 Sonnet / Haiku)
+# IA 3: Anthropic Claude (se tiver chave)
 def ask_claude(user_prompt: str) -> Optional[str]:
     if not anthropic_key:
         return None
@@ -214,41 +189,14 @@ def ask_claude(user_prompt: str) -> Optional[str]:
             max_tokens=350,
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": user_prompt}],
-            temperature=0.7,
         )
         if msg.content:
-            logger.info("--> [Resposta via Anthropic Claude]")
             return msg.content[0].text.strip()
-    except Exception as e:
-        logger.debug("Claude indisponível: %s", e)
+    except Exception:
+        pass
     return None
-
-# IA 5: Ollama Local (Offline e Gratuito no seu Computador)
-async def ask_ollama(user_prompt: str) -> Optional[str]:
-    try:
-        url = f"{ollama_host}/api/chat"
-        payload = {
-            "model": ollama_model,
-            "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
-            ],
-            "stream": False,
-            "options": {"temperature": 0.7, "num_predict": 300},
-        }
-        async with httpx.AsyncClient(timeout=15.0) as client:
-            resp = await client.post(url, json=payload)
-            if resp.status_code == 200:
-                content = resp.json().get("message", {}).get("content", "").strip()
-                if content:
-                    logger.info("--> [Resposta via Ollama Local: %s]", ollama_model)
-                    return content
-    except Exception as e:
-        logger.debug("Ollama local offline: %s", e)
-    return None
-
 def extract_cards_and_clean_text(raw_text: str) -> Tuple[str, List[Dict[str, str]]]:
-    """Separa o texto falado dos cartões JSON para renderização no HUD."""
+    """Separa o texto falado dos cartões JSON para o HUD."""
     cards = []
     cards_match = re.search(r":::cards\s*(\[.*?\])\s*:::", raw_text, re.DOTALL)
     if cards_match:
@@ -260,33 +208,22 @@ def extract_cards_and_clean_text(raw_text: str) -> Tuple[str, List[Dict[str, str
     else:
         speech_text = raw_text.strip()
 
-    if not cards and speech_text:
-        cards = [{
-            "badge": "TELEMETRIA",
-            "title": "Análise Concluída",
-            "desc": speech_text[:120] + "..."
-        }]
-
     return speech_text, cards
 
+# Pipeline direto: Gemini primeiro -> depois Groq -> depois Claude
 async def ask_ai(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
-    """Executa a cascata de redundância entre as 4 IAs + Ollama."""
     raw = ask_gemini(user_prompt)
     if not raw:
         raw = ask_groq(user_prompt)
     if not raw:
-        raw = ask_openai(user_prompt)
-    if not raw:
         raw = ask_claude(user_prompt)
-    if not raw:
-        raw = await ask_ollama(user_prompt)
 
     if raw:
         return extract_cards_and_clean_text(raw)
 
     return (
-        "Senhor, os sistemas centrais continuam operacionais e em prontidão para novos comandos.",
-        [{"badge": "STATUS", "title": "Online", "desc": "Sistemas em prontidão."}]
+        "Senhor, os sistemas estão ativos. Por favor, verifique se a chave do Gemini ou Groq está configurada no painel do Render.",
+        []
     )
 
 # ═══════════════════════════════════════════════════════════════
