@@ -215,8 +215,8 @@ async def ask_gemini(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
     if not gemini_key:
         return None, "Sem GEMINI_API_KEY no .env"
     
-    # Lista de modelos suportados para testar em ordem
-    models_to_try = ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-1.5-pro"]
+    # Modelos recomendados pela própria resposta da API do Google
+    models_to_try = ["gemini-3.0-flash", "gemini-3.5-flash", "gemini-3-flash-preview"]
     
     for model in models_to_try:
         try:
@@ -242,20 +242,28 @@ async def ask_gemini(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
         except Exception as e:
             logger.warning("Erro conexão Gemini %s: %s", model, e)
             
-    return None, "Gemini falhou nos modelos testados"
+    return None, "Gemini não respondeu com modelos 3.0/3.5"
 
 async def ask_groq(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
     if not groq_key:
         return None, "Sem GROQ_API_KEY no .env"
     try:
-        url = "https://api.groq.com/openai/v1/chat/completions"
         headers = {
             "Authorization": f"Bearer {groq_key}",
             "Content-Type": "application/json"
         }
-        for model in ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            # 1. Consulta quais modelos estão ativos na sua conta Groq
+            models_res = await client.get("https://api.groq.com/openai/v1/models", headers=headers)
+            model_name = "llama-3.3-70b-versatile"
+            if models_res.status_code == 200:
+                available = [m["id"] for m in models_res.json().get("data", []) if "whisper" not in m["id"]]
+                if available:
+                    model_name = available[0]  # Usa o primeiro modelo de chat disponível na sua conta
+
+            # 2. Faz a chamada com o modelo ativo encontrado
             payload = {
-                "model": model,
+                "model": model_name,
                 "messages": [
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": user_prompt}
@@ -263,14 +271,14 @@ async def ask_groq(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
                 "max_tokens": 300,
                 "temperature": 0.7
             }
-            async with httpx.AsyncClient(timeout=8.0) as client:
-                resp = await client.post(url, headers=headers, json=payload)
-                if resp.status_code == 200:
-                    data = resp.json()
-                    return data["choices"][0]["message"]["content"].strip(), None
-                else:
-                    err = resp.json().get("error", {}).get("message", resp.text[:80])
-                    logger.warning("Groq %s erro %s: %s", model, resp.status_code, err)
+            resp = await client.post("https://api.groq.com/openai/v1/chat/completions", headers=headers, json=payload)
+            if resp.status_code == 200:
+                data = resp.json()
+                logger.info("--> [Sucesso via Groq: %s]", model_name)
+                return data["choices"][0]["message"]["content"].strip(), None
+            else:
+                err = resp.json().get("error", {}).get("message", resp.text[:80])
+                logger.warning("Groq %s erro %s: %s", model_name, resp.status_code, err)
     except Exception as e:
         return None, f"Groq erro: {e}"
     return None, "Groq indisponível"
