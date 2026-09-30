@@ -3,39 +3,86 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>J.A.R.V.I.S. // Stark Tech Core</title>
+  <title>J.A.R.V.I.S. // Stark Core HUD</title>
   <link rel="stylesheet" href="/static/css/style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-  <div class="hud-fullscreen">
-    <!-- Top Bar Futurista -->
-    <header class="hud-topbar">
-      <div class="hud-tag">SISTEMA: J.A.R.V.I.S. // v3.0</div>
-      <div id="hud-mode" class="hud-status-pill">[ E M &nbsp; E S P E R A ]</div>
-      <div class="hud-telemetry" id="hud-telemetry">NÚCLEOS ATIVOS: ONLINE</div>
+  <div class="stark-hud">
+    <!-- Topo -->
+    <header class="stark-header">
+      <div class="system-id">J.A.R.V.I.S. <span class="tag">M-01 // AUTO-EVOLUTION</span></div>
+      <div id="hud-mode" class="status-pill">[ E M &nbsp; E S P E R A ]</div>
+      <div class="coordinates">000 0110 - 20 0120</div>
     </header>
 
-    <!-- Centro da Tela: Ondas Azuis + Janelinhas Flutuantes -->
-    <main class="hud-stage">
-      <div id="canvas-container"></div>
+    <!-- Centro da Tela Estilo Carro/Setup -->
+    <main class="stark-stage">
+      <!-- Painel Esquerdo: Contexto e Tópico -->
+      <section class="left-panel">
+        <span class="panel-tag" id="panel-tag">/// LEITURA BIOMÉTRICA</span>
+        <h2 class="panel-title" id="panel-title">Panorama Geral</h2>
+        <p class="panel-desc" id="panel-desc">Sistemas operacionais consolidados e em prontidão.</p>
+        <div class="audio-wave-bars">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </section>
 
-      <!-- Cápsula Central de Status/Legenda do Vídeo -->
-      <div id="status-capsule" class="status-capsule">
-        <span class="capsule-sub" id="capsule-sub">SISTEMAS PRONTOS</span>
-        <div class="capsule-title" id="capsule-title">Às suas ordens, senhor.</div>
-      </div>
+      <!-- Centro: O Anel Holográfico com Câmera/Scanner Facial -->
+      <section class="center-ring-container">
+        <div class="ring-overlay">
+          <!-- Câmera do usuário no centro do anel -->
+          <video id="user-camera" autoplay playsinline muted></video>
+          <!-- Miras holográficas -->
+          <div class="hud-crosshair top-left"></div>
+          <div class="hud-crosshair top-right"></div>
+          <div class="hud-crosshair bottom-left"></div>
+          <div class="hud-crosshair bottom-right"></div>
+          <div class="scanner-line"></div>
+        </div>
+        <div id="canvas-container"></div>
+      </section>
 
-      <!-- Área Onde Abrem as "Janelinhas" Conforme Ele Fala -->
-      <div id="cards-stage" class="cards-stage"></div>
+      <!-- Painel Direito: Os Widgets Dinâmicos (Coração, Pulmão, Cérebro) -->
+      <section class="right-widgets" id="widgets-container">
+        <!-- Widget Coração (Vermelho) -->
+        <div class="stark-widget heart-widget" id="widget-heart">
+          <div class="widget-icon">❤️</div>
+          <div class="widget-data">
+            <span class="label">RITMO CARDÍACO</span>
+            <div class="value">70 <small>BPM</small></div>
+            <div class="sub">Variabilidade: 34 ms</div>
+          </div>
+        </div>
+
+        <!-- Widget Oxigênio (Ciano) -->
+        <div class="stark-widget oxy-widget" id="widget-oxy">
+          <div class="widget-icon">🫁</div>
+          <div class="widget-data">
+            <span class="label">SATURAÇÃO O₂</span>
+            <div class="value">95.9%</div>
+            <div class="sub">Oxigênio no sangue estável</div>
+          </div>
+        </div>
+
+        <!-- Widget Mente/Sono (Roxo) -->
+        <div class="stark-widget mind-widget" id="widget-mind">
+          <div class="widget-icon">🧠</div>
+          <div class="widget-data">
+            <span class="label">CICLO COGNITIVO</span>
+            <div class="value">98% <small>EFICIÊNCIA</small></div>
+            <div class="sub">Frequência: 13.9 mov/min</div>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <!-- Barra de Comando Flutuante Centralizada na Parte Inferior -->
-    <footer class="hud-footer">
-      <div class="input-glass-bar">
-        <button id="mic-btn" class="mic-glow-btn" title="Falar">🎤</button>
-        <input type="text" id="command-input" placeholder="Fale ou digite um comando, senhor..." autocomplete="off" />
-        <button id="send-btn" class="send-glow-btn">ENVIAR</button>
+    <!-- Barra de Comando Inferior -->
+    <footer class="stark-footer">
+      <div class="command-bar">
+        <button id="mic-btn" class="mic-btn" title="Falar">🎤</button>
+        <input type="text" id="command-input" placeholder="Diga 'Jarvis, como está minha saúde?' ou faça uma pergunta..." />
+        <button id="send-btn" class="send-btn">ENVIAR</button>
       </div>
     </footer>
   </div>
