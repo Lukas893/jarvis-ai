@@ -125,9 +125,14 @@
           <p class="mode-subtitle">NOTÍCIAS, SINAIS EXTERNOS E STATUS • DADOS ATIVOS</p>
         </div>
 
-        <!-- Orbe 3D Three.js -->
+              <!-- Orbe 3D Three.js -->
         <div id="canvas-container"></div>
 
+        <!-- CÉREBRO NEURAL 3D (Fica FORA da câmera) -->
+        <div id="brain-container" class="brain-display-box" style="display: none;">
+          <canvas id="brain-canvas"></canvas>
+        </div>
+      
         <!-- Scanner Facial com Câmera no Núcleo do Anel -->
         <div class="ring-overlay" id="module-camera">
           <video id="user-camera" autoplay playsinline muted></video>
@@ -138,7 +143,6 @@
           <div class="scanner-line"></div>
           <div class="face-tag">ALVO: LUKAS // AUTORIZADO</div>
         </div>
-
         <!-- DECK HORIZONTAL DE CARDS FLUTUANTES (SÓ APARECE QUANDO VOCÊ PEDE) -->
         <div class="horizontal-cards-deck" id="dynamic-cards-deck"></div>
       </section>
@@ -171,6 +175,7 @@
          ═══════════════════════════════════════════════════════════════ -->
     <footer class="stark-footer">
       <div class="footer-actions">
+        <button id="toggle-brain-btn" class="footer-pill-btn glow" title="Alternar Cérebro 3D">🧠 CÉREBRO</button>
         <button id="screens-btn" class="footer-pill-btn" title="Abrir em Outro Monitor">🖥️ TELAS</button>
         <button id="customize-btn" class="footer-pill-btn" title="Personalizar Widgets Desta Tela">⚙️ PERSONALIZAR</button>
         <button id="briefing-quick-btn" class="footer-pill-btn glow" title="Iniciar Briefing do Dia">⚡ BOM DIA</button>
@@ -224,5 +229,9 @@
   <!-- Scripts -->
   <script src="/static/js/orb_3d.js"></script>
   <script src="/static/js/app.js"></script>
+  <script src="/static/js/brain.js"></script>
+
+  <link rel="stylesheet" href="/static/css/brain_mode.css">
+  <script src="/static/js/brain_visualizer.js"></script>
 </body>
 </html>

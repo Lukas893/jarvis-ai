@@ -1,0 +1,37 @@
+/* ═══════════════════════════════════════════════════════════════
+   MODO CÉREBRO 3D // ESTILOS DEDICADOS
+   ═══════════════════════════════════════════════════════════════ */
+
+.brain-display-box {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 380px;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+  pointer-events: none;
+  animation: brainFadeIn 0.4s ease-out;
+}
+
+#brain-canvas {
+  width: 380px !important;
+  height: 380px !important;
+  filter: drop-shadow(0 0 25px rgba(0, 212, 255, 0.45));
+}
+
+@keyframes brainFadeIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Efeito de botão ativo no rodapé */
+.footer-pill-btn.brain-active {
+  background: rgba(0, 212, 255, 0.25) !important;
+  border-color: #00d4ff !important;
+  color: #fff !important;
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.6) !important;
+}
