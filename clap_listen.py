@@ -294,29 +294,41 @@ def open_cursor_window() -> None:
 
 
 def run_double_clap_routine() -> None:
-  """Executa a sequência do despertar do Jarvis."""
-  log.info("Inicializando ambiente de trabalho...")
-  play_song(SONG_URI)
-  if OPEN_CLAUDE_CODE_IN_CHROME:
-    _open_url_in_chrome(
-        os.environ.get("CLAUDE_CODE_URL") or "https://claude.ai/new"
-    )
-  if OPEN_BINANCE_BTC_IN_CHROME:
-    _open_url_in_chrome(
-        os.environ.get("BINANCE_BTC_URL")
-        or "https://www.binance.com/en/trade/BTC_USDT"
-    )
-  open_cursor_window()
+    """Executa a sequência completa de despertar do Jarvis."""
+    log.info("⚡ [Jarvis]: Dupla palma detectada! Inicializando ambiente...")
 
-  # Boas-vindas falada
-  time.sleep(1.0)
-  falar(JARVIS_WELCOME_PHRASE)
+    # 1. Abre seus programas favoritos
+    play_song(SONG_URI)
+    if OPEN_CLAUDE_CODE_IN_CHROME:
+        _open_url_in_chrome(os.environ.get("CLAUDE_CODE_URL") or "https://claude.ai/new")
+    if OPEN_BINANCE_BTC_IN_CHROME:
+        _open_url_in_chrome(os.environ.get("BINANCE_BTC_URL") or "https://www.binance.com/en/trade/BTC_USDT")
+    open_cursor_window()
 
-  # Agora abre o canal de escuta para ouvir o que você disser!
-  audio_bytes = gravar_comando_usuario()
-  if audio_bytes:
-    processar_comando_groq(audio_bytes)
+    # 2. Abre a tela do HUD do Jarvis com o Cérebro 3D no navegador
+    _open_url_in_chrome("http://localhost:8000")
 
+    # 3. Puxa o Briefing Completo (Clima ao vivo de Anápolis + Notícias reais de Tecnologia)
+    texto_relatorio = JARVIS_WELCOME_PHRASE
+    try:
+        # Consulta o endpoint de briefing do seu run_hud.py
+        import httpx
+        with httpx.Client(timeout=6.0) as client:
+            res = client.get("http://localhost:8000/api/briefing")
+            if res.status_code == 200:
+                dados = res.json()
+                texto_relatorio = dados.get("text", JARVIS_WELCOME_PHRASE)
+    except Exception as e:
+        log.warning("Servidor HUD local não respondeu, usando frase padrão: %s", e)
+
+    # 4. Fala o relatório completo com voz grave via Edge-TTS
+    time.sleep(1.0)
+    falar(texto_relatorio)
+
+    # 5. Abre o microfone para ouvir suas ordens
+    audio_bytes = gravar_comando_usuario()
+    if audio_bytes:
+        processar_comando_groq(audio_bytes)
 
 # --- Loop Principal do Microfone (Palmas) ---
 def main() -> int:
