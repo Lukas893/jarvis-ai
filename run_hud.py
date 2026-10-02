@@ -2,7 +2,7 @@
 """
 run_hud.py — Servidor Central J.A.R.V.I.S. // Stark Core Multi-AI
 Orquestrador Completo:
-- Multi-IA com Redundância: Gemini 2.5 Flash, Groq, OpenAI GPT-4o, Claude 3.5 e Ollama Local.
+- Multi-IA: FreeLLMAPI Local (77 modelos), Gemini Flash, Groq, OpenAI e Ollama Local.
 - Conectores Google: Agenda, Gmail e Google Tasks (via oauth_all.py).
 - Vozes: ElevenLabs Multilingual v2 com fallback Edge-TTS grave (pt-BR-AntonioNeural).
 - Tempo Real: Telemetria de Hardware (psutil), Clima ao vivo de Anápolis e RSS News.
@@ -55,7 +55,10 @@ for env_path in [
         load_dotenv(dotenv_path=env_path, override=True)
         break
 
-# Chaves das IAs
+# Chaves do Roteador FreeLLMAPI e IAs Diretas
+freellmapi_url = os.getenv("FREELLMAPI_URL", "[http://127.0.0.1:31415/v1](http://127.0.0.1:31415/v1)").rstrip("/")
+freellmapi_key = os.getenv("FREELLMAPI_KEY", "").strip()
+
 gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
 groq_key = os.getenv("GROQ_API_KEY", "").strip()
 openai_key = os.getenv("OPENAI_API_KEY", "").strip()
@@ -155,7 +158,7 @@ def get_live_system_telemetry() -> Dict[str, Any]:
 async def get_anapolis_weather() -> Dict[str, str]:
     """Consulta meteorológica em tempo real para Anápolis - GO."""
     try:
-        url = "https://api.open-meteo.com/v1/forecast?latitude=-16.3267&longitude=-48.9534&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=America%2FSao_Paulo"
+        url = "[https://api.open-meteo.com/v1/forecast?latitude=-16.3267&longitude=-48.9534&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=America%2FSao_Paulo](https://api.open-meteo.com/v1/forecast?latitude=-16.3267&longitude=-48.9534&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=America%2FSao_Paulo)"
         async with httpx.AsyncClient(timeout=4.0) as client:
             resp = await client.get(url)
             if resp.status_code == 200:
@@ -164,7 +167,19 @@ async def get_anapolis_weather() -> Dict[str, str]:
                 humidity = cur.get("relative_humidity_2m", 60)
                 wind = cur.get("wind_speed_10m", 12)
                 code = cur.get("weather_code", 0)
-                condition = "Céu Limpo" if code == 0 else ("Parcialmente Nublado" if code else "Possibilidade de Chuva")
+                
+                # Mapeamento refinado de condições WMO
+                if code == 0:
+                    condition = "Céu Limpo"
+                elif code in [1, 2, 3]:
+                    condition = "Parcialmente Nublado"
+                elif code in [45, 48]:
+                    condition = "Nevoeiro"
+                elif code >= 51:
+                    condition = "Possibilidade de Chuva"
+                else:
+                    condition = "Condições Estáveis"
+                    
                 return {
                     "temp": f"{temp}°C",
                     "humidity": f"{humidity}%",
@@ -179,7 +194,7 @@ async def get_live_tech_news() -> List[Dict[str, str]]:
     """Busca manchetes e notícias reais em tempo real."""
     news = []
     try:
-        url = "https://g1.globo.com/rss/g1/tecnologia/"
+        url = "[https://g1.globo.com/rss/g1/tecnologia/](https://g1.globo.com/rss/g1/tecnologia/)"
         async with httpx.AsyncClient(timeout=4.0) as client:
             resp = await client.get(url)
             if resp.status_code == 200:
@@ -208,19 +223,53 @@ def get_google_connector(service: str) -> Optional[Dict[str, Any]]:
     return None
 
 # ═══════════════════════════════════════════════════════════════
-# CÉREBRO MULTI-IA COM DIAGNÓSTICO EM TEMPO REAL
+# 6. CÉREBRO MULTI-IA COM FREELLMAPI E FALLBACK TOTAL
 # ═══════════════════════════════════════════════════════════════
+
+async def ask_freellmapi(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
+    """Consulta o roteador FreeLLMAPI local (com 77 modelos e 24 provedores)."""
+    if not freellmapi_key:
+        return None, "Sem FREELLMAPI_KEY no .env"
+    try:
+        url = f"{freellmapi_url}/chat/completions"
+        headers = {
+            "Authorization": f"Bearer {freellmapi_key}",
+            "Content-Type": "application/json"
+        }
+        payload = {
+            "model": "auto",
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": user_prompt}
+            ],
+            "max_tokens": 400,
+            "temperature": 0.7
+        }
+        async with httpx.AsyncClient(timeout=14.0) as client:
+            resp = await client.post(url, headers=headers, json=payload)
+            if resp.status_code == 200:
+                data = resp.json()
+                text = data["choices"][0]["message"]["content"].strip()
+                logger.info("--> [Sucesso via FreeLLMAPI Gateway]")
+                return text, None
+            else:
+                err = resp.text[:90]
+                return None, f"FreeLLMAPI erro {resp.status_code}: {err}"
+    except httpx.ConnectError:
+        return None, "FreeLLMAPI offline (verifique a porta 31415)"
+    except Exception as e:
+        return None, f"FreeLLMAPI erro: {e}"
 
 async def ask_gemini(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
     if not gemini_key:
         return None, "Sem GEMINI_API_KEY no .env"
     
-    # Modelos recomendados pela própria resposta da API do Google
-    models_to_try = ["gemini-3.0-flash", "gemini-3.5-flash", "gemini-3-flash-preview"]
+    # gemini-3-flash-preview testado com 200 OK como primeira prioridade
+    models_to_try = ["gemini-3-flash-preview", "gemini-3.0-flash", "gemini-3.5-flash", "gemini-2.5-flash"]
     
     for model in models_to_try:
         try:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={gemini_key}"
+            url = f"[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/){model}:generateContent?key={gemini_key}"
             headers = {"Content-Type": "application/json"}
             payload = {
                 "contents": [{"parts": [{"text": f"{SYSTEM_PROMPT}\n\nUsuário: {user_prompt}"}]}],
@@ -242,7 +291,7 @@ async def ask_gemini(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
         except Exception as e:
             logger.warning("Erro conexão Gemini %s: %s", model, e)
             
-    return None, "Gemini não respondeu com modelos 3.0/3.5"
+    return None, "Gemini indisponível"
 
 async def ask_groq(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
     if not groq_key:
@@ -253,15 +302,13 @@ async def ask_groq(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
             "Content-Type": "application/json"
         }
         async with httpx.AsyncClient(timeout=8.0) as client:
-            # 1. Consulta quais modelos estão ativos na sua conta Groq
-            models_res = await client.get("https://api.groq.com/openai/v1/models", headers=headers)
+            models_res = await client.get("[https://api.groq.com/openai/v1/models](https://api.groq.com/openai/v1/models)", headers=headers)
             model_name = "llama-3.3-70b-versatile"
             if models_res.status_code == 200:
                 available = [m["id"] for m in models_res.json().get("data", []) if "whisper" not in m["id"]]
                 if available:
-                    model_name = available[0]  # Usa o primeiro modelo de chat disponível na sua conta
+                    model_name = available[0]
 
-            # 2. Faz a chamada com o modelo ativo encontrado
             payload = {
                 "model": model_name,
                 "messages": [
@@ -271,7 +318,7 @@ async def ask_groq(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
                 "max_tokens": 300,
                 "temperature": 0.7
             }
-            resp = await client.post("https://api.groq.com/openai/v1/chat/completions", headers=headers, json=payload)
+            resp = await client.post("[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)", headers=headers, json=payload)
             if resp.status_code == 200:
                 data = resp.json()
                 logger.info("--> [Sucesso via Groq: %s]", model_name)
@@ -306,48 +353,75 @@ async def ask_ollama(user_prompt: str) -> Tuple[Optional[str], Optional[str]]:
     return None, "Ollama sem resposta"
 
 def extract_cards_and_clean_text(raw: str) -> Tuple[str, List[Dict[str, str]]]:
+    """Suporta os formatos de cards holográficos :::cards e ```json."""
     cards: List[Dict[str, str]] = []
     clean_text = raw
+
+    # 1. Tenta formato :::cards
+    if ":::cards" in raw:
+        try:
+            parts = raw.split(":::cards")
+            clean_text = parts[0].strip()
+            json_str = parts[1].split(":::")[0].strip()
+            data = json.loads(json_str)
+            if isinstance(data, list):
+                return clean_text, data
+        except Exception:
+            pass
+
+    # 2. Tenta formato ```json
     if "```json" in raw:
         try:
             parts = raw.split("```json")
             clean_text = parts[0].strip()
-            json_str = parts.split("```")[0].strip()
+            json_str = parts[1].split("```")[0].strip()
             data = json.loads(json_str)
             if isinstance(data, list):
                 cards = data
         except Exception:
             cards = []
+
     return clean_text, cards
 
 async def ask_ai(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
-    """Testa as IAs e, se falhar, retorna o diagnóstico exato."""
+    """Orquestrador Central: Tenta FreeLLMAPI (77 modelos) -> Gemini -> Groq -> Ollama."""
     erros = []
 
-    # 1. Tenta Gemini
+    # 1. Tenta o Roteador FreeLLMAPI Local (Super cérebro unificado)
+    resp, err = await ask_freellmapi(user_prompt)
+    if resp:
+        return extract_cards_and_clean_text(resp)
+    if err:
+        erros.append(f"FreeLLMAPI: {err}")
+
+    # 2. Fallback: Google Gemini
     resp, err = await ask_gemini(user_prompt)
     if resp:
         return extract_cards_and_clean_text(resp)
-    if err: erros.append(f"Gemini: {err}")
+    if err:
+        erros.append(f"Gemini: {err}")
 
-    # 2. Tenta Groq
+    # 3. Fallback: Groq
     resp, err = await ask_groq(user_prompt)
     if resp:
         return extract_cards_and_clean_text(resp)
-    if err: erros.append(f"Groq: {err}")
+    if err:
+        erros.append(f"Groq: {err}")
 
-    # 3. Tenta Ollama Local
+    # 4. Fallback: Ollama Local
     resp, err = await ask_ollama(user_prompt)
     if resp:
         return extract_cards_and_clean_text(resp)
-    if err: erros.append(f"Ollama: {err}")
+    if err:
+        erros.append(f"Ollama: {err}")
 
-    # Se todas falharem, avisa exatamente qual o erro no chat!
+    # Se todas falharem, avisa detalhadamente o motivo no HUD
     detalhes = " | ".join(erros)
     return (
         f"Senhor, não foi possível obter resposta das IAs conectadas. Diagnóstico: {detalhes}",
         []
     )
+
 # ═══════════════════════════════════════════════════════════════
 # 7. SÍNTESE DE VOZ NEURAL (ELEVENLABS + EDGE-TTS MODULADO)
 # ═══════════════════════════════════════════════════════════════
@@ -405,6 +479,7 @@ async def health():
         "status": "online",
         "system": "J.A.R.V.I.S. Core",
         "ias_ativas": {
+            "freellmapi": bool(freellmapi_key),
             "gemini": bool(gemini_key),
             "groq": bool(groq_key),
             "openai": bool(openai_key),
@@ -563,7 +638,9 @@ async def start_telemetry_broadcast():
                         await ws.send_text(msg)
                     except Exception:
                         pass
-    asyncio.create_task(loop())
+    async def run_loop():
+        asyncio.create_task(loop())
+    await run_loop()
 
 # ═══════════════════════════════════════════════════════════════
 # 10. INICIALIZAÇÃO
@@ -571,10 +648,11 @@ async def start_telemetry_broadcast():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 8000))
     print("\n" + "═" * 58)
-    print(f"  ⚡ J.A.R.V.I.S. Core Engine inicializado com sucesso!")
-    print(f"  📍 Localização: Anápolis, GO")
-    print(f"  🧠 Inteligências: Gemini 2.5 Flash, Groq, OpenAI, Claude e Ollama")
-    print(f"  📊 Telemetria: psutil Ativo (CPU, RAM, Disco e Rede)")
+    print("  ⚡ J.A.R.V.I.S. Core Engine inicializado com sucesso!")
+    print("  📍 Localização: Anápolis, GO")
+    print("  🧠 Motor Principal: FreeLLMAPI Local (77 Modelos Ativos)")
+    print("  🛡️ Contingência: Gemini 3 Flash, Groq e Ollama")
+    print("  📊 Telemetria: psutil Ativo (CPU, RAM, Disco e Rede)")
     print(f"  🌐 HUD Interface: http://localhost:{port}")
     print("═" * 58 + "\n")
     uvicorn.run("run_hud:app", host="0.0.0.0", port=port, reload=False)
