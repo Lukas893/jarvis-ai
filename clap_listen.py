@@ -48,11 +48,11 @@ CHANNELS = 1
 
 SPIKE_RATIO = 7.0
 COOLDOWN_S = 0.45
-MIN_DOUBLE_GAP_S = 0.05
-MAX_DOUBLE_GAP_S = 0.35
+MIN_DOUBLE_GAP_S = 0.10
+MAX_DOUBLE_GAP_S = 0.86
 RETRIGGER_RATIO = 0.55
 NOISE_FLOOR_ALPHA = 0.992
-MIN_RMS = 0.012
+MIN_RMS = 0.008
 QUIET_GATE_MULT = 2.2
 INPUT_PROBE_S = 0.5
 INPUT_SILENT_RMS = 0.001
@@ -373,6 +373,7 @@ def main() -> int:
           spike_armed = False
           if first_clap_time is None:
             first_clap_time = now
+            log.info("👏 1ª palma detectada! Bata a segunda...")
           else:
             gap = now - first_clap_time
             if MIN_DOUBLE_GAP_S <= gap <= MAX_DOUBLE_GAP_S:
