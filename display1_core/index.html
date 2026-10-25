@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAFAEL OS 1.0.4 // Cérebro Gemini ReAct, God's Eye OSIRIS, Modo Dev &amp; Central de Clones 4K</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=34.0">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#05000c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>RAFAEL OS // Enxame 280 Agentes + Antigravity CLI + Segundo Cérebro</title>
+</head>
+<body class="mira-body">
+
+  <!-- Deep Cosmic Dark Background -->
+  <div class="mira-background" id="miraBackground"></div>
+
+  <!-- Painel Superior Esquerdo: OVERVIEW & CONSCIÊNCIA -->
+  <div class="mira-top-left-panel">
+    <div class="panel-section-title" style="color:#00f0ff;text-shadow:0 0 15px rgba(0,240,255,0.75);">RAFAEL OS // ENXAME 280 AGENTES, ANTIGRAVITY CLI &amp; SEGUNDO CÉREBRO</div>
+    <div class="panel-on-this-day">
+      <span class="day-label">SISTEMAS ATIVOS:</span>
+      <span id="onThisDayText" class="day-text">Enxame 280 Agentes (14 Divisões) • Antigravity CLI (agy) • Segundo Cérebro CLAUDE.md • Gerador de Sites Profissionais</span>
+    </div>
+    <div class="panel-meta-line">KARPATHY VAULT + 8 PASTAS CLAUDE.MD • 280 ESPECIALISTAS ATIVOS • VOZ ANTONIO NEURAL</div>
+    <div class="panel-alert-line" id="topAlertLine">⚡ PRONTO PARA OPERAÇÃO: Clique em "🏗️ CRIAR SITE PROFISSIONAL", "🐝 280 AGENTES" ou digite seu pedido abaixo!</div>
+  </div>
+
+  <!-- Widget Superior Direito: RELÓGIO + TEMPERATURA + CÂMERA -->
+  <div class="mira-top-widget">
+    <div class="mira-clock-row">
+      <span class="mira-live-clock" id="liveClock">10:25</span>
+      <span class="mira-temp" id="weatherTemp">27°C</span>
+    </div>
+    <div class="mira-location-line" id="weatherDesc">DOM, 18 OUT • ANÁPOLIS-GO</div>
+  </div>
+
+  <!-- Card Flutuante de Câmera ao Vivo -->
+  <div class="webcam-floating-card hidden" id="webcamFloatingCard">
+    <div class="jarvis-float-header">
+      <span>📷 CÂMERA ÓPTICA // VISÃO RAFAEL 1.0.4</span>
+      <button class="jarvis-float-close" id="btnCloseWebcamCard">✕</button>
+    </div>
+    <video id="hudWebcamVideo" class="webcam-video-el" autoplay playsinline muted></video>
+    <div style="margin-top:7px;font-family:var(--font-data);font-size:11px;color:#00ff88;" id="webcamAnalysisStatus">
+      ● Lente ativa — Analisando traje e ambiente do Senhor Lukas...
+    </div>
+  </div>
+
+  <!-- Janelas Flutuantes Lado a Lado (Cotação do Dólar + Playlist Favorita) -->
+  <div class="jarvis-floating-workspace hidden" id="jarvisFloatingWorkspace">
+    <div class="jarvis-float-window" id="dollarFloatWindow">
+      <div class="jarvis-float-header">
+        <span>📈 MERCADO CAMBIAL // TEMPO REAL</span>
+        <button class="jarvis-float-close" id="btnCloseFloatingWorkspace">✕ Fechar Abas</button>
+      </div>
+      <div style="font-size:12px;color:#9ca3af;">1 Dólar Americano (USD) igual a</div>
+      <div style="font-size:28px;font-weight:800;color:#00ff88;margin:4px 0;" id="liveUsdValue">5,19 Real Brasileiro</div>
+      <div style="font-size:11px;color:#ffd54f;margin-bottom:10px;" id="liveEurBtcValue">EUR: R$ 5,64 • BTC: R$ 392.400</div>
+      <canvas id="dollarChartCanvas" width="440" height="150" style="width:100%;height:150px;background:#060810;border-radius:8px;border:1px solid rgba(0,255,136,0.25);"></canvas>
+    </div>
+
+    <div class="jarvis-float-window" id="musicFloatWindow">
+      <div class="jarvis-float-header">
+        <span>🎵 SPOTIFY SOVEREIGN // SUA PLAYLIST FAVORITA</span>
+        <span style="color:#00ff88;font-size:10px;">● TOCANDO AGORA</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input type="text" id="hudMusicSearchInput" value="AC/DC Back In Black" placeholder="Digite qualquer música ou artista..." style="flex:1;background:#05070e;border:1px solid rgba(255,193,7,0.4);color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;">
+        <button id="btnHudMusicSearch" style="background:#ffb300;color:#000;border:none;border-radius:6px;padding:7px 12px;font-weight:800;cursor:pointer;font-size:11px;">▶ Tocar</button>
+      </div>
+      <div id="hudNowPlayingBox" style="display:flex;align-items:center;gap:12px;background:#070a14;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
+        <img id="hudTrackCover" src="https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/1e/14/88/1e148814-3193-559b-7d98-21911258e137/886443673441.jpg/100x100bb.jpg" style="width:58px;height:58px;border-radius:6px;object-fit:cover;">
+        <div style="flex:1;overflow:hidden;">
+          <b id="hudTrackTitle" style="display:block;color:#ffd54f;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Back In Black — AC/DC</b>
+          <span id="hudTrackArtist" style="color:#9ca3af;font-size:11.5px;">Playlist Favorita do Senhor Lukas</span>
+          <audio id="hudAudioPlayer" controls style="width:100%;height:28px;margin-top:6px;"></audio>
+        </div>
+      </div>
+      <div id="hudTrackListMini" style="margin-top:8px;max-height:78px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;font-size:11.5px;"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Canvas do Reator Quântico -->
+  <canvas id="centerOrbCanvas" class="mira-orb-canvas"></canvas>
+
+  <!-- Mini-Dock Tático Esquerdo 1.0.4 -->
+  <div class="karpathy-vault-dock" id="karpathyVaultDock">
+    <div class="vault-dock-header" id="btnToggleVaultModal" title="Clique para abrir o Grafo de Memória Karpathy">
+      <span class="vault-pulse-dot"></span>
+      <span class="vault-dock-title">RAFAEL 1.0.4 // CENTRAL</span>
+    </div>
+    <canvas id="miniVaultGraphCanvas" width="220" height="86" class="mini-vault-canvas"></canvas>
+    <div class="vault-stats-row" id="vaultStatsRow">
+      <span>RAW: <b id="statRaw">5</b></span>
+      <span>WIKI: <b id="statWiki">39</b></span>
+      <span>OUT: <b id="statOut">26</b></span>
+      <span>DB: <b id="statMem">21</b></span>
+    </div>
+    <button class="main-functions-trigger-btn" id="btnOpenFunctionsHub">⚡ CENTRAL DE FUNÇÕES DO RAFAEL</button>
+    <button class="main-functions-trigger-btn" onclick="triggerBuildProSiteNow()" style="margin-top:4px;background:linear-gradient(90deg, rgba(99,102,241,0.34), rgba(236,72,153,0.28));border-color:#818cf8;color:#e0e7ff;">🏗️ CRIAR SITE PROFISSIONAL (280 AGENTES)</button>
+    <button class="main-functions-trigger-btn" onclick="window.open('/apps/painel_280_agentes/index.html', '_blank')" style="margin-top:4px;background:linear-gradient(90deg, rgba(245,158,11,0.32), rgba(16,185,129,0.28));border-color:#fbbf24;color:#fef08a;">🐝 ENXAME 280 AGENTES (14 DIVS)</button>
+    <button class="main-functions-trigger-btn" onclick="window.open('/apps/segundo_cerebro/index.html', '_blank')" style="margin-top:4px;background:linear-gradient(90deg, rgba(16,185,129,0.30), rgba(0,240,255,0.26));border-color:#10b981;color:#a7f3d0;">🧠 SEGUNDO CÉREBRO (CLAUDE.MD)</button>
+    <button class="main-functions-trigger-btn" onclick="openClonesAndCategoriesModal('all')" style="margin-top:4px;background:linear-gradient(90deg, rgba(249,115,22,0.25), rgba(236,72,153,0.25));border-color:#f97316;color:#fed7aa;">📂 SITES &amp; PROJETOS CRIADOS</button>
+    <button class="main-functions-trigger-btn" onclick="triggerReaInspectionNow()" style="margin-top:4px;background:linear-gradient(90deg, rgba(6,182,212,0.30), rgba(168,85,247,0.28));border-color:#22d3ee;color:#cffafe;">🔬 REA: ENGENHARIA REVERSA (MCP)</button>
+    <button class="main-functions-trigger-btn" id="btnOpenPhoneModal" style="margin-top:4px;background:linear-gradient(90deg, rgba(0,255,136,0.22), rgba(0,180,255,0.22));border-color:#00ff88;color:#00ff88;">📱 CONTROLE REMOTO QR &amp; CELULAR</button>
+    <div class="vault-actions-row">
+      <button class="vault-action-btn" id="btnPurgeRamNow" title="Liberar Cache da Memória RAM">🧹 Limpar RAM</button>
+      <button class="vault-action-btn hacker-btn" id="btnOpenPentestSwarm" title="Abrir Academia Hacker 100% Real">🛡 SecOps</button>
+      <button class="vault-action-btn gemini-btn" id="btnCoEvolveGemini" title="Evoluir Próximo Módulo">🤝 Evoluir</button>
+    </div>
+  </div>
+
+  <!-- MODAL 0: CENTRAL ORGANIZADA DE TODAS AS FUNÇÕES DO RAFAEL ("⚡ FUNÇÕES") -->
+  <div class="vault-modal-backdrop hidden" id="functionsHubModalBackdrop">
+    <div class="vault-modal-card functions-hub-card">
+      <div class="vault-modal-top">
+        <div>
+          <div class="vault-modal-badge">RAFAEL OS // CENTRAL COMPLETA DE FUNÇÕES</div>
+          <h2 class="vault-modal-title">Todas as Funções do RAFAEL Organizadas por Categoria (Clique para executar)</h2>
+        </div>
+        <button class="vault-modal-close" id="btnCloseFunctionsHub">✕</button>
+      </div>
+
+      <div class="functions-categories-grid">
+        <!-- Categoria 0: Engenharia Web & 280 Agentes de IA -->
+        <div class="func-category-box" style="border-color:#00f0ff;">
+          <div class="func-cat-header" style="color:#00f0ff;">🐝 1. ENXAME DE 280 AGENTES &amp; ENGENHARIA WEB (AGY CLI)</div>
+          <button class="func-item-btn" onclick="triggerBuildProSiteNow()">
+            <b>🏗️ Criar Site Profissional Completo com 280 Agentes + Antigravity CLI</b>
+            <span>Gera blueprint multi-divisão, programa do zero em HTML5/CSS3/JS, valida sintaxe com node --check e abre no navegador!</span>
+          </button>
+          <button class="func-item-btn" onclick="window.open('/apps/painel_280_agentes/index.html', '_blank')">
+            <b>🐝 Abrir Painel Oficial dos 280 Agentes (14 Divisões)</b>
+            <span>Visualiza todos os 280 especialistas ativos em server/agency_agents/ separados nas 14 divisões operacionais.</span>
+          </button>
+          <button class="func-item-btn" data-cmd="Crie um banco de dados SQLite completo para gestão de clientes e vendas">
+            <b>🗄️ Gerar Banco de Dados SQLite Real (.db + .sql + Painel Admin)</b>
+            <span>Os agentes de banco de dados criam tabelas relacionais reais, populam dados e abrem o visualizador.</span>
+          </button>
+          <button class="func-item-btn" onclick="openClonesAndCategoriesModal('all')">
+            <b>📂 Galeria de Sites &amp; Aplicações Criadas (/apps/)</b>
+            <span>Abre todos os projetos, sites e sistemas já construídos pelo RAFAEL OS.</span>
+          </button>
+        </div>
+
+        <!-- Categoria 1: Faculdade & Piloto Automático AVA UniEVANGÉLICA -->
+        <div class="func-category-box">
+          <div class="func-cat-header">🎓 2. FACULDADE &amp; PILOTO AVA UNIEVANGÉLICA</div>
+          <button class="func-item-btn" data-cmd="Verificar se tenho atividades pendentes no AVA da UniEVANGÉLICA">
+            <b>🔍 Verificar Atividades Pendentes no AVA (Login + Scan)</b>
+            <span>Entra no AVA da UniEVANGÉLICA, checa atividades/APS pendentes e pergunta se você permite fazer.</span>
+          </button>
+          <button class="func-item-btn" data-cmd="Pode fazer a atividade pendente">
+            <b>✅ Autorizar Fazer Atividade + Revisão Dupla</b>
+            <span>Faz a atividade pendente, ensina a matéria passo a passo e copia a resolução no Ctrl+V!</span>
+          </button>
+          <button class="func-item-btn" data-cmd="Responde a APS lá para mim">
+            <b>🎯 Ler e Responder Questão da APS Aberta no Monitor 2</b>
+            <span>Captura o enunciado e alternativas (A-E) direto da janela aberta no Monitor 2 com gabarito verificado.</span>
+          </button>
+        </div>
+
+        <!-- Categoria 2: Segundo Cérebro Empresarial (8 Pastas Obsidian + Finanças) -->
+        <div class="func-category-box">
+          <div class="func-cat-header">🧠 3. SEGUNDO CÉREBRO (8 PASTAS CLAUDE.MD &amp; FINANÇAS)</div>
+          <button class="func-item-btn" onclick="window.open('/apps/segundo_cerebro/index.html', '_blank')">
+            <b>🧠 Abrir Painel do Segundo Cérebro (00_SYSTEM a 08_GERADOS)</b>
+            <span>Acessa a estrutura completa de 8 pastas, CLAUDE.md e dashboard financeiro Beancount.</span>
+          </button>
+          <button class="func-item-btn" data-cmd="Disparar os 3 fluxos das 6h da manhã do Segundo Cérebro">
+            <b>🌅 Executar os 3 Fluxos Matinais das 06h (Projetos, Conteúdo e Mercado)</b>
+            <span>Audita 02_PROJETOS, gera 3 ângulos de conteúdo com ganchos e radar de mercado em 08_GERADOS.</span>
+          </button>
+          <button class="func-item-btn" data-cmd="Gerar briefing de 5 minutos antes da ligação com cliente">
+            <b>📞 Briefing de 5 Minutos Antes da Ligação (01_CLIENTES)</b>
+            <span>Lê o histórico do cliente e prepara os 7 pontos estratégicos para a reunião.</span>
+          </button>
+        </div>
+
+        <!-- Categoria 3: Hardware, Monitores & Cibersegurança -->
+        <div class="func-category-box">
+          <div class="func-cat-header">🛡️ 4. MONITORES, HARDWARE &amp; CIBERSEGURANÇA REAL</div>
+          <button class="func-item-btn" data-cmd="Analisa o que está aberto no meu Monitor 1 e Monitor 2">
+            <b>🖥️ Inspecionar Monitor 1 e Monitor 2 em Tempo Real</b>
+            <span>Captura e descreve as janelas ativas nos seus dois monitores via visão computacional.</span>
+          </button>
+          <button class="func-item-btn" data-cmd="Escanear dispositivos conectados na minha rede Wi-Fi agora">
+            <b>📡 Escanear Rede Local &amp; Wi-Fi (ARP / Portas / Dispositivos)</b>
+            <span>Lista todos os aparelhos reais conectados na sua rede local em Anápolis-GO.</span>
+          </button>
+          <button class="func-item-btn" data-cmd="Protocolo Bom Dia">
+            <b>☀️ Executar Briefing Stark Completo (Clima + RAM + Monitores)</b>
+            <span>Relatório falado com clima ao vivo de Anápolis-GO, otimização de RAM e status geral.</span>
+          </button>
+          <button class="func-item-btn" onclick="triggerReaInspectionNow()">
+            <b>🔬 REA (morluto/rea): Engenharia Reversa &amp; Diagnóstico MCP (207 Tools)</b>
+            <span>Executa rea doctor, rea setup ou inspeciona aplicações JS/Electron, PE (.exe/.dll), SQLite e binários.</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="vault-modal-footer">
+        <span>💡 <b>RAFAEL OS:</b> Clique em qualquer cartão acima ou digite seu pedido na barra inferior!</span>
+        <span>⚡ <b>Antigravity CLI + 280 Agentes:</b> Criação de sites profissionais e automação total.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 1: Grafo Karpathy -->
+  <div class="vault-modal-backdrop hidden" id="vaultModalBackdrop">
+    <div class="vault-modal-card">
+      <div class="vault-modal-top">
+        <div>
+          <div class="vault-modal-badge">RAFAEL OS 1.0.4 // SISTEMA KARPATHY DE MEMÓRIA</div>
+          <h2 class="vault-modal-title">Grafo Neural de Conhecimento — "Se não está no vault, não aconteceu."</h2>
+        </div>
+        <button class="vault-modal-close" id="btnCloseVaultModal">✕</button>
+      </div>
+      <div class="vault-modal-body">
+        <canvas id="fullVaultGraphCanvas" width="760" height="390" class="full-vault-canvas"></canvas>
+        <div class="vault-nodes-sidebar" id="vaultNodesList"></div>
+      </div>
+      <div class="vault-modal-footer">
+        <span>📁 <b>vault/raw/</b> — Tudo capturado</span>
+        <span>🔗 <b>vault/wiki/</b> — Conhecimento refinado em Grafo</span>
+        <span>🚀 <b>vault/outputs/</b> — Entregas do RAFAEL</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: ACADEMIA HACKER INTERATIVA & PENTEST SWARM AI -->
+  <div class="vault-modal-backdrop hidden" id="pentestModalBackdrop">
+    <div class="vault-modal-card pentest-card-theme" style="max-width:1180px;">
+      <div class="vault-modal-top">
+        <div>
+          <div class="vault-modal-badge">ACADEMIA HACKER INTERATIVA 1.0.4 // PENTEST SWARM AI &amp; AGENTSHIELD</div>
+          <h2 class="vault-modal-title">Rafael Hackeando ao Vivo + Terminal Prático para o Senhor Lukas Aprender Fazendo</h2>
+        </div>
+        <button class="vault-modal-close" id="btnClosePentestModal">✕</button>
+      </div>
+
+      <div class="hacker-mission-banner">
+        <div class="hacker-mission-text">
+          <b id="hackerMissionTitle">🎯 LABORATÓRIO HACKER 100% REAL — SITES, BANCOS DE DADOS &amp; SEGURANÇA DE JOGOS</b>
+          <span id="hackerMissionDesc">Clique em qualquer missão para o RAFAEL executar o teste real na rede e te ensinar passo a passo:</span>
+          <div class="hacker-quick-chips">
+            <button class="hacker-chip-btn" data-hack-cmd="ghostscan --mode aggressive">👻 1. GhostScan v3</button>
+            <button class="hacker-chip-btn" data-hack-cmd="zap">🕷 2. OWASP ZAP</button>
+            <button class="hacker-chip-btn" data-hack-cmd="burp">🟠 3. Burp Suite</button>
+            <button class="hacker-chip-btn" data-hack-cmd="wireshark">🦈 4. Wireshark</button>
+            <button class="hacker-chip-btn" data-hack-cmd="nmap">📡 5. Nmap + Zenmap</button>
+            <button class="hacker-chip-btn" data-hack-cmd="wifi">📶 6. Senhas de Wi-Fi</button>
+            <button class="hacker-chip-btn" data-hack-cmd="dispositivos">📺 7. TVs, Câmeras &amp; Rede</button>
+            <button class="hacker-chip-btn" data-hack-cmd="sqli">💉 8. SQLi &amp; XSS Real</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pentest-telemetry-bar">
+        <div class="pentest-target-input-group">
+          <span class="pt-label">ALVO REAL / LAB:</span>
+          <input type="text" id="pentestTargetInput" class="pentest-input" value="http://localhost:8080">
+          <button class="pentest-launch-btn" id="btnLaunchPentest">▶ HACKEAR ALVO AO VIVO</button>
+        </div>
+        <div class="pentest-metrics-group">
+          <div class="pt-metric"><span class="pt-m-label">STATUS</span><b id="ptStatus" class="pt-live">● LIVE</b></div>
+          <div class="pt-metric"><span class="pt-m-label">FASE</span><b id="ptPhase">RECON</b></div>
+          <div class="pt-metric"><span class="pt-m-label">SURFACE</span><b id="ptSurface">6</b></div>
+          <div class="pt-metric"><span class="pt-m-label">SCORE</span><b id="ptScore">65/100</b></div>
+          <div class="pt-metric"><span class="pt-m-label">ACHADOS</span><b id="ptFindingsCount">4</b></div>
+        </div>
+      </div>
+
+      <div class="pentest-grid-body">
+        <div style="display:flex;flex-direction:column;">
+          <div class="pentest-terminal-box" style="height:310px;">
+            <div class="pt-box-header">kali@rafael-secops:~ // TERMINAL DE INVASÃO ÉTICA &amp; PRÁTICA DO SENHOR LUKAS</div>
+            <pre id="pentestThinkingTerminal" class="pt-terminal-pre"></pre>
+          </div>
+          <div class="interactive-kali-bar">
+            <span class="kali-prompt-label">kali@lukas-lab:~#</span>
+            <input type="text" id="kaliInteractiveInput" class="kali-cmd-input" placeholder="Digite seu comando hacker aqui..." autocomplete="off">
+            <button class="kali-exec-btn" id="btnExecKaliCmd">EXECUTAR</button>
+          </div>
+        </div>
+        <div class="pentest-findings-box" id="pentestFindingsList" style="height:352px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: CONTROLE REMOTO QR CODE AES-256 (DIA 7 VÍDEO) & CONEXÃO WI-FI ADB -->
+  <div class="vault-modal-backdrop hidden" id="phoneConnectModalBackdrop">
+    <div class="vault-modal-card pentest-card-theme" style="max-width:1120px;">
+      <div class="vault-modal-top">
+        <div>
+          <div class="vault-modal-badge">CONTROLE REMOTO AES-256 (DIA 7) + GOOGLE ARTEMIS MCP // SAMSUNG GALAXY</div>
+          <h2 class="vault-modal-title">📱 Controle Remoto via QR Code (PIN: N6NTF9 • 🔒 AES-256) &amp; Ponte Android</h2>
+        </div>
+        <button class="vault-modal-close" id="btnClosePhoneModal">✕</button>
+      </div>
+
+      <div id="phoneStatusBanner" style="padding:10px 16px;background:rgba(0,255,136,0.12);border:1px solid #00ff88;border-radius:10px;color:#00ff88;font-family:var(--font-data);font-size:13px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+        <span id="phoneStatusText">🟢 Sessão remota ativa • Criptografia 🔒 AES-256 • Código PIN: N 6 N T F 9</span>
+        <button id="btnPhoneAutoScan" style="background:#00ff88;color:#000;border:none;padding:6px 14px;border-radius:6px;font-weight:800;cursor:pointer;font-size:12px;">⚡ Auto-Detectar Porta (mDNS)</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 260px;gap:14px;margin-bottom:14px;">
+        <div style="background:rgba(10,14,24,0.92);border:1px solid rgba(0,255,136,0.28);border-radius:12px;padding:14px;">
+          <div style="color:#00ff88;font-weight:800;font-size:13px;margin-bottom:6px;">1️⃣ CONECTAR PELO IP:PORTA ATUAL</div>
+          <p style="font-size:11.5px;color:#9ca3af;margin:0 0 10px 0;">Olhe em <b>Depuração por Wi-Fi</b> no celular o endereço <b>IP e Porta</b>:</p>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="phoneDirectIpInput" value="192.168.1.7:37337" style="flex:1;background:#05070e;border:1px solid rgba(0,255,136,0.4);color:#fff;padding:8px 10px;border-radius:6px;font-size:12.5px;">
+            <button id="btnPhoneDirectConnect" style="background:#00ff88;color:#000;border:none;border-radius:6px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:12px;">🔗 Conectar</button>
+          </div>
+        </div>
+
+        <div style="background:rgba(10,14,24,0.92);border:1px solid rgba(255,193,7,0.32);border-radius:12px;padding:14px;">
+          <div style="color:#ffd54f;font-weight:800;font-size:13px;margin-bottom:6px;">2️⃣ PAREAR POR CÓDIGO DE 6 DÍGITOS</div>
+          <p style="font-size:11.5px;color:#9ca3af;margin:0 0 8px 0;">No celular, toque em <b>Parear com código</b>:</p>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="phonePairIpInput" placeholder="IP:Porta" style="flex:1.3;background:#05070e;border:1px solid rgba(255,193,7,0.4);color:#fff;padding:8px;border-radius:6px;font-size:12px;">
+            <input type="text" id="phonePairCodeInput" placeholder="Código" style="width:105px;background:#05070e;border:1px solid rgba(255,193,7,0.4);color:#ffd54f;padding:8px;border-radius:6px;font-size:12.5px;font-weight:800;">
+            <button id="btnPhonePairCode" style="background:#ffb300;color:#000;border:none;border-radius:6px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:12px;">🔑 Parear</button>
+          </div>
+        </div>
+
+        <div style="background:rgba(10,14,24,0.92);border:1px solid rgba(16,185,129,0.55);border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;">
+          <div style="color:#34d399;font-weight:900;font-size:11.5px;">📲 CONTROLE REMOTO QR (🔒 AES-256)</div>
+          <img id="phoneQrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=http%3A%2F%2Flocalhost%3A8080%2Fmobile" alt="QR Celular" style="width:110px;height:110px;border-radius:8px;border:2px solid #10b981;background:#fff;padding:4px;" />
+          <div style="font-family:monospace;font-size:13px;font-weight:900;letter-spacing:3px;color:#fff;background:#111827;padding:2px 10px;border-radius:4px;border:1px solid #34d399;">N 6 N T F 9</div>
+          <div id="lanMobileUrlBadge" style="font-size:10px;color:#fde047;font-weight:900;word-break:break-all;">Carregando IP Wi-Fi...</div>
+        </div>
+      </div>
+
+      <div style="background:rgba(8,12,20,0.95);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px;">
+        <div style="color:#fff;font-weight:800;font-size:13px;margin-bottom:10px;">⚡ CONTROLE 100% DO CELULAR EM TEMPO REAL:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <button class="hacker-chip-btn phone-quick-btn" data-phone-cmd="desbloqueia o meu celular">🔓 Desbloquear Tela</button>
+          <button class="hacker-chip-btn phone-quick-btn" data-phone-cmd="espelhar meu celular">🖥 Espelhar Tela (Scrcpy)</button>
+          <button class="hacker-chip-btn phone-quick-btn" data-phone-cmd="abre o whatsapp no meu celular">💬 Abrir WhatsApp</button>
+          <button class="hacker-chip-btn phone-quick-btn" data-phone-cmd="abre o instagram no meu celular">📸 Abrir Instagram</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;border-top:1px solid rgba(255,255,255,0.08);padding-top:12px;">
+          <span style="color:#00ff88;font-weight:800;font-size:12px;">💬 WHATSAPP:</span>
+          <input type="text" id="phoneWhatsContact" placeholder="Contato ou Número" style="width:240px;background:#05070e;border:1px solid rgba(0,255,136,0.35);color:#fff;padding:8px 10px;border-radius:6px;font-size:12px;">
+          <input type="text" id="phoneWhatsMessage" placeholder="Mensagem..." style="flex:1;background:#05070e;border:1px solid rgba(0,255,136,0.35);color:#fff;padding:8px 10px;border-radius:6px;font-size:12px;">
+          <button id="btnPhoneSendWhats" style="background:#00ff88;color:#000;border:none;border-radius:6px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:12px;">📤 Enviar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: GALERIA DE SITES & PROJETOS CRIADOS PELO RAFAEL -->
+  <div class="vault-modal-backdrop hidden" id="clonesCategoryModalBackdrop">
+    <div class="vault-modal-card" style="max-width:1120px;">
+      <div class="vault-modal-top">
+        <div>
+          <div class="vault-modal-badge">RAFAEL OS // GALERIA DE SITES PROFISSIONAIS &amp; SISTEMAS (/APPS/)</div>
+          <h2 class="vault-modal-title">📂 Sites Profissionais, Painéis e Aplicações Construídas pelos 280 Agentes + Antigravity CLI</h2>
+        </div>
+        <button class="vault-modal-close" onclick="document.getElementById('clonesCategoryModalBackdrop').classList.add('hidden')">✕</button>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <button class="hacker-chip-btn" onclick="renderClonesModalCat('all')" style="background:#7c3aed;color:#fff;">🌟 Todos os Projetos</button>
+        <button class="hacker-chip-btn" onclick="window.open('/apps/painel_280_agentes/index.html', '_blank')" style="border-color:#fbbf24;color:#fef08a;">🐝 Painel dos 280 Agentes</button>
+        <button class="hacker-chip-btn" onclick="window.open('/apps/segundo_cerebro/index.html', '_blank')" style="border-color:#10b981;color:#a7f3d0;">🧠 Segundo Cérebro (8 Pastas)</button>
+        <button class="hacker-chip-btn" onclick="renderClonesModalCat('clones')" style="border-color:#f97316;color:#fed7aa;">🌐 Sites &amp; Apps Criados</button>
+      </div>
+
+      <div id="clonesCategoryGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:12px;max-height:420px;overflow-y:auto;padding:4px;"></div>
+
+      <div class="vault-modal-footer" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+        <span>✨ <b>280 Agentes + Antigravity CLI:</b> Todos os sites criados em <code>vault/outputs/apps/</code> aparecem automaticamente aqui!</span>
+        <button onclick="triggerBuildProSiteNow()" style="background:linear-gradient(90deg,#10b981,#059669);color:#000;border:none;padding:8px 16px;border-radius:8px;font-weight:900;cursor:pointer;">➕ Criar Novo Site Profissional Agora</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BUILTIN_APPS_ITEMS = [
+      { cat: 'funcoes', badge: '🐝 280 AGENTES // 14 DIVISÕES', title: 'Painel Oficial do Enxame de 280 Agentes', body: '14 Divisões completas com 20 especialistas por divisão (server/agency_agents/).', url: '/apps/painel_280_agentes/index.html' },
+      { cat: 'karpathy', badge: '🧠 SEGUNDO CÉREBRO // 8 PASTAS', title: 'Segundo Cérebro Empresarial (CLAUDE.md)', body: '00_SYSTEM a 08_GERADOS, Fluxos das 06h, Briefing de Ligação e Finanças.', url: '/apps/segundo_cerebro/index.html' },
+      { cat: 'clones', badge: '🎵 MÚSICA COMPLETA', title: 'Spotify Sovereign Pro', body: 'Player musical interativo com busca e reprodução.', url: '/apps/spotify/index.html' }
+    ];
+    let ALL_DYNAMIC_CLONES = [...BUILTIN_APPS_ITEMS];
+
+    async function openClonesAndCategoriesModal(defaultCat) {
+      document.getElementById('clonesCategoryModalBackdrop').classList.remove('hidden');
+      try {
+        const r = await fetch('/api/clones_and_functions');
+        if (r.ok) {
+          const d = await r.json();
+          if (d.items && d.items.length) {
+            ALL_DYNAMIC_CLONES = d.items;
+          }
+        }
+      } catch (e) {}
+      renderClonesModalCat(defaultCat || 'all');
+    }
+
+    function renderClonesModalCat(cat) {
+      const grid = document.getElementById('clonesCategoryGrid');
+      const filtered = ALL_DYNAMIC_CLONES.filter(it => cat === 'all' || it.cat === cat);
+      grid.innerHTML = filtered.map(it => `
+        <div onclick="window.open('${it.url}', '_blank')" style="background:rgba(14,19,36,0.95);border:1px solid rgba(0,240,255,0.4);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform 0.15s;">
+          <span style="font-size:10px;font-weight:900;color:#fbbf24;">${it.badge}</span>
+          <b style="font-size:14px;color:#fff;">${it.title}</b>
+          <span style="font-size:12px;color:#94a3b8;line-height:1.4;">${it.body}</span>
+          <span style="font-size:11px;font-weight:900;color:#00ff88;margin-top:4px;">🚀 Clique para abrir (${it.url.split('?')[0]}) ↗</span>
+        </div>
+      `).join('');
+    }
+
+    function triggerBuildProSiteNow() {
+      const desc = prompt("Qual Site Profissional ou Sistema Web você quer que os 280 Agentes + Antigravity CLI construam do zero agora?", "Barbearia Premium com agendamento online, catálogo de cortes e galeria");
+      if (!desc) return;
+      document.getElementById('functionsHubModalBackdrop')?.classList.add('hidden');
+      document.getElementById('clonesCategoryModalBackdrop')?.classList.add('hidden');
+      const inp = document.getElementById('cmdInput');
+      if (inp) {
+        inp.value = `Crie um site profissional completo para ${desc}`;
+        const ev = new KeyboardEvent('keydown', { key: 'Enter' });
+        inp.dispatchEvent(ev);
+      }
+    }
+
+    function triggerRafaelCreateNewFunction() {
+      triggerBuildProSiteNow();
+    }
+
+    function triggerReaInspectionNow() {
+      const target = prompt("🔬 REA (morluto/rea) — Digite o comando ou caminho para inspecionar (ex: 'rea doctor', 'rea setup', 'rea inspecionar display1_core'):", "rea doctor");
+      if (!target) return;
+      document.getElementById('functionsHubModalBackdrop')?.classList.add('hidden');
+      const inp = document.getElementById('cmdInput');
+      if (inp) {
+        inp.value = target.toLowerCase().startsWith('rea') ? target : `rea inspecionar ${target}`;
+        const ev = new KeyboardEvent('keydown', { key: 'Enter' });
+        inp.dispatchEvent(ev);
+      }
+    }
+  </script>
+
+  <!-- Container de Cards Holográficos Flutuantes -->
+  <div id="holographicCardsContainer" class="holographic-cards-container"></div>
+
+  <!-- Indicador Inferior Central -->
+  <div class="mira-bottom-indicator" id="miraBottomIndicator" title="Clique para falar ou bata 2 palmas">
+    <div class="mira-equalizer-row">
+      <div class="eq-ticks left-ticks">
+        <span class="tick t1"></span><span class="tick t2"></span><span class="tick t3"></span><span class="tick t4"></span>
+      </div>
+      <div class="eq-center-orb" id="eqCenterOrb"><span class="eq-inner-dot"></span></div>
+      <div class="eq-ticks right-ticks">
+        <span class="tick t4"></span><span class="tick t3"></span><span class="tick t2"></span><span class="tick t1"></span>
+      </div>
+    </div>
+    <div class="mira-state-label" id="statusText">STANDBY</div>
+    <div class="mira-subtext-hints">
+      "CRIE UM SITE PROFISSIONAL DE..." • "MOSTRAR 280 AGENTES" • "SEGUNDO CÉREBRO" • "ANALISA MEUS MONITORES"
+    </div>
+  </div>
+
+  <!-- Entrada Rápida para Comandos e Conversa Livre -->
+  <div class="mira-hidden-controls">
+    <input type="text" id="cmdInput" class="command-text-field" placeholder="Peça ao RAFAEL (ex: 'Crie um site profissional para uma clínica odontológica', 'Analisa meus monitores')..." autocomplete="off">
+  </div>
+
+  <!-- Scripts com Cache-Buster 1.0.4 -->
+  <script src="js/orb_engine.js?v=34.0"></script>
+  <script src="js/app.js?v=34.0"></script>
+<script>
+  async function syncRealLanIpForMobileQr() {
+    try {
+      const r = await fetch('/api/network_info');
+      if (r.ok) {
+        const d = await r.json();
+        if (d.mobileUrl) {
+          const qr = document.getElementById('phoneQrImage');
+          if (qr) qr.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(d.mobileUrl);
+          const badge = document.getElementById('lanMobileUrlBadge');
+          if (badge) badge.textContent = d.mobileUrl;
+        }
+      }
+    } catch (e) {}
+  }
+  syncRealLanIpForMobileQr();
+</script>
+</body>
+</html>
+

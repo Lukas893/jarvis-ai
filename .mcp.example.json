@@ -1,0 +1,33 @@
+{
+  "mcpServers": {
+    "rea": {
+      "command": "node",
+      "args": [
+        "./node_modules/rea-agents/scripts/rea.mjs",
+        "mcp"
+      ]
+    },
+    "playwright": {
+      "command": "node",
+      "args": [
+        "./node_modules/@playwright/mcp/cli.js",
+        "--browser",
+        "msedge",
+        "--caps",
+        "vision,pdf"
+      ]
+    },
+    "figma": {
+      "command": "node",
+      "args": [
+        "./node_modules/figma-developer-mcp/dist/bin.js",
+        "--stdio",
+        "--env",
+        "./server/.env"
+      ],
+      "env": {
+        "FIGMA_API_KEY": "SEU_FIGMA_PAT_AQUI"
+      }
+    }
+  }
+}

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VÉRTICE ATELIER // Moda Contemporânea & Alfaiataria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Barra de Anúncio Topo -->
+  <div class="announcement-bar">
+    ⚡ FRETE GRÁTIS ACIMA DE R$ 299 <span>•</span> 10% OFF NO PIX <span>•</span> CUPOM DE BOAS-VINDAS: <strong>LUKAS10</strong>
+  </div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="header">
+    <nav class="nav-container">
+      <a href="#" class="brand-logo">VÉRTICE<span>.</span>ATELIER</a>
+
+      <ul class="nav-links">
+        <li><a href="#colecao" class="active">Coleção 2026</a></li>
+        <li><a href="#colecao" onclick="document.querySelector('[data-category=Streetwear]').click()">Streetwear</a></li>
+        <li><a href="#colecao" onclick="document.querySelector('[data-category=Alfaiataria]').click()">Alfaiataria</a></li>
+        <li><a href="#colecao" onclick="document.querySelector('[data-category=Feminino]').click()">Feminino</a></li>
+        <li><a href="#lookbook">Lookbook</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <div class="search-box">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Buscar jaqueta, linho, blazer..." />
+        </div>
+
+        <button class="icon-btn" title="Lista de Desejos">
+          ♥
+          <span class="badge-count" id="wishlistCountBadge">0</span>
+        </button>
+
+        <button class="icon-btn" onclick="toggleCartDrawer(true)" title="Abrir Sacola">
+          🛍️
+          <span class="badge-count" id="cartCountBadge">0</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Principal -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <div class="hero-tag">✦ NOVA COLEÇÃO OUTONO / INVERNO 2026</div>
+        <h1 class="hero-title">
+          Elegância Tática & <span>Alfaiataria Urbana</span>
+        </h1>
+        <p class="hero-desc">
+          Tecidos nobres importados, modelagem arquitetônica de alta precisão e acabamento artesanal para quem exige presença em cada detalhe.
+        </p>
+        <div class="hero-cta-group">
+          <a href="#colecao" class="btn-primary">Explorar Coleção →</a>
+          <a href="#lookbook" class="btn-secondary">Ver Editorial 2026</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <strong>+18.400</strong>
+            <span>Clientes no Brasil</span>
+          </div>
+          <div class="stat-item">
+            <strong>4.9 ★</strong>
+            <span>Índice de Satisfação</span>
+          </div>
+          <div class="stat-item">
+            <strong>30 Dias</strong>
+            <span>Primeira Troca Grátis</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1200&q=85" alt="Editorial de Moda Vértice Atelier" />
+        <div class="hero-floating-card">
+          <span class="dot"></span>
+          <div>
+            <strong style="font-size: 0.88rem; display:block;">Envio Expresso no Mesmo Dia</strong>
+            <span style="font-size: 0.76rem; color: var(--text-muted);">Pedidos aprovados até 15h</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Faixa de Benefícios -->
+  <section class="benefits-strip">
+    <div class="benefit-card">
+      <div class="benefit-icon">🚚</div>
+      <div>
+        <h4>Frete Expresso Grátis</h4>
+        <p>Em compras acima de R$ 299 para todo o país</p>
+      </div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">🔄</div>
+      <div>
+        <h4>Troca Fácil em 30 Dias</h4>
+        <p>Logística reversa gratuita sem burocracia</p>
+      </div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">💳</div>
+      <div>
+        <h4>Até 6x Sem Juros</h4>
+        <p>Ou 10% de desconto imediato via PIX</p>
+      </div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon">🛡️</div>
+      <div>
+        <h4>Algodão Egípcio & Seda</h4>
+        <p>Garantia de durabilidade e zero encolhimento</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Catálogo de Produtos -->
+  <main class="catalog-section" id="colecao">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Peças em Destaque</h2>
+        <p class="section-subtitle">Selecione o tamanho desejado e adicione diretamente à sua sacola</p>
+      </div>
+    </div>
+
+    <div class="catalog-controls">
+      <div class="category-pills">
+        <button class="pill-btn active" data-category="Todos">Todos</button>
+        <button class="pill-btn" data-category="Streetwear">Streetwear</button>
+        <button class="pill-btn" data-category="Alfaiataria">Alfaiataria</button>
+        <button class="pill-btn" data-category="Masculino">Masculino</button>
+        <button class="pill-btn" data-category="Feminino">Feminino</button>
+      </div>
+
+      <select class="sort-select" id="sortSelect">
+        <option value="featured">Ordenar: Destaques</option>
+        <option value="price-asc">Menor Preço</option>
+        <option value="price-desc">Maior Preço</option>
+        <option value="rating">Melhor Avaliação</option>
+      </select>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+  </main>
+
+  <!-- Editorial Lookbook -->
+  <section class="lookbook-section" id="lookbook">
+    <div class="lookbook-banner">
+      <div>
+        <div class="hero-tag">EDITORIAL EXCLUSIVO</div>
+        <h2 class="section-title" style="margin-bottom: 14px;">Minimalismo Noir & Alta Gramatura</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">
+          Nossas peças são desenvolvidas em lotes limitados com algodão Pima peruano, linho belga e lã fria italiana. Use o cupom <strong>LUKAS10</strong> na sacola para 10% de desconto adicional.
+        </p>
+        <a href="#colecao" class="btn-primary">Garantir Peças Limitadas</a>
+      </div>
+      <div class="lookbook-grid">
+        <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=700&q=80" alt="Lookbook 1" />
+        <img src="https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=700&q=80" alt="Lookbook 2" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Drawer da Sacola de Compras -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleCartDrawer(false)"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <h3>Sua Sacola</h3>
+      <button class="close-btn" onclick="toggleCartDrawer(false)">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItemsContainer"></div>
+
+    <div class="drawer-footer">
+      <div class="coupon-row">
+        <input type="text" id="couponInput" placeholder="Cupom (ex: LUKAS10 ou VIP20)" />
+        <button onclick="applyCoupon()">Aplicar</button>
+      </div>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="cartSubtotal">R$ 0,00</span>
+      </div>
+      <div class="summary-row" style="color: var(--success);">
+        <span>Desconto Cupom</span>
+        <span id="cartDiscount">- R$ 0,00</span>
+      </div>
+      <div class="summary-row total">
+        <span>Total</span>
+        <span id="cartTotal">R$ 0,00</span>
+      </div>
+      <button class="btn-primary" style="width: 100%; justify-content: center;" onclick="finalizeCheckout()">
+        Finalizar Compra Segura →
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal Quick View -->
+  <div class="modal-backdrop" id="quickViewModal" onclick="if(event.target===this) closeQuickView()">
+    <div class="modal-card">
+      <button class="close-btn" style="position:absolute; top:16px; right:16px; z-index:10; background:rgba(0,0,0,0.7);" onclick="closeQuickView()">✕</button>
+      <div id="quickViewContent"></div>
+    </div>
+  </div>
+
+  <!-- Notificações Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Rodapé -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <a href="#" class="brand-logo" style="margin-bottom: 12px;">VÉRTICE<span>.</span>ATELIER</a>
+        <p style="color: var(--text-muted); font-size: 0.88rem; max-width: 320px;">
+          Moda contemporânea de alto padrão, unindo alfaiataria clássica e design urbano minimalista.
+        </p>
+      </div>
+      <div>
+        <h5>Departamentos</h5>
+        <ul>
+          <li><a href="#colecao">Lançamentos 2026</a></li>
+          <li><a href="#colecao">Alfaiataria Italiana</a></li>
+          <li><a href="#colecao">Streetwear Luxury</a></li>
+          <li><a href="#colecao">Linha Feminina</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Suporte ao Cliente</h5>
+        <ul>
+          <li><a href="#colecao">Guia de Medidas</a></li>
+          <li><a href="#colecao">Rastrear Pedido</a></li>
+          <li><a href="#colecao">Trocas e Devoluções</a></li>
+          <li><a href="#colecao">Fale pelo WhatsApp</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Clube Vértice VIP</h5>
+        <p style="color: var(--text-muted); font-size: 0.84rem;">Receba acesso antecipado aos drops exclusivos e 15% OFF.</p>
+        <div class="newsletter-form">
+          <input type="email" placeholder="Seu melhor e-mail" />
+          <button class="btn-primary" style="padding: 10px 18px;" onclick="showToast('Inscrição VIP confirmada!')">Assinar</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 VÉRTICE ATELIER. Desenvolvido pelo núcleo RAFAEL OS para o Senhor Lukas.</span>
+      <span>PIX • Visa • Mastercard • Apple Pay</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

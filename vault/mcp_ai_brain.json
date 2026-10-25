@@ -1,0 +1,104 @@
+[
+  {
+    "id": 1792274761,
+    "cat": "clones",
+    "title": "App / Clone Criado: Netflix (/apps/netflix/)",
+    "body": "Construí o clone 100% idêntico à Netflix original com fileiras horizontais de Top 10 Brasil, Filmes 4K Dublados, Séries Maratonáveis, Animes e Player de Cinema!"
+  },
+  {
+    "id": 1792274761,
+    "cat": "clones",
+    "title": "App / Clone Criado: Spotify (/apps/spotify/)",
+    "body": "Construí e abri o clone idêntico do Spotify Sovereign Pro com busca ao vivo de qualquer cantor ou banda, músicas completas, capas oficiais e zero anúncios!"
+  },
+  {
+    "id": 1792274725,
+    "cat": "clones",
+    "title": "App / Clone Criado: Spotify (/apps/spotify/)",
+    "body": "Construí e abri o clone idêntico do Spotify Sovereign Pro com busca ao vivo de qualquer cantor ou banda, músicas completas, capas oficiais e zero anúncios!"
+  },
+  {
+    "id": 1792274670,
+    "cat": "clones",
+    "title": "App / Clone Criado: Spotify (/apps/spotify/)",
+    "body": "Construí e abri o clone idêntico do Spotify Sovereign Pro com busca ao vivo de qualquer cantor ou banda, músicas completas, capas oficiais e zero anúncios!"
+  },
+  {
+    "id": 1792273870,
+    "cat": "clones",
+    "title": "App / Clone Criado: Netflix (/apps/netflix/)",
+    "body": "Construí o clone 100% idêntico à Netflix original com fileiras horizontais de Top 10 Brasil, Filmes 4K Dublados, Séries Maratonáveis, Animes e Player de Cinema!"
+  },
+  {
+    "id": 1792273870,
+    "cat": "clones",
+    "title": "App / Clone Criado: Spotify (/apps/spotify/)",
+    "body": "Construí e abri o clone idêntico do Spotify Sovereign Pro com busca ao vivo de qualquer cantor ou banda, músicas completas, capas oficiais e zero anúncios!"
+  },
+  {
+    "id": 1792272285,
+    "cat": "clones",
+    "title": "App / Clone Criado: Netflix (/apps/netflix/)",
+    "body": "Construí o clone 100% idêntico à Netflix original com fileiras horizontais de Top 10 Brasil, Filmes 4K Dublados, Séries Maratonáveis, Animes e Player de Cinema!"
+  },
+  {
+    "id": 1792272285,
+    "cat": "clones",
+    "title": "App / Clone Criado: Spotify (/apps/spotify/)",
+    "body": "Construí e abri o clone idêntico do Spotify Sovereign Pro com busca ao vivo de qualquer cantor ou banda, músicas completas, capas oficiais e zero anúncios!"
+  },
+  {
+    "id": 1792272243,
+    "cat": "clones",
+    "title": "App / Clone Criado: Spotify (/apps/spotify/)",
+    "body": "Construí e abri o clone idêntico do Spotify Sovereign Pro com busca ao vivo de qualquer cantor ou banda, músicas completas, capas oficiais e zero anúncios!"
+  },
+  {
+    "id": 1792174203,
+    "cat": "clones",
+    "title": "App / Clone Criado: 8 Ball Poll (/apps/8_ball_pool/)",
+    "body": "Construí o clone 100% real do jogo 8 Ball Pool Pro 60FPS com mesa oficial de sinuca, mira a laser, controle de força, física 2D nas 16 bolas e modo contra a IA do Rafael ou 2 Jogadores!"
+  },
+  {
+    "id": 1792174158,
+    "cat": "clones",
+    "title": "App / Clone Criado: 8 Ball Poll (/apps/8_ball_pool/)",
+    "body": "Construí o clone 100% real do jogo 8 Ball Pool Pro 60FPS com mesa oficial de sinuca, mira a laser, controle de força, física 2D nas 16 bolas e modo contra a IA do Rafael ou 2 Jogadores!"
+  },
+  {
+    "id": 1,
+    "cat": "pessoal",
+    "title": "Proprietário Soberano: Senhor Lukas",
+    "body": "Mora em Anápolis-GO, estuda na UniEVANGÉLICA e exige que o RAFAEL converse de forma 100% humana, natural, parceira e sem esquecer nada do que foi dito ou construído."
+  },
+  {
+    "id": 2,
+    "cat": "clones",
+    "title": "Clone Full-Stack Netflix v16.0",
+    "body": "Instalado em vault/outputs/apps/netflix/ com nginx.conf, rotas SPA/Express (/browse, /watch/:imdbId) e 5 motores de vídeo (Player Nativo HTML5/HLS, Auto-Stream, VidLink TMDB numérico)."
+  },
+  {
+    "id": 3,
+    "cat": "clones",
+    "title": "Clone UniTV Pro 4K, Crunchyroll & Prime Video",
+    "body": "Instalados em vault/outputs/apps/ com suporte a listas IPTV .m3u8 via hls.js, canais ao vivo, filmes 4K e animes dublados."
+  },
+  {
+    "id": 4,
+    "cat": "seguranca",
+    "title": "OSINT Dark Pro & HackingTool v2.0 (+185 Ferramentas)",
+    "body": "Instalados em /apps/osint_dark/ e /apps/hacking_tool/ com varredura de redes sociais em 1 clique e 20 categorias de pentest."
+  },
+  {
+    "id": 5,
+    "cat": "clones",
+    "title": "Nex 7-Agent Multi-IA Hub & MCP AI Brain 3D",
+    "body": "Instalados em /apps/nex_agents/ e /apps/ai_brain/ unificando 7 agentes autônomos e memória compartilhada entre todas as IAs."
+  },
+  {
+    "id": 6,
+    "cat": "misto",
+    "title": "Automação AVA UniEVANGÉLICA & Modo Professor",
+    "body": "Lê questões da APS no Monitor 2, marca a alternativa correta, avança páginas e ensina a matéria passo a passo."
+  }
+]

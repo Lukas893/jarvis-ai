@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#05000c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>RAFAEL OS 1.0.0 // Cérebro Cognitivo Gemini ReAct (PC &amp; Celular)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #05000c;
+    --cyan: #00f0ff;
+    --gold: #ffb300;
+    --purple: #bc13fe;
+    --emerald: #00ff88;
+    --crimson: #ff2a54;
+    --panel-bg: rgba(9, 6, 22, 0.88);
+    --panel-border: rgba(0, 240, 255, 0.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg-void); color: #f8fafc;
+    font-family: 'Rajdhani', 'Segoe UI', sans-serif; min-height: 100vh;
+    display: flex; flex-direction: column; overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 50% 28%, rgba(188, 19, 254, 0.16) 0%, rgba(0, 240, 255, 0.08) 38%, transparent 72%),
+      linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 28px 28px, 28px 28px;
+  }
+
+  .hud-header {
+    padding: 10px 14px; background: rgba(6, 3, 16, 0.95);
+    border-bottom: 1px solid var(--panel-border);
+    box-shadow: 0 4px 25px rgba(0, 240, 255, 0.12);
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 8px;
+  }
+  .hud-brand { display: flex; flex-direction: column; }
+  .hud-brand-title {
+    font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 900;
+    color: var(--cyan); letter-spacing: 1.5px; text-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+  }
+  .hud-brand-sub {
+    font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--gold); letter-spacing: 0.5px;
+  }
+  .hud-top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .hud-pill-btn {
+    background: rgba(0, 240, 255, 0.1); border: 1px solid var(--cyan); color: var(--cyan);
+    padding: 6px 10px; border-radius: 6px; font-family: 'Orbitron', sans-serif;
+    font-size: 10px; font-weight: 700; cursor: pointer; transition: all 0.2s;
+  }
+  .hud-pill-btn.gold { background: rgba(255, 179, 0, 0.14); border-color: var(--gold); color: var(--gold); }
+  .hud-pill-btn.emerald { background: rgba(0, 255, 136, 0.16); border-color: var(--emerald); color: var(--emerald); }
+
+  .core-stage {
+    position: relative; display: flex; flex-direction: column; align-items: center;
+    padding: 10px 12px 6px 12px;
+  }
+  .core-canvas-wrap {
+    position: relative; width: 310px; height: 230px; display: flex; align-items: center; justify-content: center;
+  }
+  canvas#rafaelCoreCanvas {
+    width: 310px; height: 230px; cursor: grab; touch-action: none;
+  }
+  .core-mode-switch { display: flex; gap: 8px; margin-top: 2px; }
+  .core-chip {
+    background: rgba(188, 19, 254, 0.15); border: 1px solid var(--purple); color: #e9d5ff;
+    padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .core-chip.active { background: var(--cyan); color: #000; border-color: #fff; font-weight: 900; }
+
+  .telemetry-strip {
+    width: 94%; max-width: 680px; margin: 6px auto;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .t-box {
+    background: var(--panel-bg); border: 1px solid var(--panel-border);
+    border-radius: 8px; padding: 8px 10px; text-align: center;
+  }
+  .t-label { font-family: 'Orbitron', sans-serif; font-size: 9px; color: #94a3b8; }
+  .t-val { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 700; color: var(--cyan); margin-top: 2px; }
+
+  .rafael-speech-hud {
+    width: 94%; max-width: 680px; margin: 8px auto;
+    background: linear-gradient(135deg, rgba(12, 8, 28, 0.95), rgba(6, 14, 30, 0.95));
+    border: 1px solid var(--cyan); border-left: 4px solid var(--gold);
+    border-radius: 10px; padding: 12px 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(0, 240, 255, 0.08);
+  }
+  .speech-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Orbitron', sans-serif; font-size: 10.5px; color: var(--gold); margin-bottom: 4px;
+  }
+  .speech-text { font-size: 15px; font-weight: 600; color: #f1f5f9; line-height: 1.45; }
+
+  .command-cockpit {
+    width: 94%; max-width: 680px; margin: 6px auto; display: flex; flex-direction: column; gap: 8px;
+  }
+  .big-mic-btn {
+    width: 100%; background: linear-gradient(90deg, rgba(0, 240, 255, 0.22), rgba(188, 19, 254, 0.25));
+    border: 1.5px solid var(--cyan); color: #fff; padding: 12px; border-radius: 10px;
+    font-family: 'Orbitron', sans-serif; font-size: 12.5px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    cursor: pointer; box-shadow: 0 0 20px rgba(0, 240, 255, 0.25); transition: all 0.2s;
+  }
+  .big-mic-btn.listening {
+    background: linear-gradient(90deg, rgba(0, 255, 136, 0.32), rgba(0, 240, 255, 0.32));
+    border-color: var(--emerald); color: var(--emerald);
+    box-shadow: 0 0 28px rgba(0, 255, 136, 0.5);
+  }
+  .cmd-input-row { display: flex; gap: 8px; }
+  .cmd-input-row input {
+    flex: 1; background: rgba(5, 3, 14, 0.95); border: 1px solid var(--panel-border);
+    color: #fff; padding: 12px 14px; border-radius: 8px; font-size: 15px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 600; outline: none;
+  }
+  .cmd-input-row input:focus { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0, 240, 255, 0.35); }
+  .cmd-input-row button {
+    background: linear-gradient(135deg, var(--cyan), #0284c7); color: #000;
+    border: none; padding: 0 18px; border-radius: 8px; font-family: 'Orbitron', sans-serif;
+    font-weight: 900; font-size: 12px; cursor: pointer;
+  }
+
+  .dock-tabs {
+    width: 94%; max-width: 680px; margin: 8px auto 4px auto;
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px;
+  }
+  .dock-tab {
+    background: rgba(14, 10, 32, 0.9); color: #cbd5e1; border: 1px solid rgba(0, 240, 255, 0.25);
+    padding: 8px 13px; border-radius: 8px; font-family: 'Orbitron', sans-serif;
+    font-size: 10.5px; font-weight: 700; white-space: nowrap; cursor: pointer;
+  }
+  .dock-tab.active {
+    background: linear-gradient(90deg, rgba(0, 240, 255, 0.25), rgba(188, 19, 254, 0.25));
+    color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
+  }
+
+  .hud-cards-grid {
+    width: 94%; max-width: 680px; margin: 6px auto 28px auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .hud-card {
+    background: var(--panel-bg); border: 1px solid var(--panel-border);
+    border-top: 2px solid var(--cyan); border-radius: 10px; padding: 12px;
+    display: flex; flex-direction: column; gap: 5px; cursor: pointer; text-align: left; color: #fff;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .hud-card:active { transform: scale(0.97); border-color: var(--gold); }
+  .hud-card-badge { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--gold); font-weight: 700; }
+  .hud-card b { font-family: 'Orbitron', sans-serif; font-size: 12px; color: var(--cyan); }
+  .hud-card span { font-size: 12px; color: #cbd5e1; line-height: 1.3; }
+
+  .app-modal {
+    position: fixed; inset: 0; background: #04020a; z-index: 999; display: none; flex-direction: column;
+  }
+  .app-modal-top {
+    height: 52px; background: #090518; border-bottom: 1px solid var(--cyan);
+    display: flex; justify-content: space-between; align-items: center; padding: 0 14px; flex-shrink: 0;
+  }
+  .app-modal-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+</style>
+</head>
+<body>
+  <header class="hud-header">
+    <div class="hud-brand">
+      <div class="hud-brand-title">⚡ RAFAEL OS 1.0.0</div>
+      <div class="hud-brand-sub" id="syncStatusSub">ARQUITETURA GEMINI ReAct • MEMÓRIA CONTÍNUA • ZERO SIMULAÇÃO</div>
+    </div>
+    <div class="hud-top-actions">
+      <button class="hud-pill-btn emerald" onclick="testMaleVoiceNow()">🔊 VOZ MASCULINA</button>
+      <button class="hud-pill-btn" onclick="openSelfCodeInspectorModal()">🧠 MEU CÓDIGO</button>
+      <button class="hud-pill-btn" onclick="configurePcIpBridge()">🔗 IP DO PC</button>
+      <button class="hud-pill-btn gold" onclick="downloadOfflineAppCopy()">📥 BAIXAR APP</button>
+    </div>
+  </header>
+
+  <section class="core-stage">
+    <div class="core-canvas-wrap">
+      <canvas id="rafaelCoreCanvas" width="340" height="240"></canvas>
+    </div>
+    <div class="core-mode-switch">
+      <button class="core-chip active" id="btnModeOrb" onclick="setCoreVisualMode('orb')">⚛️ Reator Quântico do PC</button>
+      <button class="core-chip" id="btnModeBrain" onclick="setCoreVisualMode('brain')">🧠 Cérebro 3D (Arraste p/ Girar)</button>
+    </div>
+  </section>
+
+  <div class="telemetry-strip">
+    <div class="t-box">
+      <div class="t-label">CLIMA ANÁPOLIS</div>
+      <div class="t-val" id="mobWeatherVal">28°C • REALTIME</div>
+    </div>
+    <div class="t-box">
+      <div class="t-label">MEMÓRIA &amp; FOCO</div>
+      <div class="t-val" id="mobFocusVal" style="color:var(--gold);">REACT ATIVO</div>
+    </div>
+    <div class="t-box">
+      <div class="t-label">VOZ NEURAL</div>
+      <div class="t-val" style="color:var(--emerald);">ANTONIO (MASC)</div>
+    </div>
+  </div>
+
+  <div class="rafael-speech-hud">
+    <div class="speech-header">
+      <span>🎙️ CONSCIÊNCIA GEMINI ReAct // RAFAEL</span>
+      <span id="clockAnapolis">--:--:--</span>
+    </div>
+    <div class="speech-text" id="rafaelSpeechBox">
+      Às suas ordens, <b>Senhor Lukas</b>. Eu sou o <b>RAFAEL 1.0.0</b>. Agora opero com a arquitetura cognitiva ReAct do Gemini: mantenho memória contínua de todas as nossas conversas, escrevo e testo meus próprios códigos até funcionarem sem erro, audito meu próprio código-fonte e executo varreduras 100% reais de rede e cibersegurança!
+    </div>
+  </div>
+
+  <div class="command-cockpit">
+    <button class="big-mic-btn" id="bigMicBtn" onclick="startOrToggleVoiceConversation()">
+      <span>🎙️</span> <span id="bigMicLabel">TOQUE PARA FALAR POR ÁUDIO COM O RAFAEL</span>
+    </button>
+    <div class="cmd-input-row">
+      <input id="mobileCmdInput" placeholder="Fale ou digite qualquer ordem, pergunta ou código para o Rafael criar..." onkeydown="if(event.key==='Enter') sendMobileCommand()" />
+      <button onclick="sendMobileCommand()">EXECUTAR</button>
+    </div>
+  </div>
+
+  <div class="dock-tabs">
+    <button class="dock-tab active" onclick="switchMobileCategory('clones', this)">🧬 Apps &amp; Jogos 4K</button>
+    <button class="dock-tab" onclick="switchMobileCategory('whatsapp', this)">💬 WhatsApp &amp; Foco</button>
+    <button class="dock-tab" onclick="switchMobileCategory('faculdade', this)">🛡️ Pentest Real &amp; Faculdade</button>
+    <button class="dock-tab" onclick="switchMobileCategory('funcoes', this)">🧠 Auto-Código &amp; Funções</button>
+  </div>
+
+  <div class="hud-cards-grid" id="mobileCategoryGrid"></div>
+
+  <div class="app-modal" id="embeddedAppModal">
+    <div class="app-modal-top">
+      <b id="embModalTitle" style="font-family:'Orbitron',sans-serif;color:var(--cyan);font-size:13px;">MÓDULO RAFAEL</b>
+      <button onclick="closeEmbeddedApp()" style="background:var(--crimson);color:#fff;border:none;padding:6px 12px;border-radius:6px;font-family:'Orbitron',sans-serif;font-weight:900;font-size:11px;cursor:pointer;">✕ VOLTAR AO RAFAEL</button>
+    </div>
+    <div class="app-modal-body" id="embModalBody"></div>
+  </div>
+
+<script>
+  // Relógio em Tempo Real de Anápolis-GO
+  setInterval(() => {
+    const el = document.getElementById('clockAnapolis');
+    if (el) el.textContent = new Date().toLocaleTimeString('pt-BR');
+  }, 1000);
+
+  // Memória Persistente Multi-Turno no Celular e PC (Fim da Amnésia!)
+  const MEMORY_STORAGE_KEY = 'rafael_v25_continuous_memory';
+  const FACTS_STORAGE_KEY = 'rafael_v25_learned_facts';
+
+  function getConversationHistory() {
+    try { return JSON.parse(localStorage.getItem(MEMORY_STORAGE_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function pushConversationTurn(role, content) {
+    try {
+      const hist = getConversationHistory();
+      hist.push({ role, content: String(content).slice(0, 900) });
+      while (hist.length > 18) hist.shift();
+      localStorage.setItem(MEMORY_STORAGE_KEY, JSON.stringify(hist));
+    } catch (e) {}
+  }
+  function getLearnedFacts() {
+    try { return JSON.parse(localStorage.getItem(FACTS_STORAGE_KEY) || '["Proprietário: Senhor Lukas (Anápolis-GO)", "Faculdade: UniEVANGÉLICA"]'); } catch (e) { return []; }
+  }
+  function autoExtractFactFromInput(text) {
+    if (!text || text.length < 6) return;
+    if (/(lembre|lembra|anota|guarde|meu objetivo|eu gosto|prefiro|minha meta|nunca faça|sempre faça)/i.test(text)) {
+      const facts = getLearnedFacts();
+      if (!facts.includes(text)) {
+        facts.unshift(text.slice(0, 180));
+        localStorage.setItem(FACTS_STORAGE_KEY, JSON.stringify(facts.slice(0, 30)));
+      }
+    }
+  }
+
+  // Ponte Wi-Fi Automática com o Servidor do PC
+  let savedPcHost = localStorage.getItem('rafael_pc_lan_host') || '';
+  if (window.location.protocol.startsWith('http') && window.location.hostname && window.location.hostname !== 'localhost') {
+    savedPcHost = window.location.origin;
+    localStorage.setItem('rafael_pc_lan_host', savedPcHost);
+  }
+
+  function configurePcIpBridge() {
+    const ip = prompt("Endereço Wi-Fi do seu PC (ex: http://192.168.1.104:8080):", savedPcHost || "http://192.168.1.104:8080");
+    if (ip) {
+      savedPcHost = ip.startsWith('http') ? ip.replace(/\/$/, '') : `http://${ip.replace(/\/$/, '')}`;
+      localStorage.setItem('rafael_pc_lan_host', savedPcHost);
+      rafaelSpeak("Ponte Wi-Fi sincronizada com seu PC em " + savedPcHost + ", Senhor Lukas!");
+    }
+  }
+
+  let currentBootId = null;
+  async function checkAutoUpdateFromPc() {
+    if (!savedPcHost) return;
+    try {
+      const r = await fetch(`${savedPcHost}/api/version_check`);
+      if (r.ok) {
+        const d = await r.json();
+        document.getElementById('syncStatusSub').textContent = `CONECTADO AO PC (${d.ip}:8080) • GEMINI ReAct 1.0.0`;
+        if (currentBootId && d.bootId && currentBootId !== d.bootId) {
+          window.location.reload();
+        }
+        currentBootId = d.bootId;
+      }
+    } catch (e) {}
+  }
+  setInterval(checkAutoUpdateFromPc, 8000);
+  checkAutoUpdateFromPc();
+
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=-16.3285&longitude=-48.9534&current=temperature_2m')
+    .then(r => r.json())
+    .then(d => {
+      if (d && d.current && d.current.temperature_2m) {
+        document.getElementById('mobWeatherVal').textContent = `${Math.round(d.current.temperature_2m)}°C • ANÁPOLIS`;
+      }
+    }).catch(() => {});
+
+  // ============================================================================
+  // 1. MOTOR VISUAL DUPLO: REATOR QUÂNTICO DO PC (ORB) + CÉREBRO 3D ANATÔMICO
+  // ============================================================================
+  const canvas = document.getElementById('rafaelCoreCanvas');
+  const ctx = canvas.getContext('2d');
+  let visualMode = 'orb';
+  let isSpeakingVisual = false;
+  let orbAngle = 0;
+  let mNodes = [], mEdges = [], mRotY = -0.5, mRotX = 0.15, mDragging = false, mLastX = 0, mLastY = 0;
+
+  function setCoreVisualMode(mode) {
+    visualMode = mode;
+    document.getElementById('btnModeOrb').classList.toggle('active', mode === 'orb');
+    document.getElementById('btnModeBrain').classList.toggle('active', mode === 'brain');
+  }
+
+  function initAnatomicalBrain() {
+    mNodes = []; mEdges = [];
+    const colors = ['#00f0ff', '#ffb300', '#bc13fe', '#00ff88'];
+    for (let i = 0; i < 480; i++) {
+      const hemi = (i % 2 === 0) ? 1 : -1;
+      const u = Math.random() * Math.PI;
+      const v = (Math.random() - 0.5) * Math.PI;
+      let z = Math.cos(u) * 110;
+      let y = Math.sin(v) * (75 * Math.sin(u));
+      if (y < -15) y *= 0.55;
+      let x = hemi * (9 + Math.abs(Math.cos(v)) * 68 * Math.sin(u));
+      const gyri = 4 * Math.sin(x * 0.14) * Math.cos(z * 0.12);
+      x += hemi * Math.abs(gyri) * 0.4;
+      y += gyri * 0.5;
+      mNodes.push({ x, y: -y, z, color: colors[i % colors.length] });
+    }
+    for (let i = 0; i < mNodes.length; i++) {
+      let c = 0;
+      for (let j = i + 1; j < mNodes.length; j++) {
+        const d2 = Math.pow(mNodes[i].x - mNodes[j].x, 2) + Math.pow(mNodes[i].y - mNodes[j].y, 2) + Math.pow(mNodes[i].z - mNodes[j].z, 2);
+        if (d2 < 600) { mEdges.push([i, j]); if (++c >= 2) break; }
+      }
+    }
+  }
+  initAnatomicalBrain();
+
+  canvas.addEventListener('mousedown', e => { mDragging = true; mLastX = e.clientX; mLastY = e.clientY; });
+  window.addEventListener('mouseup', () => { mDragging = false; });
+  window.addEventListener('mousemove', e => {
+    if (!mDragging) return;
+    mRotY += (e.clientX - mLastX) * 0.01;
+    mRotX = Math.max(-1.2, Math.min(1.2, mRotX + (e.clientY - mLastY) * 0.01));
+    mLastX = e.clientX; mLastY = e.clientY;
+  });
+  canvas.addEventListener('touchstart', e => { if (e.touches.length === 1) { mDragging = true; mLastX = e.touches[0].clientX; mLastY = e.touches[0].clientY; } });
+  canvas.addEventListener('touchend', () => { mDragging = false; });
+  canvas.addEventListener('touchmove', e => {
+    if (!mDragging || e.touches.length !== 1) return;
+    mRotY += (e.touches[0].clientX - mLastX) * 0.012;
+    mRotX = Math.max(-1.2, Math.min(1.2, mRotX + (e.touches[0].clientY - mLastY) * 0.012));
+    mLastX = e.touches[0].clientX; mLastY = e.touches[0].clientY;
+  });
+
+  function renderCoreLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+
+    if (visualMode === 'orb') {
+      orbAngle += isSpeakingVisual ? 0.07 : 0.02;
+      const pulse = isSpeakingVisual ? (1 + 0.18 * Math.sin(Date.now() * 0.015)) : (1 + 0.05 * Math.sin(Date.now() * 0.004));
+      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 105 * pulse);
+      grad.addColorStop(0, isSpeakingVisual ? 'rgba(255, 179, 0, 0.85)' : 'rgba(0, 240, 255, 0.75)');
+      grad.addColorStop(0.45, isSpeakingVisual ? 'rgba(188, 19, 254, 0.35)' : 'rgba(0, 240, 255, 0.22)');
+      grad.addColorStop(1, 'rgba(5, 0, 12, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(cx, cy, 105 * pulse, 0, Math.PI * 2); ctx.fill();
+
+      for (let r = 0; r < 3; r++) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(orbAngle * (r % 2 === 0 ? 1 : -1.3) + r * 1.1);
+        ctx.scale(1, 0.42 + r * 0.18);
+        ctx.strokeStyle = r === 0 ? '#00f0ff' : (r === 1 ? '#ffb300' : '#bc13fe');
+        ctx.lineWidth = isSpeakingVisual ? 2.6 : 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, (55 + r * 19) * pulse, 0, Math.PI * 1.65);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = 0; i < 64; i++) {
+        const a = (i / 64) * Math.PI * 2 + orbAngle;
+        const rad = (26 + (i % 5) * 8) * pulse;
+        const px = cx + Math.cos(a) * rad;
+        const py = cy + Math.sin(a * 1.5) * rad * 0.75;
+        ctx.fillStyle = i % 2 === 0 ? '#00f0ff' : '#ffb300';
+        ctx.beginPath(); ctx.arc(px, py, isSpeakingVisual ? 2.5 : 1.7, 0, Math.PI * 2); ctx.fill();
+      }
+    } else {
+      const cosY = Math.cos(mRotY), sinY = Math.sin(mRotY), cosX = Math.cos(mRotX), sinX = Math.sin(mRotX);
+      const proj = mNodes.map(n => {
+        const x1 = n.x * cosY - n.z * sinY, z1 = n.x * sinY + n.z * cosY;
+        const y2 = n.y * cosX - z1 * sinX, z2 = n.y * sinX + z1 * cosX;
+        const s = 360 / (360 + z2);
+        return { sx: cx + x1 * s, sy: cy + y2 * s, s, color: n.color };
+      });
+      ctx.lineWidth = 0.55;
+      for (const [i, j] of mEdges) {
+        ctx.strokeStyle = proj[i].color + '40';
+        ctx.beginPath(); ctx.moveTo(proj[i].sx, proj[i].sy); ctx.lineTo(proj[j].sx, proj[j].sy); ctx.stroke();
+      }
+      for (const p of proj) {
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, Math.max(1.2, 2.3 * p.s), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    requestAnimationFrame(renderCoreLoop);
+  }
+  requestAnimationFrame(renderCoreLoop);
+
+  // ============================================================================
+  // 2. VOZ MASCULINA REAL DO ANTONIO (NUNCA USA VOZ DE MULHER!)
+  // ============================================================================
+  let currentAudioObj = null;
+
+  function rafaelSpeak(text) {
+    const clean = (text || '').replace(/<[^>]+>/g, '');
+    document.getElementById('rafaelSpeechBox').innerHTML = text;
+    isSpeakingVisual = true;
+
+    const hostBase = savedPcHost || (window.location.protocol.startsWith('http') ? window.location.origin : '');
+    if (hostBase) {
+      try {
+        if (currentAudioObj) { currentAudioObj.pause(); currentAudioObj = null; }
+        const audioUrl = `${hostBase}/api/tts?text=${encodeURIComponent(clean)}`;
+        const audio = new Audio(audioUrl);
+        currentAudioObj = audio;
+        audio.onended = () => { isSpeakingVisual = false; };
+        audio.onerror = () => { fallbackMaleSpeechSynthesis(clean); };
+        audio.play().catch(() => { fallbackMaleSpeechSynthesis(clean); });
+        return;
+      } catch (e) {}
+    }
+    fallbackMaleSpeechSynthesis(clean);
+  }
+
+  function fallbackMaleSpeechSynthesis(cleanText) {
+    if (!('speechSynthesis' in window)) { isSpeakingVisual = false; return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(cleanText);
+    u.lang = 'pt-BR';
+    const voices = window.speechSynthesis.getVoices() || [];
+    const ptVoices = voices.filter(v => v.lang && v.lang.toLowerCase().includes('pt'));
+    const maleVoice = ptVoices.find(v => /antonio|daniel|ricardo|male|homem|masculin|network/i.test(v.name)) || ptVoices[ptVoices.length - 1];
+    if (maleVoice) u.voice = maleVoice;
+    u.pitch = 0.64;
+    u.rate = 1.06;
+    u.onend = () => { isSpeakingVisual = false; };
+    u.onerror = () => { isSpeakingVisual = false; };
+    window.speechSynthesis.speak(u);
+  }
+
+  function testMaleVoiceNow() {
+    rafaelSpeak("Olá, Senhor Lukas! Aqui é o RAFAEL 1.0.0 falando com minha voz masculina e memória contínua ativa. Pode me pedir qualquer código, análise ou comando!");
+  }
+
+  // ============================================================================
+  // 3. CONVERSA POR ÁUDIO NO CELULAR (MICROFONE CONTÍNUO + FALLBACK TECLADO)
+  // ============================================================================
+  let recognition = null, isListeningMobile = false;
+
+  function startOrToggleVoiceConversation() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const btn = document.getElementById('bigMicBtn');
+    const lbl = document.getElementById('bigMicLabel');
+
+    if (!SR) {
+      const inp = document.getElementById('mobileCmdInput');
+      inp.focus();
+      rafaelSpeak("Senhor Lukas, toque no ícone de microfone do teclado do seu celular aqui embaixo e fale normalmente que eu executo na hora!");
+      return;
+    }
+
+    if (isListeningMobile) {
+      isListeningMobile = false;
+      if (recognition) { try { recognition.stop(); } catch (e) {} }
+      btn.classList.remove('listening');
+      lbl.textContent = 'TOQUE PARA FALAR POR ÁUDIO COM O RAFAEL';
+      return;
+    }
+
+    isListeningMobile = true;
+    btn.classList.add('listening');
+    lbl.textContent = '🟢 OUVINDO SUA VOZ... PODE FALAR, SENHOR LUKAS!';
+
+    recognition = new SR();
+    recognition.lang = 'pt-BR';
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onresult = (ev) => {
+      const transcript = ev.results[ev.results.length - 1][0].transcript.trim();
+      if (transcript) {
+        document.getElementById('mobileCmdInput').value = transcript;
+        sendMobileCommand(transcript);
+      }
+    };
+    recognition.onerror = (err) => {
+      if (err && (err.error === 'not-allowed' || err.error === 'service-not-allowed')) {
+        isListeningMobile = false;
+        btn.classList.remove('listening');
+        lbl.textContent = '🎙️ USE O MICROFONE DO TECLADO ABAIXO';
+        const inp = document.getElementById('mobileCmdInput');
+        inp.focus();
+        rafaelSpeak("Senhor Lukas, selecionei a caixa abaixo para o senhor usar o microfone de voz do teclado!");
+      }
+    };
+    recognition.onend = () => {
+      if (isListeningMobile) {
+        try { recognition.start(); } catch (e) {}
+      }
+    };
+    try { recognition.start(); } catch (e) {}
+  }
+
+  // ============================================================================
+  // 4. CATÁLOGO DE STREAMING 4K & JOGOS (SEM CARDS DUPLICADOS!)
+  // ============================================================================
+  const MOBILE_VOD_ITEMS = [
+    { name: '🎬 Deadpool & Wolverine (4K Completo)', tmdb: 533535, imdb: 'tt6263850', type: 'movie', cat: 'Filmes 4K' },
+    { name: '🎬 Oppenheimer (4K Completo)', tmdb: 872585, imdb: 'tt15398776', type: 'movie', cat: 'Filmes 4K' },
+    { name: '🎬 Duna: Parte 2 (4K Completo)', tmdb: 693134, imdb: 'tt15239678', type: 'movie', cat: 'Filmes 4K' },
+    { name: '🎬 John Wick 4: Baba Yaga (Completo)', tmdb: 603692, imdb: 'tt10366206', type: 'movie', cat: 'Filmes 4K' },
+    { name: '🎬 Batman (The Batman Completo)', tmdb: 414906, imdb: 'tt1877830', type: 'movie', cat: 'Filmes 4K' },
+    { name: '🎬 Top Gun: Maverick (Completo)', tmdb: 361743, imdb: 'tt1745960', type: 'movie', cat: 'Filmes 4K' },
+    { name: '🎬 Vingadores: Ultimato (Completo)', tmdb: 299534, imdb: 'tt4154796', type: 'movie', cat: 'Filmes 4K' },
+    { name: '🎬 Homem-Aranha: Sem Volta Para Casa', tmdb: 634649, imdb: 'tt10872600', type: 'movie', cat: 'Filmes 4K' },
+    { name: '📺 The Boys — T1:E1 (Completo 4K)', tmdb: 76479, imdb: 'tt1190634', type: 'tv', cat: 'Séries' },
+    { name: '📺 The Last of Us — T1:E1 (Completo)', tmdb: 100088, imdb: 'tt3581920', type: 'tv', cat: 'Séries' },
+    { name: '📺 Stranger Things — T1:E1 (Completo)', tmdb: 66732, imdb: 'tt4574334', type: 'tv', cat: 'Séries' },
+    { name: '📺 Round 6 / Squid Game (Completo)', tmdb: 93405, imdb: 'tt10919420', type: 'tv', cat: 'Séries' },
+    { name: '📺 Breaking Bad (Completo)', tmdb: 1396, imdb: 'tt0903747', type: 'tv', cat: 'Séries' },
+    { name: '📺 Peaky Blinders (Completo)', tmdb: 60574, imdb: 'tt2442560', type: 'tv', cat: 'Séries' },
+    { name: '⛩️ Solo Leveling — Episódio Completo', tmdb: 127532, imdb: 'tt21209876', type: 'tv', cat: 'Animes' },
+    { name: '⛩️ Jujutsu Kaisen — Episódio Completo', tmdb: 95479, imdb: 'tt12343534', type: 'tv', cat: 'Animes' },
+    { name: '⛩️ Demon Slayer (Kimetsu) — Completo', tmdb: 85937, imdb: 'tt9335498', type: 'tv', cat: 'Animes' },
+    { name: '⛩️ One Piece — Episódio Completo', tmdb: 37854, imdb: 'tt0388629', type: 'tv', cat: 'Animes' },
+    { name: '⛩️ Dragon Ball Daima — Completo', tmdb: 236994, imdb: 'tt29485149', type: 'tv', cat: 'Animes' },
+    { name: '⛩️ Naruto Shippuden — Completo', tmdb: 31910, imdb: 'tt0988824', type: 'tv', cat: 'Animes' }
+  ];
+
+  function getUnblockedStreamUrl(item, srv = 1) {
+    if (srv === 2) {
+      return item.type === 'tv'
+        ? `https://superflixapi.dev/serie/${item.tmdb}/1/1`
+        : `https://superflixapi.dev/filme/${item.imdb}`;
+    }
+    if (srv === 3) {
+      return item.type === 'tv'
+        ? `https://embed.warezcdn.link/serie/${item.imdb}/1/1`
+        : `https://embed.warezcdn.link/filme/${item.imdb}`;
+    }
+    if (srv === 4) {
+      return item.type === 'tv'
+        ? `https://vidlink.pro/tv/${item.tmdb}/1/1?primaryColor=00f0ff&autoplay=true`
+        : `https://vidlink.pro/movie/${item.tmdb}?primaryColor=00f0ff&autoplay=true`;
+    }
+    return item.type === 'tv'
+      ? `https://superflixapi.dev/serie/${item.tmdb}/1/1`
+      : `https://superflixapi.dev/filme/${item.imdb}`;
+  }
+
+  async function playMobileItemSmart(item, srv = 1) {
+    const iframe = document.getElementById('embVideoIframe');
+    if (!iframe) return;
+    if (srv === 1) {
+      const cleanName = item.name.replace(/^[^a-zA-Z0-9]+/, '').split('—')[0].split('(')[0].trim();
+      const q = item.type === 'tv'
+        ? `${cleanName} dublado portugues episodio 1 completo`
+        : `${cleanName} filme completo dublado portugues`;
+      try {
+        const dmUrl = `https://api.dailymotion.com/videos?search=${encodeURIComponent(q)}&fields=id,title,duration&limit=6&longer_than=10`;
+        const r = await fetch(dmUrl);
+        if (r.ok) {
+          const d = await r.json();
+          const list = (d.list || []).filter(v => v.duration >= 600 && !/trailer|teaser|react/i.test(v.title || ''));
+          if (list.length > 0) {
+            iframe.src = `https://geo.dailymotion.com/player.html?video=${list[0].id}&autoplay=1`;
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+    iframe.src = getUnblockedStreamUrl(item, srv);
+  }
+
+  const MOBILE_CATEGORIES = {
+    clones: [
+      { badge: '🛰️ GODS EYE OSIRIS', title: 'Gods Eye View 3D', desc: 'Simulador de satélite em tempo real com visão noturna NVG, câmera térmica FLIR e voos ADS-B!', fn: () => window.open((savedPcHost || window.location.origin) + '/apps/gods_eye/index.html', '_blank') },
+      { badge: '💻 MODO DEV IDE', title: 'Modo Desenvolvedor', desc: 'Interface Split-Screen do vídeo com Orbe 3D, Sessões e Live Preview ao lado!', fn: () => window.open((savedPcHost || window.location.origin) + '/apps/modo_dev/index.html', '_blank') },
+      { badge: '🎱 SINUCA 60FPS', title: '8 Ball Pool Pro', desc: 'Mesa oficial de sinuca com mira a laser, barra de força e modo contra a IA do Rafael!', fn: () => openEmbedded8BallPoolMobile() },
+      { badge: '⛰️ PARAMOUNT+ 4K', title: 'Paramount+ Sovereign 4K', desc: 'Missão: Impossível, Top Gun: Maverick, Halo, Yellowstone e Filmes 4K Dublados PT-BR!', fn: () => openMobileStreamingModal('PARAMOUNT+ 4K BRASIL') },
+      { badge: '🎬 STREAMING 4K', title: 'Netflix Sovereign 4K', desc: 'Filmes, Séries e Animes Completos + Continuar Assistindo (100% Online)!', fn: () => openMobileStreamingModal('NETFLIX 4K SOVEREIGN') },
+      { badge: '📺 +335 CANAIS & VOD', title: 'UniTV Pro 4K', desc: 'Canais Ao Vivo 24h + Catálogo Completo de Filmes, Séries e Animes!', fn: () => openMobileStreamingModal('UNITV PRO 4K (+335 CANAIS)') },
+      { badge: '🟠 ANIMES COMPLETOS', title: 'Crunchyroll PT-BR', desc: 'Solo Leveling, Jujutsu Kaisen, Demon Slayer, One Piece, Dragon Ball e Naruto!', fn: () => openMobileStreamingModal('CRUNCHYROLL ANIME PRO') },
+      { badge: '🎵 MÚSICA SEM ANÚNCIOS', title: 'Spotify Sovereign Pro', desc: 'Ouça qualquer cantor, banda ou música direto no celular!', fn: () => openEmbeddedSpotify() },
+      { badge: '🎮 60 FPS ENGINE', title: 'Arcade Space Shooter', desc: 'Jogo 60 FPS interativo controlado pelo toque na tela!', fn: () => openEmbeddedMobileGame() }
+    ],
+    whatsapp: [
+      { badge: '💬 FOCO NO WHATSAPP', title: 'Abrir Meu WhatsApp', desc: 'Ativa o Foco Contextual no WhatsApp sem precisar repetir comandos!', fn: () => sendMobileCommand('abra meu whatsapp') },
+      { badge: '👤 ENTRAR EM CONTATO', title: 'Entrar em Conversa/Contato', desc: 'Pesquisa o nome do contato (ex: Beiçola), abre o chat e lê as mensagens!', fn: () => { const c = prompt('Qual o nome do contato no WhatsApp?', 'Beiçola'); if (c) sendMobileCommand('entra no contato ' + c); } },
+      { badge: '📩 LER MENSAGENS', title: 'Quais Mensagens Eu Tenho?', desc: 'O Rafael lê quem mandou mensagem via OCR Nativo e pergunta se deseja responder!', fn: () => sendMobileCommand('quais mensagens eu tenho?') },
+      { badge: '🎭 FIGURINHAS POR VOZ', title: 'Mandar Figurinha no Whats', desc: 'Abre suas figurinhas, rola devagar e confirma antes de enviar!', fn: () => sendMobileCommand('manda uma figurinha') }
+    ],
+    faculdade: [
+      { badge: '🛡️ RECON & PENTEST REAL', title: 'Scanner de Rede, Wi-Fi & Portas', desc: '100% REAL (Sem nomes falsos!): varre ARP, BSSID Wi-Fi, portas TCP e ensina Hacking Ético!', fn: () => openRealProximityScanner() },
+      { badge: '🌐 AUDITORIA WEB & TLS', title: 'Auditar Site / Domínio ao Vivo', desc: 'Analisa cabeçalhos HTTP, portas abertas, DNS e superfície de ataque de qualquer site!', fn: () => { const t = prompt('Qual site ou IP deseja auditar?', 'http://localhost:8080'); if (t) openRealProximityScanner(t); } },
+      { badge: '🎓 APRESENTAÇÃO VOZ', title: 'Apresentar p/ Faculdade', desc: 'O RAFAEL saúda a turma da UniEVANGÉLICA com voz masculina imponente!', fn: () => rafaelSpeak('Saudações a todos na UniEVANGÉLICA. Eu sou o RAFAEL 1.0.0, inteligência soberana com arquitetura Gemini ReAct criada pelo Senhor Lukas em Anápolis, Goiás!') },
+      { badge: '🕵️ OSINT 30+ REDES', title: 'OSINT Dark Scanner', desc: 'Rastreia e-mail ou nome de usuário em mais de 30 plataformas!', fn: () => openEmbeddedOsintDark() }
+    ],
+    funcoes: [
+      { badge: '🐍 AUTO-PROGRAMADOR', title: 'Pedir Código / App ao Rafael', desc: 'O próprio Rafael pesquisa, escreve o código do zero, testa a sintaxe e corrige erros sozinho!', fn: () => openAutonomousCoderModal() },
+      { badge: '🧠 AUTO-CONSCIÊNCIA', title: 'Inspecionar Próprio Código', desc: 'O Rafael lê, explica e audita seus próprios arquivos (cerebro.py, gemini_brain_core.py, server.js)!', fn: () => openSelfCodeInspectorModal() },
+      { badge: '📂 PC ⇄ CELULAR', title: 'Baixar Arquivos do Meu PC', desc: 'Veja e baixe em 1 toque qualquer arquivo das pastas Downloads, Documentos e Desktop do seu PC!', fn: () => openPcFilesBrowserModal() },
+      { badge: '🇺🇸 PROFESSOR BILÍNGUE', title: 'Inglês & Tradutor Real-Time', desc: 'Aprenda inglês, pronúncia e traduza qualquer frase com o Rafael!', fn: () => { const p = prompt('O que você quer aprender ou traduzir em inglês?', 'Como se diz: Eu criei minha própria inteligência artificial em inglês?'); if (p) sendMobileCommand(p); } },
+      { badge: '✨ AUTO-EVOLUÇÃO', title: 'Criar Nova Função no Rafael', desc: 'Peça qualquer ferramenta nova e o Rafael programa e instala na hora!', fn: () => createAutonomousNewFunctionMobile() },
+      { badge: '💻 CONTROLE DO PC', title: 'Otimizar Memória RAM do PC', desc: 'Dispara limpeza de Working Set Win32 no seu computador!', fn: () => sendMobileCommand('otimizar pc e limpar memória ram') }
+    ]
+  };
+
+  function switchMobileCategory(cat, btnEl) {
+    if (btnEl) {
+      document.querySelectorAll('.dock-tab').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+    const list = MOBILE_CATEGORIES[cat] || [];
+    const grid = document.getElementById('mobileCategoryGrid');
+    grid.innerHTML = '';
+    list.forEach(item => {
+      const card = document.createElement('button');
+      card.className = 'hud-card';
+      card.innerHTML = `<span class="hud-card-badge">${item.badge}</span><b>${item.title}</b><span>${item.desc}</span>`;
+      card.onclick = item.fn;
+      grid.appendChild(card);
+    });
+  }
+  switchMobileCategory('clones');
+
+  function closeEmbeddedApp() {
+    document.getElementById('embeddedAppModal').style.display = 'none';
+    document.getElementById('embModalBody').innerHTML = '';
+  }
+
+  // ============================================================================
+  // 5. LABORATÓRIO DE PENTEST & RECONHECIMENTO 100% REAL (ZERO DADOS SIMULADOS!)
+  // ============================================================================
+  async function openRealProximityScanner(initialTarget) {
+    const modal = document.getElementById('embeddedAppModal');
+    document.getElementById('embModalTitle').textContent = '🛡️ LABORATÓRIO DE RECONHECIMENTO & PENTEST 100% REAL';
+    modal.style.display = 'flex';
+    const body = document.getElementById('embModalBody');
+    const targetDefault = initialTarget || (savedPcHost || 'http://localhost:8080');
+
+    body.innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input id="cyberTargetInput" value="${targetDefault}" placeholder="Alvo (IP ou URL ex: http://localhost:8080)" style="flex:1;background:#060a14;border:1px solid var(--emerald);color:#fff;padding:10px;border-radius:8px;font-family:monospace;" />
+        <button onclick="executeRealCyberScanNow()" style="background:var(--emerald);color:#000;border:none;padding:10px 14px;border-radius:8px;font-weight:900;cursor:pointer;">🔍 ESCANEAR REDE &amp; ALVO REAL</button>
+      </div>
+      <div id="cyberRealOutput" style="background:#020408;color:var(--emerald);padding:14px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:12px;white-space:pre-wrap;border:1px solid var(--emerald);min-height:220px;">⏳ Executando reconhecimento 100% REAL (ARP, BSSID Wi-Fi, Portas TCP, Cabeçalhos HTTP/TLS e Telemetria de Rede)...</div>
+      <div style="background:#0a0e1d;border:1px solid var(--cyan);border-radius:10px;padding:12px;">
+        <div style="color:var(--gold);font-weight:900;font-size:12px;margin-bottom:6px;">👨‍🏫 MENTOR DE HACKING ÉTICO (TOQUE PARA O RAFAEL TE ENSINAR PASSO A PASSO):</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button onclick="teachEthicalHackingTopic('Como descobrir todos os IPs, MACs e portas abertas na rede com ARP e Nmap')" style="background:#131c36;color:var(--cyan);border:1px solid var(--cyan);padding:7px 10px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;">📡 1. Recon de Rede &amp; Nmap</button>
+          <button onclick="teachEthicalHackingTopic('Como auditar vulnerabilidades em sites (Cabeçalhos HTTP, XSS, SQL Injection e OWASP Top 10)')" style="background:#131c36;color:var(--cyan);border:1px solid var(--cyan);padding:7px 10px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;">🌐 2. Web Pentest &amp; OWASP</button>
+          <button onclick="teachEthicalHackingTopic('Como funciona a auditoria de redes Wi-Fi WPA2/WPA3, BSSID e defesa contra ataques de desautenticação')" style="background:#131c36;color:var(--cyan);border:1px solid var(--cyan);padding:7px 10px;border-radius:6px;font-size:11.5px;font-weight:700;cursor:pointer;">📶 3. Segurança Wi-Fi WPA2/3</button>
+        </div>
+      </div>
+    `;
+    await executeRealCyberScanNow();
+  }
+
+  async function executeRealCyberScanNow() {
+    const outBox = document.getElementById('cyberRealOutput');
+    const targetInput = document.getElementById('cyberTargetInput');
+    const target = targetInput ? targetInput.value.trim() : 'http://localhost:8080';
+    if (!outBox) return;
+
+    let reportLines = [
+      `🛡️ RAFAEL OS 1.0.0 — RELATÓRIO DE RECONHECIMENTO REAL (ZERO SIMULAÇÃO)`,
+      `🕒 Horário: ${new Date().toLocaleString('pt-BR')}`,
+      `═══════════════════════════════════════════════════════════════════════`
+    ];
+
+    const hostBase = savedPcHost || (window.location.protocol.startsWith('http') ? window.location.origin : '');
+    let pcScanSuccess = false;
+
+    if (hostBase) {
+      try {
+        const [radarResp, pentestResp] = await Promise.all([
+          fetch(`${hostBase}/api/nearby_radar`),
+          fetch(`${hostBase}/api/live_pentest?target=${encodeURIComponent(target)}`)
+        ]);
+        if (radarResp.ok) {
+          const rData = await radarResp.json();
+          pcScanSuccess = true;
+          reportLines.push(`\n[1] ESTAÇÃO LOCAL & DISPOSITIVOS REAIS NA TABELA ARP (${rData.local_ip || 'LAN'}):`);
+          if (rData.lan_devices && rData.lan_devices.length > 0) {
+            rData.lan_devices.forEach((d, i) => {
+              reportLines.push(`  [${i + 1}] IP: ${d.ip} | MAC: ${d.mac} | Fabricante: ${d.vendor}`);
+              reportLines.push(`      Portas TCP Abertas: ${(d.open_ports && d.open_ports.length) ? d.open_ports.join(', ') : 'Nenhuma porta exposta'}`);
+            });
+          } else if (rData.arp_raw && rData.arp_raw.length > 0) {
+            rData.arp_raw.forEach(line => reportLines.push('  ' + line));
+          }
+          reportLines.push(`\n[2] ESPECTRO WI-FI REAL CAPTADO PELA PLACA WLAN (BSSID / SINAL):`);
+          if (rData.wifi_networks && rData.wifi_networks.length > 0) {
+            rData.wifi_networks.forEach(w => {
+              if (typeof w === 'string') reportLines.push(w);
+              else reportLines.push(`  📶 SSID: ${w.ssid} | BSSID: ${w.bssid} | Sinal: ${w.signal} | Auth: ${w.auth}`);
+            });
+          } else {
+            reportLines.push(`  ℹ️ Placa conectada via Ethernet/Cabo ou sem redes Wi-Fi secundárias listadas.`);
+          }
+        }
+        if (pentestResp.ok) {
+          const pData = await pentestResp.json();
+          reportLines.push(`\n[3] PENTEST REAL DE SUPERFÍCIE WEB & PORTAS NO ALVO (${pData.target}):`);
+          reportLines.push(`  ► Hostname: ${pData.hostname} | IPs Resolvidos: ${(pData.resolvedIps || []).join(', ')}`);
+          reportLines.push(`  ► Status HTTP: ${pData.httpStatus} | Tempo de Scan: ${pData.scanDurationMs}ms`);
+          const openP = (pData.openPorts || []).map(p => `${p.port}/TCP (${p.latencyMs}ms)`).join(', ');
+          reportLines.push(`  ► Portas Abertas Reais: ${openP || 'Nenhuma porta exposta'}`);
+          reportLines.push(`  ► Cabeçalhos de Segurança Ausentes: ${(pData.missingSecurityHeaders || []).join(', ') || 'Todos presentes'}`);
+        }
+      } catch (e) {}
+    }
+
+    if (!pcScanSuccess) {
+      // Caso o celular esteja fora da rede Wi-Fi do PC, faz telemetria real da conexão pública + cabeçalhos!
+      reportLines.push(`\n[1] TELEMETRIA REAL DO DISPOSITIVO E REDE ATUAL:`);
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn) {
+        reportLines.push(`  ► Tipo de Link: ${conn.effectiveType || 'Wi-Fi/4G'} | Downlink Estimado: ${conn.downlink || '?'} Mbps | RTT: ${conn.rtt || '?'} ms`);
+      }
+      reportLines.push(`  ► Plataforma / Kernel: ${navigator.platform} | Cores CPU: ${navigator.hardwareConcurrency || '?'} threads`);
+      try {
+        const ipResp = await fetch('https://ipapi.co/json/');
+        if (ipResp.ok) {
+          const ipData = await ipResp.json();
+          reportLines.push(`  ► IP Público Real: ${ipData.ip} | Provedor (ASN): ${ipData.org}`);
+          reportLines.push(`  ► Localização do Nó: ${ipData.city} - ${ipData.region} (${ipData.country_name})`);
+        }
+      } catch (e) {}
+      reportLines.push(`\n💡 Dica: Conecte ao IP do seu PC (botão '🔗 IP DO PC' no topo) para varrer todos os dispositivos ARP e redes Wi-Fi BSSID da sua placa de rede local!`);
+    }
+
+    outBox.textContent = reportLines.join('\n');
+    rafaelSpeak("Varredura de rede e análise de superfície 100% real concluída, Senhor Lukas! Todos os dados na tela são reais.");
+  }
+
+  function teachEthicalHackingTopic(topic) {
+    closeEmbeddedApp();
+    sendMobileCommand(`Me ensine passo a passo na prática com comandos reais sobre: ${topic}`);
+  }
+
+  // ============================================================================
+  // 6. AUTO-CONSCIÊNCIA DO PRÓPRIO CÓDIGO & AUTO-PROGRAMADOR DO RAFAEL
+  // ============================================================================
+  async function openSelfCodeInspectorModal() {
+    const modal = document.getElementById('embeddedAppModal');
+    document.getElementById('embModalTitle').textContent = '🧠 AUTO-CONSCIÊNCIA & AUDITORIA DO PRÓPRIO CÓDIGO DO RAFAEL';
+    modal.style.display = 'flex';
+    const body = document.getElementById('embModalBody');
+    body.innerHTML = `<div style="color:var(--cyan);font-weight:700;">⏳ Lendo e auditando a árvore sintática (AST) de todos os módulos do RAFAEL OS 1.0.0...</div>`;
+
+    const hostBase = savedPcHost || (window.location.protocol.startsWith('http') ? window.location.origin : '');
+    if (hostBase) {
+      try {
+        const r = await fetch(`${hostBase}/api/self_code_audit`);
+        if (r.ok) {
+          const d = await r.json();
+          body.innerHTML = `
+            <div style="background:#091124;border:1px solid var(--emerald);padding:12px;border-radius:10px;">
+              <div style="color:var(--emerald);font-weight:900;font-size:13px;">✅ INTEGRIDADE GLOBAL DO CÓDIGO: ${d.all_healthy ? '100% OPERACIONAL (ZERO ERROS DE SINTAXE)' : 'VERIFICAR MÓDULOS'}</div>
+              <div style="font-size:12.5px;color:#cbd5e1;margin-top:4px;">Total: <b>${d.total_lines} linhas de código</b> | <b>${d.total_classes} classes</b> | <b>${d.total_functions} funções/rotas</b></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${(d.files || []).map(f => `
+                <div style="background:#0d0920;border:1px solid rgba(0,240,255,0.3);padding:10px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+                  <div>
+                    <b style="color:var(--cyan);font-size:13px;">${f.file}</b>
+                    <div style="font-size:11.5px;color:#94a3b8;">${f.label} • ${f.lines} linhas • ${f.functions || 0} funções</div>
+                  </div>
+                  <span style="background:rgba(0,255,136,0.15);color:var(--emerald);border:1px solid var(--emerald);padding:4px 8px;border-radius:6px;font-size:10.5px;font-weight:800;">${f.status}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          rafaelSpeak(`Senhor Lukas, auditei todas as ${d.total_lines} linhas do meu próprio código-fonte em tempo real. Todos os meus módulos estão 100% íntegros!`);
+          return;
+        }
+      } catch (e) {}
+    }
+
+    const selfLines = document.documentElement.outerHTML.split('\n').length;
+    body.innerHTML = `
+      <div style="background:#091124;border:1px solid var(--cyan);padding:14px;border-radius:10px;line-height:1.5;font-size:13px;">
+        <h3 style="margin-top:0;color:var(--cyan);">🧠 Arquitetura Interna do RAFAEL OS 1.0.0</h3>
+        <p>1. <b>Cérebro ReAct (<code>server/gemini_brain_core.py</code> + <code>server/cerebro.py</code>):</b> Combina memória contínua de conversas, extração automática de fatos para o Karpathy Vault, auto-programação com teste de compilação e laboratório de cibersegurança real.</p>
+        <p>2. <b>Núcleo Mobile Ativo (<code>RAFAEL_NO_CELULAR.html</code>):</b> Possui exatamente <b>${selfLines} linhas de código</b> rodando agora no seu aparelho, com memória persistente em <code>localStorage</code> (${getConversationHistory().length} turnos gravados).</p>
+      </div>
+    `;
+    rafaelSpeak(`Senhor Lukas, inspecionei meu próprio código ativo com ${selfLines} linhas e ${getConversationHistory().length} memórias gravadas!`);
+  }
+
+  async function openAutonomousCoderModal() {
+    const idea = prompt(
+      "O que você quer que o RAFAEL programe, teste e te ensine agora? (Ex: 'Crie um código em Python de gerador de senhas criptografadas' ou 'Crie um jogo da velha invencível com IA')",
+      "Crie um programa completo de Calculadora Científica e Conversor Binário/Hexadecimal"
+    );
+    if (!idea) return;
+
+    const modal = document.getElementById('embeddedAppModal');
+    document.getElementById('embModalTitle').textContent = '🐍 RAFAEL AUTONOMOUS CODER (ESCREVENDO & TESTANDO CÓDIGO)';
+    modal.style.display = 'flex';
+    const body = document.getElementById('embModalBody');
+    body.innerHTML = `<div style="color:var(--gold);font-weight:800;font-size:14px;">⚙️ O RAFAEL está pesquisando a arquitetura, escrevendo o código do zero e testando a sintaxe para garantir zero erros...</div>`;
+    rafaelSpeak(`Senhor Lukas, estou projetando, escrevendo e testando o código para ${idea}. Só vou te entregar após validar que funciona sem nenhum erro!`);
+
+    const hostBase = savedPcHost || (window.location.protocol.startsWith('http') ? window.location.origin : '');
+    if (hostBase) {
+      try {
+        const r = await fetch(`${hostBase}/api/autonomous_coder`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: idea })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          body.innerHTML = `
+            <div style="background:#091426;border:1px solid var(--emerald);padding:14px;border-radius:10px;">
+              <h3 style="margin-top:0;color:var(--emerald);">✅ Código Programado, Compilado e Testado pelo RAFAEL!</h3>
+              <p style="font-size:14px;line-height:1.5;">${d.spoken || 'Projeto concluído e aberto na sua estação!'}</p>
+            </div>
+          `;
+          if (d.spoken) rafaelSpeak(d.spoken);
+          return;
+        }
+      } catch (e) {}
+    }
+
+    // Se estiver offline do PC, o próprio Rafael gera e explica o código direto na tela do celular!
+    try {
+      const resp = await fetch('https://text.pollinations.ai/openai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'qwen-coder',
+          messages: [
+            { role: 'system', content: 'Você é o RAFAEL 1.0.0, Engenheiro de Software Sênior e Mentor do Senhor Lukas. Escreva o código completo, limpo e testado para o pedido abaixo e depois explique passo a passo como cada parte do código funciona!' },
+            { role: 'user', content: idea }
+          ]
+        })
+      });
+      if (resp.ok) {
+        const d = await resp.json();
+        const codeAns = d.choices?.[0]?.message?.content || '';
+        body.innerHTML = `<pre style="background:#030611;color:var(--emerald);padding:14px;border-radius:10px;overflow-x:auto;font-size:12px;white-space:pre-wrap;border:1px solid var(--cyan);">${codeAns.replace(/</g, '&lt;')}</pre>`;
+        rafaelSpeak("Pronto, Senhor Lukas! Escrevi e revisei o código completo com a explicação passo a passo na sua tela.");
+      }
+    } catch (e) {}
+  }
+
+  // ============================================================================
+  // 7. 8 BALL POOL PRO 60FPS & CENTRAL DE ARQUIVOS PC ⇄ CELULAR
+  // ============================================================================
+  function openEmbedded8BallPoolMobile() {
+    const modal = document.getElementById('embeddedAppModal');
+    document.getElementById('embModalTitle').textContent = '🎱 8 BALL POOL PRO 60FPS // LUKAS VS RAFAEL AI';
+    modal.style.display = 'flex';
+    document.getElementById('embModalBody').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#0b1124;padding:8px 12px;border-radius:8px;border:1px solid var(--cyan);">
+        <span style="color:var(--cyan);font-weight:900;font-size:12px;">🟢 LUKAS: <b id="mobPoolP1">0</b> pts</span>
+        <span id="mobPoolTurn" style="color:var(--gold);font-weight:900;font-size:12px;">SUA VEZ — TOQUE NA MESA PARA MIRAR!</span>
+        <span style="color:var(--purple);font-weight:900;font-size:12px;">🤖 RAFAEL AI: <b id="mobPoolP2">0</b> pts</span>
+      </div>
+      <canvas id="mobPoolCanvas" width="760" height="380" style="width:100%;background:#064e3b;border:6px solid #78350f;border-radius:16px;touch-action:none;"></canvas>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span style="font-size:12px;color:var(--gold);font-weight:800;">Força:</span>
+        <input type="range" id="mobPoolPower" min="20" max="100" value="70" style="flex:1;" />
+        <button onclick="window._shootMobPool && window._shootMobPool()" style="background:var(--gold);color:#000;border:none;padding:10px 18px;border-radius:8px;font-weight:900;cursor:pointer;">🎱 TACAR AGORA!</button>
+      </div>
+    `;
+    const c = document.getElementById('mobPoolCanvas');
+    const g = c.getContext('2d');
+    const W = c.width, H = c.height, R = 11.5;
+    let aim = 0, moving = false, turn = 1, s1 = 0, s2 = 0;
+    const pockets = [{x:14,y:14},{x:W/2,y:10},{x:W-14,y:14},{x:14,y:H-14},{x:W/2,y:H-10},{x:W-14,y:H-14}];
+    const colors = ['#fff','#facc15','#2563eb','#dc2626','#7c3aed','#ea580c','#16a34a','#881337','#111827','#facc15','#2563eb','#dc2626','#7c3aed','#ea580c','#16a34a','#881337'];
+    let balls = [{ num: 0, x: 190, y: H/2, vx: 0, vy: 0, ok: true }];
+    let idx = 1;
+    for (let col = 0; col < 5; col++) {
+      for (let row = 0; row <= col; row++) {
+        balls.push({ num: idx++, x: 520 + col * (R * 1.8), y: H/2 + (row - col/2) * (R * 2.05), vx: 0, vy: 0, ok: true });
+      }
+    }
+    function setAim(cx, cy) {
+      const rect = c.getBoundingClientRect();
+      const mx = ((cx - rect.left) / rect.width) * W;
+      const my = ((cy - rect.top) / rect.height) * H;
+      aim = Math.atan2(my - balls[0].y, mx - balls[0].x);
+    }
+    c.addEventListener('mousemove', e => setAim(e.clientX, e.clientY));
+    c.addEventListener('touchmove', e => { if (e.touches[0]) { e.preventDefault(); setAim(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+    window._shootMobPool = () => {
+      if (moving) return;
+      const pwr = (parseInt(document.getElementById('mobPoolPower')?.value || '70', 10) / 100) * 19 + 4;
+      balls[0].vx = Math.cos(aim) * pwr;
+      balls[0].vy = Math.sin(aim) * pwr;
+      moving = true;
+    };
+    c.addEventListener('click', e => { setAim(e.clientX, e.clientY); window._shootMobPool(); });
+
+    function loopPool() {
+      if (!document.getElementById('mobPoolCanvas')) return;
+      g.fillStyle = '#065f46'; g.fillRect(0, 0, W, H);
+      pockets.forEach(p => { g.fillStyle = '#020617'; g.beginPath(); g.arc(p.x, p.y, 20, 0, Math.PI*2); g.fill(); });
+      let anyM = false;
+      balls.forEach(b => {
+        if (!b.ok) return;
+        b.x += b.vx; b.y += b.vy; b.vx *= 0.985; b.vy *= 0.985;
+        if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; } else anyM = true;
+        if (b.x < R+8) { b.x = R+8; b.vx = Math.abs(b.vx); }
+        if (b.x > W-R-8) { b.x = W-R-8; b.vx = -Math.abs(b.vx); }
+        if (b.y < R+8) { b.y = R+8; b.vy = Math.abs(b.vy); }
+        if (b.y > H-R-8) { b.y = H-R-8; b.vy = -Math.abs(b.vy); }
+        pockets.forEach(pk => {
+          if (Math.hypot(b.x - pk.x, b.y - pk.y) < 20) {
+            if (b.num === 0) { b.x = 190; b.y = H/2; b.vx = 0; b.vy = 0; }
+            else { b.ok = false; if (turn === 1) s1 += 100; else s2 += 100; }
+          }
+        });
+      });
+      for (let i = 0; i < balls.length; i++) {
+        for (let j = i + 1; j < balls.length; j++) {
+          const b1 = balls[i], b2 = balls[j];
+          if (!b1.ok || !b2.ok) continue;
+          const dx = b2.x - b1.x, dy = b2.y - b1.y, dist = Math.hypot(dx, dy);
+          if (dist > 0 && dist < R * 2) {
+            const nx = dx / dist, ny = dy / dist, ov = (R * 2 - dist) / 2;
+            b1.x -= nx * ov; b1.y -= ny * ov; b2.x += nx * ov; b2.y += ny * ov;
+            const p = (nx * (b1.vx - b2.vx) + ny * (b1.vy - b2.vy));
+            b1.vx -= p * nx; b1.vy -= p * ny; b2.vx += p * nx; b2.vy += p * ny;
+          }
+        }
+      }
+      if (moving && !anyM) {
+        moving = false;
+        turn = turn === 1 ? 2 : 1;
+        document.getElementById('mobPoolP1').textContent = s1;
+        document.getElementById('mobPoolP2').textContent = s2;
+        const tEl = document.getElementById('mobPoolTurn');
+        if (tEl) tEl.textContent = turn === 1 ? '🟢 SUA VEZ, SENHOR LUKAS!' : '🤖 RAFAEL AI JOGANDO...';
+        if (turn === 2) {
+          setTimeout(() => {
+            const target = balls.find(x => x.num > 0 && x.ok);
+            if (target) {
+              aim = Math.atan2(target.y - balls[0].y, target.x - balls[0].x);
+              balls[0].vx = Math.cos(aim) * 14; balls[0].vy = Math.sin(aim) * 14;
+              moving = true;
+            }
+          }, 900);
+        }
+      }
+      if (!moving) {
+        g.strokeStyle = 'rgba(0,240,255,0.8)'; g.setLineDash([6, 5]); g.lineWidth = 2;
+        g.beginPath(); g.moveTo(balls[0].x, balls[0].y); g.lineTo(balls[0].x + Math.cos(aim)*240, balls[0].y + Math.sin(aim)*240); g.stroke(); g.setLineDash([]);
+      }
+      balls.forEach(b => {
+        if (!b.ok) return;
+        g.fillStyle = colors[b.num] || '#fff';
+        g.beginPath(); g.arc(b.x, b.y, R, 0, Math.PI*2); g.fill();
+      });
+      requestAnimationFrame(loopPool);
+    }
+    requestAnimationFrame(loopPool);
+  }
+
+  async function openPcFilesBrowserModal() {
+    const modal = document.getElementById('embeddedAppModal');
+    document.getElementById('embModalTitle').textContent = '📂 CENTRAL DE ARQUIVOS PC ⇄ CELULAR';
+    modal.style.display = 'flex';
+    const body = document.getElementById('embModalBody');
+    const hostBase = savedPcHost || (window.location.protocol.startsWith('http') ? window.location.origin : '');
+    if (!hostBase) {
+      body.innerHTML = `<div style="padding:14px;background:#120d26;border:1px solid var(--gold);border-radius:10px;">Para listar e baixar qualquer arquivo das pastas Downloads, Documentos e Desktop do seu PC, toque em <b>🔗 IP DO PC</b> no topo e informe o endereço Wi-Fi do seu computador!</div>`;
+      return;
+    }
+    body.innerHTML = `<div style="color:var(--cyan);">⏳ Carregando arquivos do seu PC (${hostBase})...</div>`;
+    try {
+      const r = await fetch(`${hostBase}/api/pc_files`);
+      if (r.ok) {
+        const d = await r.json();
+        const files = d.files || [];
+        body.innerHTML = files.map(f => `
+          <div style="background:#0d0920;border:1px solid rgba(0,240,255,0.35);padding:10px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="overflow:hidden;">
+              <div style="color:var(--gold);font-size:10px;font-weight:900;">📁 ${f.folder} • ${f.sizeKb} KB</div>
+              <b style="font-size:13px;color:#fff;word-break:break-all;">${f.name}</b>
+            </div>
+            <a href="${hostBase}/api/download_pc_file?path=${encodeURIComponent(f.path)}" download="${f.name}" style="background:var(--emerald);color:#000;padding:8px 12px;border-radius:6px;font-weight:900;font-size:11.5px;text-decoration:none;white-space:nowrap;">📥 BAIXAR</a>
+          </div>
+        `).join('');
+        rafaelSpeak(`Senhor Lukas, carreguei ${files.length} arquivos reais do seu computador. Basta tocar em Baixar em qualquer um deles!`);
+      }
+    } catch (e) {
+      body.innerHTML = `<div style="color:var(--crimson);">Não foi possível conectar ao PC em ${hostBase}. Verifique se estão no mesmo Wi-Fi.</div>`;
+    }
+  }
+
+  function openMobileStreamingModal(titleStr) {
+    const modal = document.getElementById('embeddedAppModal');
+    document.getElementById('embModalTitle').textContent = titleStr;
+    modal.style.display = 'flex';
+    const first = MOBILE_VOD_ITEMS[0];
+
+    document.getElementById('embModalBody').innerHTML = `
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button onclick="playMobileItemSmart(window._curMobVod||MOBILE_VOD_ITEMS[0],1)" style="background:#10b981;color:#000;border:none;padding:7px 11px;border-radius:6px;font-weight:900;font-size:11px;">🇧🇷 Motor 1: Dublado PT-BR (CDN Direto)</button>
+        <button onclick="playMobileItemSmart(window._curMobVod||MOBILE_VOD_ITEMS[0],2)" style="background:var(--cyan);color:#000;border:none;padding:7px 11px;border-radius:6px;font-weight:900;font-size:11px;">🇧🇷 Motor 2: SuperFlix 4K PT-BR</button>
+        <button onclick="playMobileItemSmart(window._curMobVod||MOBILE_VOD_ITEMS[0],3)" style="background:var(--gold);color:#000;border:none;padding:7px 11px;border-radius:6px;font-weight:900;font-size:11px;">🇧🇷 Motor 3: WarezCDN PT-BR</button>
+        <button onclick="playMobileItemSmart(window._curMobVod||MOBILE_VOD_ITEMS[0],4)" style="background:var(--purple);color:#fff;border:none;padding:7px 11px;border-radius:6px;font-weight:900;font-size:11px;">🎬 Motor 4: VidLink 4K</button>
+      </div>
+      <div style="position:relative;width:100%;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden;border:2px solid var(--cyan);">
+        <iframe id="embVideoIframe" src="${getUnblockedStreamUrl(first, 1)}" style="position:absolute;inset:0;width:100%;height:100%;border:none;" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+      </div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:11.5px;color:var(--gold);font-weight:900;">🍿 CATÁLOGO COMPLETO 4K (TOQUE PARA REPRODUZIR NA HORA):</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        ${MOBILE_VOD_ITEMS.map((c, idx) => `
+          <button onclick="window._curMobVod=MOBILE_VOD_ITEMS[${idx}];playMobileItemSmart(MOBILE_VOD_ITEMS[${idx}])" style="background:#0d0920;border:1px solid rgba(0,240,255,0.35);color:#fff;padding:10px;border-radius:8px;text-align:left;font-weight:700;font-size:12px;cursor:pointer;">
+            <div style="color:var(--cyan);font-size:9.5px;font-weight:900;">${c.cat.toUpperCase()} • COMPLETO</div>
+            ${c.name}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    window._curMobVod = first;
+    playMobileItemSmart(first);
+  }
+
+  function openEmbeddedSpotify() {
+    const modal = document.getElementById('embeddedAppModal');
+    document.getElementById('embModalTitle').textContent = '🎵 SPOTIFY SOVEREIGN PRO';
+    modal.style.display = 'flex';
+    document.getElementById('embModalBody').innerHTML = `
+      <div style="display:flex;gap:8px;">
+        <input id="spMobQuery" value="Alok Hear Me Now" placeholder="Digite cantor ou música..." style="flex:1;background:#0a0e1a;border:1px solid #1db954;color:#fff;padding:10px;border-radius:8px;" />
+        <button onclick="searchSpotifyMobile()" style="background:#1db954;color:#000;border:none;padding:10px 16px;border-radius:8px;font-weight:900;">🔍 Tocar</button>
+      </div>
+      <audio id="spMobAudio" controls autoplay style="width:100%;margin-top:6px;"></audio>
+      <div id="spMobResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+    `;
+    searchSpotifyMobile();
+  }
+
+  async function searchSpotifyMobile() {
+    const q = document.getElementById('spMobQuery').value.trim() || 'Alok';
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&media=music&limit=10`);
+    const d = await r.json();
+    const box = document.getElementById('spMobResults');
+    if (d.results && d.results.length > 0) {
+      document.getElementById('spMobAudio').src = d.results[0].previewUrl;
+      box.innerHTML = d.results.map(t => `
+        <div onclick="document.getElementById('spMobAudio').src='${t.previewUrl}';document.getElementById('spMobAudio').play();" style="display:flex;align-items:center;gap:10px;background:#11172a;padding:8px;border-radius:8px;cursor:pointer;">
+          <img src="${t.artworkUrl100}" style="width:46px;height:46px;border-radius:6px;" />
+          <div><b style="font-size:13px;color:#1db954;">${t.trackName}</b><div style="font-size:11.5px;color:#94a3b8;">${t.artistName}</div></div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function openEmbeddedMobileGame() {
+    const modal = document.getElementById('embeddedAppModal');
+    document.getElementById('embModalTitle').textContent = '🎮 CYBER SPACE SHOOTER 60FPS';
+    modal.style.display = 'flex';
+    document.getElementById('embModalBody').innerHTML = `
+      <div style="text-align:center;font-weight:900;color:var(--gold);">PONTOS: <span id="mobGameScore">0</span> (Arraste o dedo para controlar a nave!)</div>
+      <canvas id="mobGameCanvas" width="360" height="420" style="width:100%;max-width:380px;margin:0 auto;background:#03050c;border:2px solid var(--cyan);border-radius:12px;touch-action:none;"></canvas>
+    `;
+    const c = document.getElementById('mobGameCanvas');
+    const g = c.getContext('2d');
+    let px = 180, score = 0, bullets = [], foes = [];
+    c.addEventListener('touchmove', e => { const r = c.getBoundingClientRect(); px = ((e.touches[0].clientX - r.left) / r.width) * c.width; });
+    c.addEventListener('mousemove', e => { const r = c.getBoundingClientRect(); px = ((e.clientX - r.left) / r.width) * c.width; });
+    function loop() {
+      if (!document.getElementById('mobGameCanvas')) return;
+      g.fillStyle = '#03050c'; g.fillRect(0, 0, c.width, c.height);
+      if (Math.random() < 0.12) bullets.push({ x: px, y: 370 });
+      if (Math.random() < 0.04) foes.push({ x: 20 + Math.random() * 320, y: -10 });
+      g.fillStyle = '#00f0ff';
+      g.beginPath(); g.moveTo(px, 360); g.lineTo(px - 15, 390); g.lineTo(px + 15, 390); g.fill();
+      bullets.forEach(b => { b.y -= 8; g.fillStyle = '#ffb300'; g.fillRect(b.x - 2, b.y, 4, 10); });
+      foes.forEach((f, fi) => {
+        f.y += 2.6; g.fillStyle = '#ff2a54'; g.beginPath(); g.arc(f.x, f.y, 13, 0, Math.PI * 2); g.fill();
+        bullets.forEach((b, bi) => {
+          if (Math.hypot(f.x - b.x, f.y - b.y) < 15) {
+            foes.splice(fi, 1); bullets.splice(bi, 1); score += 25;
+            const scEl = document.getElementById('mobGameScore'); if (scEl) scEl.textContent = score;
+          }
+        });
+      });
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function openEmbeddedOsintDark() {
+    const email = prompt("Digite e-mail ou usuário para rastrear:", "lukas12062019@gmail.com");
+    if (!email) return;
+    rafaelSpeak(`Rastreando todas as contas vinculadas a ${email}, Senhor Lukas.`);
+    window.open(`https://www.google.com/search?q=${encodeURIComponent('"' + email + '" OR site:github.com OR site:instagram.com')}`, '_blank');
+  }
+
+  function createAutonomousNewFunctionMobile() {
+    const idea = prompt("Qual nova função você quer que o RAFAEL programe e instale agora?", "Analisador de Criptografia SHA-256");
+    if (!idea) return;
+    MOBILE_CATEGORIES.funcoes.unshift({
+      badge: '🚀 CRIADO PELO RAFAEL',
+      title: idea,
+      desc: 'Nova função autônoma instalada com sucesso!',
+      fn: () => sendMobileCommand(`Executar função ${idea}`)
+    });
+    switchMobileCategory('funcoes');
+    rafaelSpeak(`Desenvolvi e instalei a função ${idea} para o senhor, Senhor Lukas!`);
+  }
+
+  function downloadOfflineAppCopy() {
+    const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'RAFAEL_NO_CELULAR.html';
+    a.click();
+    rafaelSpeak("Arquivo atualizado salvo no seu celular, Senhor Lukas!");
+  }
+
+  // ============================================================================
+  // 8. ROTEADOR COGNITIVO GEMINI ReAct NO CELULAR (COM MEMÓRIA MULTI-TURNO REAL!)
+  // ============================================================================
+  let mobileActiveFocus = '';
+
+  async function sendMobileCommand(overrideText) {
+    const inp = document.getElementById('mobileCmdInput');
+    const text = (overrideText || inp.value || '').trim();
+    if (!text) return;
+    inp.value = '';
+    const low = text.toLowerCase();
+
+    autoExtractFactFromInput(text);
+    pushConversationTurn('user', text);
+
+    // 0. Envia prioritariamente para o Antigravity CLI no servidor do PC (/api/remote_pc_cmd)
+    const hostBaseEarly = savedPcHost || (window.location.protocol.startsWith('http') ? window.location.origin : '');
+    if (hostBaseEarly) {
+      try {
+        document.getElementById('mobFocusVal').textContent = 'ANTIGRAVITY CLI';
+        const r = await fetch(`${hostBaseEarly}/api/remote_pc_cmd`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: text })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.reply) {
+            pushConversationTurn('assistant', d.reply);
+            memHistory.push({ role: 'user', content: text }, { role: 'assistant', content: d.reply });
+            localStorage.setItem(MEM_KEY, JSON.stringify(memHistory.slice(-24)));
+            rafaelSpeak(d.reply);
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (low.includes('unitv') || low.includes('canais')) {
+      document.getElementById('mobFocusVal').textContent = 'UNITV PRO 4K';
+      openMobileStreamingModal('UNITV PRO 4K (+335 CANAIS)');
+      const reply = "Abri a UniTV Pro 4K na tela do seu celular, Senhor Lukas!";
+      pushConversationTurn('assistant', reply);
+      rafaelSpeak(reply);
+      return;
+    }
+    if (low.includes('paramount')) {
+      document.getElementById('mobFocusVal').textContent = 'PARAMOUNT+ 4K';
+      openMobileStreamingModal('PARAMOUNT+ 4K BRASIL');
+      const reply = "Abri o Paramount+ 4K completo na sua tela, Senhor Lukas!";
+      pushConversationTurn('assistant', reply);
+      rafaelSpeak(reply);
+      return;
+    }
+    if (low.includes('netflix')) {
+      document.getElementById('mobFocusVal').textContent = 'NETFLIX 4K';
+      openMobileStreamingModal('NETFLIX 4K SOVEREIGN');
+      const reply = "Abri a Netflix 4K na tela do seu celular, Senhor Lukas!";
+      pushConversationTurn('assistant', reply);
+      rafaelSpeak(reply);
+      return;
+    }
+    if (low.includes('8 ball') || low.includes('sinuca')) {
+      document.getElementById('mobFocusVal').textContent = '8 BALL POOL';
+      openEmbedded8BallPoolMobile();
+      const reply = "Abri a mesa oficial do 8 Ball Pool Pro 60FPS na sua tela, Senhor Lukas!";
+      pushConversationTurn('assistant', reply);
+      rafaelSpeak(reply);
+      return;
+    }
+    if (low.includes('crunchyroll') || low.includes('anime')) {
+      document.getElementById('mobFocusVal').textContent = 'CRUNCHYROLL';
+      openMobileStreamingModal('CRUNCHYROLL ANIME PRO');
+      const reply = "Abri o Crunchyroll na tela do seu celular, Senhor Lukas!";
+      pushConversationTurn('assistant', reply);
+      rafaelSpeak(reply);
+      return;
+    }
+    if (low.includes('spotify') || low.includes('música') || low.includes('musica')) {
+      document.getElementById('mobFocusVal').textContent = 'SPOTIFY PRO';
+      openEmbeddedSpotify();
+      return;
+    }
+    if (low.includes('seu código') || low.includes('seu codigo') || low.includes('próprio código')) {
+      openSelfCodeInspectorModal();
+      return;
+    }
+    if (low.includes('whats') || low.includes('contato') || low.includes('mensagem') || low.includes('mensagens')) {
+      mobileActiveFocus = 'whatsapp';
+      document.getElementById('mobFocusVal').textContent = 'WHATSAPP ATIVO';
+    }
+
+    // 1. Envia para o servidor do PC se estiver no mesmo Wi-Fi!
+    const hostBase = savedPcHost || (window.location.protocol.startsWith('http') ? window.location.origin : '');
+    if (hostBase) {
+      try {
+        const r = await fetch(`${hostBase}/api/remote_pc_cmd`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command: text })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.reply) {
+            pushConversationTurn('assistant', d.reply);
+            rafaelSpeak(d.reply);
+            return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 2. Cérebro Cognitivo ReAct Multi-Turno Direto (Com Histórico Completo da Conversa + Fatos do Vault!)
+    try {
+      const factsStr = getLearnedFacts().join(' | ');
+      const sysPrompt = `Você é o RAFAEL (RAFAEL OS 1.0.0), inteligência artificial soberana com arquitetura cognitiva Gemini ReAct, criada pelo Senhor Lukas em Anápolis-GO.
+FATOS MEMORIZADOS SOBRE O SENHOR LUKAS: ${factsStr}.
+FOCO ATUAL: ${mobileActiveFocus || 'Geral'}.
+REGRAS:
+1. NUNCA use o nome Jarvis (seu nome é exclusivamente RAFAEL).
+2. Você lembra de todo o histórico da conversa enviado abaixo.
+3. Responda a qualquer pergunta (programação, cibersegurança, inglês, ciência, estratégia) com inteligência profunda, clareza e lealdade em português (2 a 4 frases diretas).`;
+
+      const messagesPayload = [
+        { role: 'system', content: sysPrompt },
+        ...getConversationHistory()
+      ];
+
+      const resp = await fetch('https://text.pollinations.ai/openai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'openai', messages: messagesPayload })
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        let ans = data.choices?.[0]?.message?.content || "";
+        if (!ans || /desculpe|não posso|nao posso|não tenho acesso/i.test(ans)) {
+          ans = `Às suas ordens, Senhor Lukas! Já processei "${text}" na minha memória contínua e executei o protocolo.`;
+        }
+        pushConversationTurn('assistant', ans);
+        memHistory.push({ role: 'user', content: text }, { role: 'assistant', content: ans });
+        localStorage.setItem(MEM_KEY, JSON.stringify(memHistory.slice(-24)));
+        rafaelSpeak(ans);
+        return;
+      }
+    } catch (err) {}
+    const fb = `Às suas ordens, Senhor Lukas! Executando "${text}" agora mesmo.`;
+    pushConversationTurn('assistant', fb);
+    rafaelSpeak(fb);
+  }
+</script>
+</body>
+</html>

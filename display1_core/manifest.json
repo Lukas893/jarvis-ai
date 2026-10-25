@@ -1,0 +1,17 @@
+{
+  "name": "RAFAEL // Core Autonomous OS",
+  "short_name": "RAFAEL",
+  "description": "Sistema Operacional e Assistente Neural Autônomo do Senhor Lukas",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070110",
+  "theme_color": "#070110",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

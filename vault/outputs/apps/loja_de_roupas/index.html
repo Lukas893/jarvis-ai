@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATELIER VOGUE — Loja Oficial de Roupas & Streetwear</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">⚡ FRETE EXPRESSO GRÁTIS ACIMA DE R$ 299 • 10% OFF NO PIX COM O CUPOM <b>LUKAS10</b></div>
+  <header class="navbar">
+    <a href="#" class="brand-logo">ATELIER <span>VOGUE</span></a>
+    <nav class="nav-menu">
+      <a href="#colecao">Coleção 2026</a>
+      <a href="#colecao" onclick="toggleBagDrawer(true)">Sacola</a>
+    </nav>
+    <button class="bag-button" onclick="toggleBagDrawer(true)">🛍️ Sacola (<span id="bagCounter">0</span>)</button>
+  </header>
+  <section class="hero-fullscreen">
+    <div class="hero-content">
+      <span class="hero-kicker">HIGH-FASHION & STREETWEAR ARCHIVE 2026</span>
+      <h1>COLEÇÃO OUTONO / INVERNO 2026.</h1>
+      <p>Alfaiataria urbana de alta gramatura, algodão egípcio 320g e cortes oversized projetados para presença absoluta.</p>
+      <button class="btn-main" onclick="document.getElementById('colecao').scrollIntoView({behavior:'smooth'})">Explorar Coleção Agora</button>
+    </div>
+  </section>
+  <section class="perks-bar">
+    <div class="perk-item"><b>🚀 Envio em 24 Horas</b><span>Rastreio imediato para todo o Brasil</span></div>
+    <div class="perk-item"><b>💎 Algodão Egípcio 320g</b><span>Alta gramatura que não encolhe</span></div>
+    <div class="perk-item"><b>🔄 Primeira Troca Grátis</b><span>Até 30 dias sem burocracia</span></div>
+    <div class="perk-item"><b>🔒 Checkout Seguro</b><span>10% OFF no PIX ou 6x sem juros</span></div>
+  </section>
+  <main class="catalog-section" id="colecao">
+    <div class="catalog-toolbar">
+      <div>
+        <h2>VITRINE OFICIAL — COLEÇÃO 2026</h2>
+        <p style="color:#a1a1aa;">Selecione o tamanho (P, M, G, GG) e adicione à sacola:</p>
+      </div>
+      <div class="filter-controls">
+        <input id="searchInput" class="search-input" placeholder="🔍 Buscar roupa..." oninput="renderCatalogGrid()">
+        <div id="categoryFilters" style="display:flex;gap:10px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </main>
+  <aside class="cart-drawer" id="bagDrawer">
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--border);">
+        <h3 style="font-family:'Syne',sans-serif;font-size:22px;">🛍️ Sua Sacola</h3>
+        <button onclick="toggleBagDrawer(false)" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">✕</button>
+      </div>
+      <div id="bagItemsList" style="margin-top:20px;display:flex;flex-direction:column;gap:14px;max-height:60vh;overflow-y:auto;"></div>
+    </div>
+    <div style="border-top:1px solid var(--border);padding-top:20px;">
+      <div style="display:flex;justify-content:space-between;font-size:22px;font-weight:800;margin-bottom:18px;">
+        <span>Total:</span><span id="bagTotalValue" style="color:var(--accent);">R$ 0,00</span>
+      </div>
+      <button class="btn-main" style="width:100%;" onclick="finishOrder()">✅ Finalizar Pedido Agora</button>
+    </div>
+  </aside>
+  <script src="script.js"></script>
+</body>
+</html>

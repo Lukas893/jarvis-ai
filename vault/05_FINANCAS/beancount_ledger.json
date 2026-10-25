@@ -1,0 +1,12 @@
+{
+  "meta_mensal": 15000.0,
+  "entries": [
+    {
+      "date": "2026-10-20 19:22",
+      "type": "RECEBIDO",
+      "amount": 3000.0,
+      "client": "Cliente A",
+      "desc": "Mensalidade Setup IA"
+    }
+  ]
+}
