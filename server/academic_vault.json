@@ -1,0 +1,42 @@
+[
+  {
+    "materia": "Engenharia de Software",
+    "topico": "Padrões de Projeto (Design Patterns GoF) e Arquitetura Limpa",
+    "resumo": "Implementação prática de Factory, Strategy e Observer com separação de responsabilidades em Clean Architecture para projetos universitários."
+  },
+  {
+    "materia": "Banco de Dados",
+    "topico": "Modelagem Relacional, Álgebra Relacional e Índices B-Tree",
+    "resumo": "Normalização de dados até a 3FN, transações ACID, isolamento e otimização de consultas complexas em PostgreSQL e MySQL."
+  },
+  {
+    "materia": "Inteligência Artificial",
+    "topico": "Redes Neurais Convolucionais e Mecanismos de Atenção (Transformers)",
+    "resumo": "Backpropagation, otimizadores Adam, cálculo matricial de autoatenção e fine-tuning de modelos LLM para resolução de problemas reais."
+  },
+  {
+    "materia": "Estruturas de Dados e Algoritmos",
+    "topico": "Grafos, Algoritmo de Dijkstra e Árvores Rubro-Negras",
+    "resumo": "Complexidade assintótica O(V + E log V), balanceamento estrito de nós e busca em profundidade/largura aplicados a redes de rotas."
+  },
+  {
+    "materia": "Sistemas Operacionais",
+    "topico": "Gerenciamento de Memória Virtual, Paginação e Escalonamento CFS",
+    "resumo": "Algoritmos de substituição de páginas (LRU, Clock), semáforos de Dijkstra para concorrência e escalonador Completely Fair Scheduler."
+  },
+  {
+    "materia": "Redes de Computadores",
+    "topico": "Pilha TCP/IP, Handshake de 3 Vias e Segurança Criptográfica TLS 1.3",
+    "resumo": "Mecanismo de controle de fluxo com janela deslizante, troca de chaves Diffie-Hellman efêmero e encapsulamento de quadros Ethernet."
+  },
+  {
+    "materia": "Segurança da Informação",
+    "topico": "Autenticação Criptográfica, OWASP Top 10 e Zero Trust",
+    "resumo": "Prevenção contra SQL Injection, CSRF, implementação de JWT com assinatura RSA e políticas de privilégio mínimo em sistemas corporativos."
+  },
+  {
+    "materia": "Metodologia Científica e ABNT",
+    "topico": "Normas ABNT NBR 14724 para Trabalhos Acadêmicos e APS",
+    "resumo": "Estruturação rigorosa com elementos pré-textuais, fundamentação teórica, análise crítica de resultados e referências conforme NBR 6023."
+  }
+]

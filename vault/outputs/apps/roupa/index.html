@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>ESSÊNCIA | Moda Sustentável e Sob Medida</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800;900&family=Syne:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-syne: 'Syne', sans-serif;
+            --font-grotesk: 'Space Grotesk', sans-serif;
+            --ff-body: var(--font-grotesk);
+            --clr-primary: #b8860b; /* dourado */
+            --clr-accent: #d4af37;
+            --clr-bg: #0d0d0d;
+            --clr-surface: #1a1a1a;
+            --clr-text: #f0f0f0;
+            --clr-muted: #a0a0a0;
+            --radius: 1.25rem;
+            --transition: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--ff-body);
+            background-color: var(--clr-bg);
+            color: var(--clr-text);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(16px);
+            background: rgba(13, 13, 13, 0.6);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background var(--transition);
+        }
+
+        .navbar .logo {
+            font-family: var(--font-syne);
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--clr-accent);
+        }
+
+        .navbar .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .navbar .nav-links a {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--clr-text);
+            transition: color var(--transition);
+        }
+
+        .navbar .nav-links a:hover {
+            color: var(--clr-accent);
+        }
+
+        .navbar .actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .navbar .cart-btn {
+            position: relative;
+            background: var(--clr-accent);
+            color: var(--clr-bg);
+            padding: 0.6rem 1.2rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform var(--transition);
+        }
+
+        .navbar .cart-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -6px;
+            right: -8px;
+            background: #e53935;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            width: 20px;
+            height: 20px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--clr-text);
+            padding: 5rem 2rem;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('https://images.unsplash.com/photo-1516962000346-8b6f0c3f3a0a?auto=format&fit=crop&w=2100&q=80');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.12;
+            z-index: -1;
+        }
+
+        .hero h1 {
+            font-family: var(--font-syne);
+            font-size: clamp(2.75rem, 6vw, 5.25rem);
+            font-weight: 900;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 0 12px rgba(0,0,0,0.7);
+        }
+
+        .hero p {
+            font-size: clamp(1.125rem, 2vw, 1.25rem);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            color: var(--clr-muted);
+        }
+
+        .hero .ctas {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hero .btn-primary, .hero .btn-secondary {
+            padding: 0.8rem 2rem;
+            border-radius: 999px;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: transform var(--transition), background var(--transition);
+        }
+
+        .hero .btn-primary {
+            background: var(--clr-accent);
+            color: var(--clr-bg);
+        }
+
+        .hero .btn-primary:hover {
+            transform: translateY(-4px) scale(1.03);
+        }
+
+        .hero .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--clr-accent);
+            color: var(--clr-accent);
+        }
+
+        .hero .btn-secondary:hover {
+            background: var(--clr-accent);
+            color: var(--clr-bg);
+            transform: translateY(-4px) scale(1.03);
+        }
+
+        /* ===== MÉTRICAS ===== */
+        .metrics-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .metric {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--clr-accent);
+        }
+
+        .metric span {
+            display: block;
+            font-size: 0.9rem;
+            color: var(--clr-muted);
+            font-weight: 400;
+        }
+
+        /* ===== BENTO GRID ===== */
+        .section-title {
+            text-align: center;
+            font-family: var(--font-syne);
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 3rem;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto 4rem;
+            padding: 0 2rem;
+        }
+
+        .bento-card {
+            background: var(--clr-surface);
+            border-radius: var(--radius);
+            padding: 1.75rem;
+            text-align: center;
+            transition: transform var(--transition), box-shadow var(--transition);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .bento-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .bento-card i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--clr-accent);
+        }
+
+        .bento-card h3 {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .bento-card p {
+            font-size: 0.9rem;
+            color: var(--clr-muted);
+        }
+
+        /* ===== CATÁLOGO ===== */
+        .catalogo {
+            padding: 4rem 2rem;
+            background: var(--clr-surface);
+        }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filters button {
+            padding: 0.6rem 1.2rem;
+            background: var(--clr-bg);
+            color: var(--clr-text);
+            border-radius: 999px;
+            font-weight: 600;
+            transition: all var(--transition);
+        }
+
+        .filters button.active,
+        .filters button:hover {
+            background: var(--clr-accent);
+            color: var(--clr-bg);
+        }
+
+        #busca-produtos {
+            width: 100%;
+            max-width: 400px;
+            padding: 0.7rem 1.2rem;
+            border-radius: 999px;
+            border: 1px solid #444;
+            background: var(--clr-bg);
+            color: var(--clr-text);
+            margin-left: auto;
+        }
+
+        .produtos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .produto-card {
+            background: var(--clr-bg);
+            border-radius: var(--radius);
+            overflow: hidden;
+            position: relative;
+            transition: transform var(--transition), box-shadow var(--transition);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .produto-card:hover {
+            transform: translateY(-6px) scale(1.01);
+            box-shadow: 0 24px 40px rgba(0,0,0,0.3);
+        }
+
+        .produto-img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+        }
+
+        .produto-info {
+            padding: 1.25rem;
+        }
+
+        .produto-info h3 {
+            font-family: var(--font-syne);
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .produto-info .descricao {
+            font-size: 0.9rem;
+            color: var(--clr-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .produto-info .preco {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--clr-accent);
+        }
+
+        .produto-info .badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #e53935;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.3rem 0.6rem;
+            border-radius: 999px;
+        }
+
+        .produto-info .add-to-cart {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: var(--clr-accent);
+            color: var(--clr-bg);
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: transform var(--transition);
+        }
+
+        .produto-info .add-to-cart:hover {
+            transform: scale(1.15);
+        }
+
+        /* ===== DRAWER ===== */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            background: var(--clr-surface);
+            border-left: 1px solid rgba(255,255,255,0.08);
+            box-shadow: -8px 0 32px rgba(0,0,0,0.4);
+            padding: 2rem;
+            z-index: 2000;
+            transition: right var(--transition);
+            overflow-y: auto;
+        }
+
+        .drawer.active {
+            right: 0;
+        }
+
+        .drawer .close-drawer {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            color: var(--clr-muted);
+            cursor: pointer;
+            transition: color var(--transition);
+        }
+
+        .drawer .close-drawer:hover {
+            color: var(--clr-accent);
+        }
+
+        .drawer h2 {
+            font-family: var(--font-syne);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .drawer .item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .drawer .item img {
+            width: 64px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: var(--radius);
+        }
+
+        .drawer .item .details {
+            flex: 1;
+        }
+
+        .drawer .item .details h4 {
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .drawer .item .details .price {
+            color: var(--clr-accent);
+            font-weight: 700;
+        }
+
+        .drawer .remove-item {
+            color: #e53935;
+            font-size: 1.1rem;
+        }
+
+        .drawer .total {
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-align: right;
+            margin-top: 1.5rem;
+        }
+
+        .drawer .checkout-btn {
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--clr-accent);
+            color: var(--clr-bg);
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: transform var(--transition);
+        }
+
+        .drawer .checkout-btn:hover {
+            transform: scale(1.03);
+        }
+
+        .drawer .empty-msg {
+            text-align: center;
+            color: var(--clr-muted);
+            margin-top: 2rem;
+        }
+
+        /* ===== DEP0IMENTOS ===== */
+        .depoimentos {
+            padding: 4rem 2rem;
+            background: var(--clr-bg);
+            text-align: center;
+        }
+
+        .depoimento {
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            padding: 1.75rem;
+            background: var(--clr-surface);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .depoimento p {
+            font-style: italic;
+            color: var(--clr-muted);
+            margin-bottom: 1rem;
+        }
+
+        .depoimento .autor {
+            font-weight: 700;
+            color: var(--clr-accent);
+        }
+
+        /* ===== FAQ ===== */
+        .faq-item {
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .faq-question {
+            width: 100%;
+            padding: 1rem 0;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--clr-text);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height var(--transition);
+            color: var(--clr-muted);
+            font-size: 0.9rem;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 300px;
+        }
+
+        .faq-toggle {
+            font-size: 1.2rem;
+            margin-left: 1rem;
+        }
+
+        /* ===== CONTATO ===== */
+        .contato {
+            padding: 4rem 2rem;
+            background: var(--clr-surface);
+            text-align: center;
+        }
+
+        .contato form {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .contato input, .contato textarea {
+            padding: 0.8rem 1.2rem;
+            border-radius: var(--radius);
+            border: 1px solid #444;
+            background: var(--clr-bg);
+            color: var(--clr-text);
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        .contato button[type="submit"] {
+            padding: 0.8rem 2rem;
+            background: var(--clr-accent);
+            color: var(--clr-bg);
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: transform var(--transition);
+        }
+
+        .contato button[type="submit"]:hover {
+            transform: scale(1.03);
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--clr-accent);
+            color: var(--clr-bg);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 700;
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            transition: all var(--transition);
+            z-index: 3000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            background: var(--clr-bg);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+
+        .footer .social {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer .social a {
+            font-size: 1.4rem;
+            color: var(--clr-text);
+            transition: color var(--transition);
+        }
+
+        .footer .social a:hover {
+            color: var(--clr-accent);
+        }
+
+        .footer p {
+            color: var(--clr-muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 900px) {
+            .navbar .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 3rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">ESSÊNCIA</div>
+        <div class="nav-links">
+            <a href="#inicio">Início</a>
+            <a href="#diferenciais">Diferenciais</a>
+            <a href="#catalogo">Catálogo</a>
+            <a href="#depoimentos">Depoimentos</a>
+            <a href="#faq">FAQ</a>
+            <a href="#contato">Contato</a>
+        </div>
+        <div class="actions">
+            <button class="cart-btn" id="openDrawer">
+                Sacola (<span class="cart-count" id="cartCount">0</span>)
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero" id="inicio">
+        <div>
+            <h1>Moda com Propósito</h1>
+            <p>Roupas sustentáveis e sob medida para quem veste consciência e estilo sem comprometer o planeta.</p>
+            <div class="ctas">
+                <a href="#catalogo" class="btn-primary">Ver Coleção</a>
+                <a href="#contato" class="btn-secondary">Fale Conosco</a>
+            </div>
+            <div class="metrics-bar">
+                <div class="metric">4.9★<span>Nota média</span></div>
+                <div class="metric">7 Anos<span>de experiência</span></div>
+                <div class="metric">+500<span>Clientes atendidos</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- BENTO GRID -->
+    <section class="bento-grid" id="diferenciais">
+        <h2 class="section-title">Por que ESSÊNCIA?</h2>
+        <div class="bento-card">
+            <i>🌱</i>
+            <h3>Sustentável</h3>
+            <p>Tecidos ecológicos e produção com baixo impacto ambiental.</p>
+        </div>
+        <div class="bento-card">
+            <i> tailor-made </i>
+            <h3>Sob Medida</h3>
+            <p>Modelos únicos feitos para realçar seu visual.</p>
+        </div>
+        <div class="bento-card">
+            <i>🚚</i>
+            <h3>Entrega Rápida</h3>
+            <p>Garanta sua peça em até 7 dias úteis.</p>
+        </div>
+        <div class="bento-card">
+            <i>💯</i>
+            <h3>Qualidade Premium</h3>
+            <p>Tecidos de alta durabilidade e acabamento impecável.</p>
+        </div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section class="catalogo" id="catalogo">
+        <h2 class="section-title">Nossa Coleção</h2>
+        <div class="filters">
+            <button class="filter-btn active" data-filter="all">Todos</button>
+            <button class="filter-btn" data-filter="vestidos">Vestidos</button>
+            <button class="filter-btn" data-filter="camisetas">Camisetas</button>
+            <button class="filter-btn" data-filter="calcas">Calças</button>
+            <button class="filter-btn" data-filter="acessorios">Acessó

@@ -1,0 +1,2 @@
+# Conhecimento Registrado
+relatório_status_sistemas_202610141107

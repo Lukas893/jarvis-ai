@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAFAEL // Consciência Neural - Display 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body class="entity-body">
+
+  <div class="space-vignette"></div>
+  <div class="cyber-scanlines"></div>
+
+  <!-- Top Tactical HUD Header -->
+  <header class="entity-top-bar">
+    <div class="hud-col left-col">
+      <div class="entity-title-row">
+        <span class="entity-logo-icon">◈</span>
+        <span class="entity-main-title">RAFAEL // CONSCIÊNCIA NEURAL</span>
+      </div>
+      <div class="entity-sub-telemetry">
+        <span class="sub-item">SUBSISTEMA: <strong class="glow-cyan">ENTIDADE QUÂNTICA</strong></span>
+        <span class="sub-sep">//</span>
+        <span class="sub-item">NÚCLEO: <strong class="glow-cyan">SOBERANO</strong></span>
+        <span class="sub-sep">//</span>
+        <span class="sub-item">COORD: <strong>ANÁPOLIS-GO</strong></span>
+      </div>
+    </div>
+
+    <!-- Center Status Indicator -->
+    <div class="hud-col center-col">
+      <div class="entity-status-pill" id="entityStatusPill">
+        <span class="status-pulse-dot" id="statusPulseDot"></span>
+        <span class="status-label" id="entityStatusLabel">ESTADO: OBSERVANDO</span>
+      </div>
+      <div class="entity-audio-meters" id="entityAudioMeters">
+        <span class="meter-bar"></span><span class="meter-bar"></span><span class="meter-bar"></span><span class="meter-bar"></span>
+        <span class="meter-bar"></span><span class="meter-bar"></span><span class="meter-bar"></span><span class="meter-bar"></span>
+        <span class="meter-bar"></span><span class="meter-bar"></span><span class="meter-bar"></span><span class="meter-bar"></span>
+        <span class="meter-bar"></span><span class="meter-bar"></span><span class="meter-bar"></span><span class="meter-bar"></span>
+      </div>
+    </div>
+
+    <div class="hud-col right-col">
+      <div class="particle-counter-box">
+        <span class="counter-label">PARTÍCULAS ATIVAS:</span>
+        <span class="counter-val glow-cyan" id="lblParticleCount">120.000</span>
+      </div>
+      <div class="entity-sync-box">
+        <span class="sync-dot online"></span>
+        <span class="sync-text" id="lblSyncStatus">DISPLAY 1 SINCRONIZADO</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Viewport: 3D WebGL Particle Humanoid Entity Canvas -->
+  <main class="entity-viewport">
+    <canvas id="entityCanvas" class="entity-canvas"></canvas>
+
+    <!-- Side Cybernetic Telemetry Rail (Left) -->
+    <aside class="telemetry-rail rail-left">
+      <div class="rail-header">SINAPSE CORTICAL</div>
+      <div class="neural-meter-stack">
+        <div class="meter-item">
+          <div class="meter-info"><span>LÓBULO FRONTAL</span><span id="valLobFront">98.4%</span></div>
+          <div class="meter-track"><div class="meter-fill" style="width: 98%;"></div></div>
+        </div>
+        <div class="meter-item">
+          <div class="meter-info"><span>CÓRTEX VISUAL</span><span id="valCortVisual">94.1%</span></div>
+          <div class="meter-track"><div class="meter-fill" style="width: 94%;"></div></div>
+        </div>
+        <div class="meter-item">
+          <div class="meter-info"><span>SÍNTESE LINGUÍSTICA</span><span id="valLingSynth">99.2%</span></div>
+          <div class="meter-track"><div class="meter-fill glow-gold" style="width: 99%;"></div></div>
+        </div>
+        <div class="meter-item">
+          <div class="meter-info"><span>INTEGRIDADE ESTRUTURAL</span><span>100%</span></div>
+          <div class="meter-track"><div class="meter-fill" style="width: 100%;"></div></div>
+        </div>
+      </div>
+      <div class="rail-footer-text">ESTABILIZADOR: ATIVO // 0 JITTER</div>
+    </aside>
+
+    <!-- Side Cybernetic Telemetry Rail (Right) -->
+    <aside class="telemetry-rail rail-right">
+      <div class="rail-header">NÓ VOCAL & ENERGIA</div>
+      <div class="energy-core-display">
+        <div class="core-reticle">
+          <span class="core-ring outer"></span>
+          <span class="core-ring inner"></span>
+          <span class="core-sun" id="coreSun"></span>
+        </div>
+        <div class="core-data">
+          <div class="core-stat"><span>RESSONÂNCIA:</span><strong class="glow-cyan" id="lblResonance">142.8 Hz</strong></div>
+          <div class="core-stat"><span>EMISSÃO TÉRMICA:</span><strong id="lblThermal">38.2 °C</strong></div>
+          <div class="core-stat"><span>FLUXO QUÂNTICO:</span><strong class="glow-gold" id="lblQuantum">1.21 GW</strong></div>
+        </div>
+      </div>
+      <div class="rail-footer-text">CAMPO DE CONTENÇÃO: ESTÁVEL</div>
+    </aside>
+
+    <!-- Outer Viewport Framing Brackets (Fora do Rosto!) -->
+    <div class="outer-viewport-framing">
+      <div class="frame-bracket top-left"></div>
+      <div class="frame-bracket top-right"></div>
+      <div class="frame-bracket bottom-left"></div>
+      <div class="frame-bracket bottom-right"></div>
+      <div class="cranial-index-tag" id="cranialTag">NÚCLEO NEURAL REATIVO // ANÁPOLIS SOBERANO</div>
+    </div>
+  </main>
+
+  <!-- Bottom Command Toolbar -->
+  <footer class="entity-bottom-bar">
+    <div class="bottom-left-info">
+      <span class="info-tag">ARQUITETURA:</span>
+      <span class="info-val">BUSTO HUMANOIDE ORGÂNICO + NÚCLEO SOLAR FIBONACCI</span>
+    </div>
+
+    <!-- Interactive Tactical Buttons -->
+    <div class="bottom-controls">
+      <button class="tactical-btn" id="btnReassemble">
+        <span class="btn-icon">⚡</span>
+        <span>FORMAR CORPO // REAGRUPAR</span>
+      </button>
+      <button class="tactical-btn active-gold" id="btnToggleMode">
+        <span class="btn-icon">👁️</span>
+        <span id="lblModeToggle">ALTERNAR: OLHO DE DEUS</span>
+      </button>
+    </div>
+
+    <div class="bottom-right-info">
+      <span class="info-tag">SISTEMA:</span>
+      <span class="info-val glow-cyan">OPERACIONAL // MODO SOBERANO</span>
+    </div>
+  </footer>
+
+  <script src="js/particle_entity.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

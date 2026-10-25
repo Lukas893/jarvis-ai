@@ -1,0 +1,1274 @@
+/* ==========================================================================
+   RAFAEL OS // DISPLAY 1 CORE HUD - ESTILO EXATO MIRA LAB
+   Inspirado no vídeo snapinsta-1791588515797.mp4 (Monitor Curvo Ultrawide)
+   Proprietário: Senhor Lukas (Anápolis - GO, Brasil)
+   ========================================================================== */
+
+:root {
+  --bg-void: #05000c;
+  --bg-deep-space: #070110;
+  --bg-nebula-mid: #180332;
+  --bg-nebula-core: #260548;
+
+  --violet-electric: #b388ff;
+  --violet-glow: rgba(179, 136, 255, 0.65);
+  --purple-nebula: #9c27b0;
+  --purple-glow: rgba(156, 39, 176, 0.55);
+
+  --gold-containment: #ffb74d;
+  --gold-bright: #ffd54f;
+  --gold-glow: rgba(255, 183, 77, 0.75);
+
+  --green-listening: #00ff88;
+  --green-glow: rgba(0, 255, 136, 0.7);
+
+  --white-hot: #ffffff;
+  --white-glow: rgba(255, 255, 255, 0.9);
+
+  --font-hud: 'Orbitron', sans-serif;
+  --font-data: 'Share Tech Mono', monospace;
+  --font-main: 'Rajdhani', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  font-family: var(--font-main);
+  color: #f3e5f5;
+}
+
+.mira-body {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ==========================================================================
+   1. ATMOSFERA CÓSMICA DE FUNDO (NEBULOSA VIOLETA PURA)
+   ========================================================================== */
+
+.mira-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at 50% 50%, var(--bg-nebula-core) 0%, var(--bg-nebula-mid) 40%, var(--bg-deep-space) 75%, var(--bg-void) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.vignette-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle at center, transparent 40%, rgba(18, 2, 36, 0.6) 75%, #030008 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.scanline-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(rgba(18, 16, 24, 0) 50%, rgba(186, 104, 200, 0.015) 50%);
+  background-size: 100% 4px;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+/* ==========================================================================
+   2. WIDGET SUPERIOR DIREITO (RELÓGIO + CLIMA + DATA - FIEL AO VÍDEO MIRA LAB)
+   ========================================================================== */
+
+.mira-top-widget {
+  position: fixed;
+  top: 26px;
+  right: 36px;
+  left: auto;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.mira-temp {
+  font-family: var(--font-main);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-shadow: 0 0 16px rgba(186, 104, 200, 0.4);
+}
+
+.mira-location-line {
+  font-family: var(--font-data);
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  color: var(--violet-electric);
+  text-transform: uppercase;
+  font-weight: 600;
+  opacity: 0.88;
+  text-shadow: 0 0 10px rgba(179, 136, 255, 0.4);
+}
+
+/* Barra Superior Minimalista */
+.mira-top-bar {
+  position: fixed;
+  top: 28px;
+  right: 36px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  pointer-events: none;
+}
+
+.mira-top-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mira-brand-logo {
+  color: var(--gold-containment);
+  font-size: 0.85rem;
+  text-shadow: 0 0 8px var(--gold-glow);
+}
+
+.mira-brand-title {
+  font-family: var(--font-hud);
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  color: #e1bee7;
+  opacity: 0.75;
+}
+
+/* ==========================================================================
+   3. CANVAS DO REATOR QUÂNTICO MIRA LAB (100% DEAD-CENTER)
+   ========================================================================== */
+
+.mira-orb-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 4;
+  display: block;
+}
+
+/* ==========================================================================
+   4. INDICADOR CENTRAL INFERIOR MIRA LAB (IGUAL AO VÍDEO: -- (◉) -- STANDBY)
+   ========================================================================== */
+
+.mira-bottom-indicator {
+  position: fixed;
+  bottom: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.mira-bottom-indicator:hover {
+  transform: translateX(-50%) scale(1.05);
+}
+
+.mira-equalizer-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.eq-ticks {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tick {
+  height: 2px;
+  background: rgba(186, 104, 200, 0.45);
+  border-radius: 1px;
+  box-shadow: 0 0 6px rgba(186, 104, 200, 0.3);
+  transition: all 0.25s ease;
+}
+
+.tick.t1 { width: 8px; opacity: 0.4; }
+.tick.t2 { width: 14px; opacity: 0.65; }
+.tick.t3 { width: 20px; opacity: 0.85; }
+.tick.t4 { width: 26px; opacity: 1.0; }
+
+.eq-center-orb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.8px solid var(--gold-containment);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 183, 77, 0.08);
+  box-shadow: 0 0 16px rgba(255, 183, 77, 0.65), inset 0 0 8px rgba(255, 183, 77, 0.3);
+  transition: all 0.35s ease;
+}
+
+.eq-inner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--white-hot);
+  box-shadow: 0 0 10px var(--white-glow);
+  animation: innerPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes innerPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.7; }
+  50% { transform: scale(1.35); opacity: 1; }
+}
+
+.mira-state-label {
+  font-family: var(--font-data);
+  font-size: 0.76rem;
+  letter-spacing: 0.34em;
+  color: #ce93d8;
+  text-transform: uppercase;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  text-shadow: 0 0 8px rgba(206, 147, 216, 0.4);
+}
+
+/* Estado: TALKING (Falando - Ouro Incandescente) */
+.mira-bottom-indicator.talking .eq-center-orb {
+  border-color: var(--gold-bright);
+  background: rgba(255, 213, 79, 0.2);
+  box-shadow: 0 0 24px var(--gold-bright), inset 0 0 12px var(--gold-containment);
+}
+
+.mira-bottom-indicator.talking .mira-state-label {
+  color: var(--gold-bright);
+  text-shadow: 0 0 12px var(--gold-glow);
+}
+
+.mira-bottom-indicator.talking .tick {
+  background: var(--gold-containment);
+  box-shadow: 0 0 8px var(--gold-containment);
+}
+
+/* Estado: LISTENING (Escutando - Verde Neon) */
+.mira-bottom-indicator.listening .eq-center-orb {
+  border-color: var(--green-listening);
+  background: rgba(0, 255, 136, 0.18);
+  box-shadow: 0 0 24px var(--green-listening), inset 0 0 10px var(--green-listening);
+}
+
+.mira-bottom-indicator.listening .mira-state-label {
+  color: var(--green-listening);
+  text-shadow: 0 0 12px var(--green-glow);
+}
+
+.mira-bottom-indicator.listening .tick {
+  background: var(--green-listening);
+  box-shadow: 0 0 8px var(--green-listening);
+}
+
+/* ==========================================================================
+   5. BARRA DE COMANDO TÁTICO INFERIOR (DISCRETA E ELEGANTE)
+   ========================================================================== */
+
+.mira-hidden-controls {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  width: 520px;
+  max-width: 90vw;
+  opacity: 0.35;
+  transition: opacity 0.3s ease;
+}
+
+.mira-hidden-controls:hover,
+.mira-hidden-controls:focus-within {
+  opacity: 1.0;
+}
+
+.command-text-field {
+  width: 100%;
+  padding: 8px 18px;
+  background: rgba(24, 4, 46, 0.65);
+  border: 1px solid rgba(186, 104, 200, 0.3);
+  border-radius: 20px;
+  color: #ffffff;
+  font-family: var(--font-data);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  outline: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 0 16px rgba(123, 31, 162, 0.2);
+  transition: all 0.3s ease;
+}
+
+.command-text-field:focus {
+  border-color: var(--violet-electric);
+  box-shadow: 0 0 22px rgba(179, 136, 255, 0.45);
+}
+
+.command-text-field::placeholder {
+  color: rgba(206, 147, 216, 0.5);
+}
+
+/* Eliminar completamente qualquer aba ou card lateral */
+.dynamic-deck,
+.left-deck,
+.right-deck,
+.briefing-card,
+.card-clean-hidden,
+.hud-clean-hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   PAINEL SUPERIOR ESQUERDO (OVERVIEW / ON THIS DAY - FIEL AO VÍDEO MIRA LAB)
+   ========================================================================== */
+.mira-top-left-panel {
+  position: fixed;
+  top: 26px;
+  left: 36px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 480px;
+  pointer-events: none;
+  font-family: 'Share Tech Mono', monospace;
+}
+
+.panel-section-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #ba68c8;
+  text-shadow: 0 0 10px rgba(186, 104, 200, 0.4);
+}
+
+.panel-on-this-day {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #e0e0e0;
+}
+
+.day-label {
+  color: #ffd54f;
+  font-weight: bold;
+  margin-right: 6px;
+  text-shadow: 0 0 8px rgba(255, 213, 79, 0.4);
+}
+
+.day-text {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.panel-meta-line {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(186, 104, 200, 0.65);
+}
+
+.panel-alert-line {
+  font-size: 11px;
+  color: #4dd0e1;
+  text-shadow: 0 0 8px rgba(77, 208, 225, 0.4);
+  background: rgba(77, 208, 225, 0.08);
+  padding: 3px 8px;
+  border-left: 2px solid #4dd0e1;
+  border-radius: 2px;
+  width: fit-content;
+}
+
+/* WIDGET SUPERIOR DIREITO EXPANDIDO */
+.mira-clock-row {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.mira-live-clock {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+}
+
+/* SUBTEXTO INFERIOR (HINTS COMO NO VÍDEO) */
+.mira-subtext-hints {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: rgba(186, 104, 200, 0.6);
+  text-transform: uppercase;
+  margin-top: 3px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   CARDS HOLOGRÁFICOS FLUTUANTES (FIEL AO VÍDEO SNAPINSTA-1790727451857)
+   ========================================================================== */
+.holographic-cards-container {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+  width: 90%;
+  pointer-events: auto;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.holographic-cards-container:empty {
+  display: none;
+}
+
+.holo-card {
+  background: rgba(11, 4, 26, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(77, 208, 225, 0.35);
+  border-radius: 8px;
+  padding: 16px 22px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(77, 208, 225, 0.15);
+  animation: cardFadeIn 0.35s ease forwards;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.holo-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(77, 208, 225, 0.65);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 25px rgba(77, 208, 225, 0.25);
+}
+
+.holo-badge {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #4dd0e1;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: inline-block;
+  background: rgba(77, 208, 225, 0.12);
+  padding: 2px 7px;
+  border-radius: 3px;
+}
+
+.holo-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+  margin-bottom: 6px;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
+
+.holo-desc {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgba(224, 224, 224, 0.88);
+}
+
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   MODO HACKER // SECOPS & PENTEST LAB THEME (MATRIX GREEN & CYBER CYAN)
+   ========================================================================== */
+body.hacker-mode {
+  background: #020c06 !important;
+}
+
+body.hacker-mode .mira-background {
+  background: radial-gradient(ellipse at center, rgba(0, 255, 102, 0.14) 0%, rgba(2, 12, 6, 0.95) 75%, #010804 100%) !important;
+}
+
+body.hacker-mode .panel-section-title {
+  color: #00ff66 !important;
+  text-shadow: 0 0 10px rgba(0, 255, 102, 0.6) !important;
+}
+
+body.hacker-mode .mira-live-clock,
+body.hacker-mode .mira-temp {
+  color: #00ff66 !important;
+  text-shadow: 0 0 12px rgba(0, 255, 102, 0.5) !important;
+}
+
+body.hacker-mode .holo-card {
+  border-color: rgba(0, 255, 102, 0.5) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), 0 0 25px rgba(0, 255, 102, 0.25) !important;
+}
+
+body.hacker-mode .holo-badge {
+  color: #00ff66 !important;
+  background: rgba(0, 255, 102, 0.15) !important;
+}
+
+body.hacker-mode .mira-state-label {
+  color: #00ff66 !important;
+  text-shadow: 0 0 12px rgba(0, 255, 102, 0.7) !important;
+}
+
+body.hacker-mode .tick {
+  background: rgba(0, 255, 102, 0.6) !important;
+  box-shadow: 0 0 8px rgba(0, 255, 102, 0.4) !important;
+}
+
+/* ==========================================================================
+   ADAPTAÇÃO RESPONSIVA PARA CELULAR (PROGRESSIVE WEB APP MOBILE)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .mira-top-left-panel {
+    display: none;
+  }
+  .mira-top-widget {
+    top: 16px;
+    right: 18px;
+    align-items: flex-end;
+  }
+  .mira-live-clock {
+    font-size: 22px;
+  }
+  .mira-temp {
+    font-size: 20px;
+  }
+  .mira-location-line {
+    font-size: 9px;
+  }
+  .mira-bottom-indicator {
+    bottom: 22px;
+    width: 92%;
+  }
+  .mira-subtext-hints {
+    font-size: 8px;
+    letter-spacing: 0.12em;
+  }
+  .holographic-cards-container {
+    width: 92%;
+    max-height: 72vh;
+    overflow-y: auto;
+  }
+  .holo-card {
+    padding: 12px 16px;
+  }
+  .holo-title {
+    font-size: 13px;
+  }
+  .holo-desc {
+    font-size: 12px;
+  }
+  .mira-hidden-controls {
+    bottom: 80px;
+    width: 90%;
+  }
+  .command-text-field {
+    font-size: 13px;
+    padding: 10px 14px;
+  }
+}
+
+
+/* ==========================================================================
+   6. REATIVIDADE SÓBRIA DE FALA (OURO INCANDESCENTE & VERDE MATRIX SEM ROSA)
+   ========================================================================== */
+body.speaking-active .mira-orb-canvas {
+  filter: contrast(1.12) brightness(1.15) drop-shadow(0 0 22px rgba(255, 179, 0, 0.38));
+  transition: filter 0.25s ease;
+}
+
+body.hacker-mode.speaking-active .mira-orb-canvas {
+  filter: contrast(1.15) brightness(1.18) drop-shadow(0 0 24px rgba(0, 255, 102, 0.45));
+}
+
+/* ==========================================================================
+   7. KARPATHY VAULT DOCK & PENTEST SWARM AI // FOCOSCAN DASHBOARD
+   ========================================================================== */
+.karpathy-vault-dock {
+  position: fixed;
+  bottom: 32px;
+  left: 34px;
+  z-index: 14;
+  width: 244px;
+  background: rgba(8, 3, 18, 0.84);
+  border: 1px solid rgba(255, 183, 77, 0.28);
+  border-radius: 10px;
+  padding: 10px 12px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.75);
+}
+
+.vault-dock-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+.vault-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00ff88;
+  box-shadow: 0 0 10px #00ff88;
+}
+
+.vault-dock-title {
+  font-family: var(--font-hud);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #ffe082;
+}
+
+.mini-vault-canvas {
+  width: 100%;
+  height: 105px;
+  background: #04010a;
+  border: 1px solid rgba(255, 183, 77, 0.2);
+  border-radius: 6px;
+  display: block;
+}
+
+.vault-stats-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 7px;
+  font-family: var(--font-data);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.vault-stats-row b {
+  color: #ffd54f;
+}
+
+.vault-actions-row {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.vault-action-btn {
+  flex: 1;
+  padding: 5px 4px;
+  font-family: var(--font-data);
+  font-size: 9.5px;
+  color: #e0f7fa;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.vault-action-btn.hacker-btn {
+  background: rgba(0, 255, 102, 0.12);
+  border-color: rgba(0, 255, 102, 0.45);
+  color: #00ff88;
+}
+
+.vault-action-btn.gemini-btn {
+  background: rgba(255, 183, 77, 0.14);
+  border-color: rgba(255, 213, 79, 0.42);
+  color: #ffe082;
+}
+
+.vault-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(2, 1, 8, 0.86);
+  backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vault-modal-backdrop.hidden {
+  display: none !important;
+}
+
+.vault-modal-card {
+  width: 94vw;
+  max-width: 1120px;
+  background: #070412;
+  border: 1px solid rgba(0, 255, 102, 0.45);
+  border-radius: 12px;
+  padding: 20px 24px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+}
+
+.vault-modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+
+.vault-modal-badge {
+  font-family: var(--font-data);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #00ff88;
+  margin-bottom: 4px;
+}
+
+.vault-modal-title {
+  font-family: var(--font-hud);
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.vault-modal-close {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.vault-modal-body {
+  display: grid;
+  grid-template-columns: 1fr 270px;
+  gap: 16px;
+}
+
+.full-vault-canvas {
+  width: 100%;
+  height: 390px;
+  background: #04020a;
+  border: 1px solid rgba(255, 183, 77, 0.25);
+  border-radius: 8px;
+}
+
+.vault-nodes-sidebar {
+  max-height: 390px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vault-node-item {
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 3px solid #ffd54f;
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.vault-node-item b {
+  display: block;
+  color: #ffe082;
+  font-family: var(--font-hud);
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.vault-modal-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  color: #ffe082;
+}
+
+/* PENTEST SWARM AI // FOCOSCAN DASHBOARD STYLES */
+.pentest-telemetry-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  background: rgba(0, 255, 102, 0.05);
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.pentest-target-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.pt-label {
+  font-family: var(--font-data);
+  font-size: 12px;
+  color: #00ff88;
+}
+
+.pentest-input {
+  flex: 1;
+  background: #020804;
+  border: 1px solid rgba(0, 255, 102, 0.4);
+  color: #00ff88;
+  padding: 7px 12px;
+  border-radius: 5px;
+  font-family: var(--font-data);
+  font-size: 13px;
+}
+
+.pentest-launch-btn {
+  background: #00ff66;
+  color: #020c06;
+  font-family: var(--font-hud);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.pentest-metrics-group {
+  display: flex;
+  gap: 14px;
+}
+
+.pt-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(0, 255, 102, 0.2);
+}
+
+.pt-m-label {
+  font-family: var(--font-data);
+  font-size: 9px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.pt-metric b {
+  font-family: var(--font-hud);
+  font-size: 12px;
+  color: #00ff88;
+}
+
+.pentest-grid-body {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 14px;
+}
+
+.pentest-terminal-box {
+  background: #020905;
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  border-radius: 8px;
+  padding: 12px;
+  height: 360px;
+  overflow-y: auto;
+}
+
+.pt-box-header {
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: #00ff88;
+  border-bottom: 1px solid rgba(0, 255, 102, 0.2);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+.pt-terminal-pre {
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #b9f6ca;
+  white-space: pre-wrap;
+}
+
+.pentest-findings-box {
+  height: 360px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pt-finding-card {
+  background: rgba(4, 18, 10, 0.85);
+  border: 1px solid rgba(0, 255, 102, 0.28);
+  border-radius: 7px;
+  padding: 12px;
+}
+
+.pt-finding-card h4 {
+  font-family: var(--font-hud);
+  font-size: 13px;
+  color: #fff;
+  margin: 6px 0;
+}
+
+.pt-finding-card p {
+  font-size: 12.5px;
+  color: #e0e0e0;
+  margin-bottom: 5px;
+  line-height: 1.35;
+}
+
+.pt-sev-badge {
+  font-family: var(--font-data);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-weight: bold;
+}
+
+.sev-crit { background: rgba(255, 23, 68, 0.25); color: #ff5252; border: 1px solid #ff5252; }
+.sev-high { background: rgba(255, 145, 0, 0.25); color: #ffab40; border: 1px solid #ffab40; }
+.sev-med  { background: rgba(255, 214, 0, 0.2); color: #ffd740; border: 1px solid #ffd740; }
+.sev-low, .sev-info { background: rgba(0, 255, 102, 0.18); color: #00ff88; border: 1px solid #00ff88; }
+
+.pt-fix-code {
+  background: #010503;
+  border-left: 3px solid #00ff88;
+  padding: 7px 10px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: #80cbc4;
+  overflow-x: auto;
+  margin-top: 6px;
+}
+
+
+/* ==========================================================================
+   8. BOTÃO PRINCIPAL "⚡ FUNÇÕES" & MODAL CENTRAL DE FUNÇÕES DO RAFAEL v7.0
+   ========================================================================== */
+.main-functions-trigger-btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 12px;
+  font-family: var(--font-hud);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #05020a;
+  background: linear-gradient(135deg, #ffd54f 0%, #ffb300 50%, #ff8f00 100%);
+  border: 1px solid #ffe082;
+  border-radius: 7px;
+  cursor: pointer;
+  box-shadow: 0 0 18px rgba(255, 179, 0, 0.45);
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+}
+
+.main-functions-trigger-btn:hover {
+  transform: translateY(-1px) scale(1.01);
+  box-shadow: 0 0 26px rgba(255, 193, 7, 0.75);
+}
+
+.functions-hub-card {
+  max-width: 1180px !important;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-color: rgba(255, 193, 7, 0.55) !important;
+}
+
+.functions-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.func-category-box {
+  background: rgba(14, 10, 26, 0.9);
+  border: 1px solid rgba(255, 183, 77, 0.28);
+  border-radius: 9px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.func-cat-header {
+  font-family: var(--font-hud);
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffd54f;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid rgba(255, 183, 77, 0.2);
+  padding-bottom: 6px;
+  margin-bottom: 2px;
+}
+
+.func-item-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid #ffb300;
+  border-radius: 6px;
+  padding: 8px 11px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  color: #fff;
+}
+
+.func-item-btn:hover {
+  background: rgba(255, 179, 0, 0.14);
+  border-color: rgba(255, 213, 79, 0.6);
+  transform: translateX(3px);
+}
+
+.func-item-btn b {
+  font-family: var(--font-hud);
+  font-size: 11.5px;
+  color: #ffe082;
+  margin-bottom: 2px;
+}
+
+.func-item-btn span {
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.78);
+  line-height: 1.3;
+}
+
+
+/* ==========================================================================
+   9. ACADEMIA HACKER INTERATIVA (TERMINAL KALI + MISSÕES PRÁTICAS) & WIDGETS DO VÍDEO
+   ========================================================================== */
+.hacker-mission-banner {
+  background: rgba(0, 255, 102, 0.1);
+  border: 1px solid #00ff66;
+  border-left: 4px solid #00ff66;
+  border-radius: 7px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hacker-mission-text b {
+  font-family: var(--font-hud);
+  color: #00ff88;
+  font-size: 12px;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.hacker-mission-text span {
+  font-family: var(--font-data);
+  color: #e0f2f1;
+  font-size: 12px;
+}
+
+.hacker-quick-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.hacker-chip-btn {
+  background: rgba(0, 255, 102, 0.14);
+  border: 1px solid rgba(0, 255, 102, 0.55);
+  color: #00ff88;
+  font-family: var(--font-data);
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.hacker-chip-btn:hover {
+  background: #00ff66;
+  color: #020c06;
+  font-weight: bold;
+}
+
+.interactive-kali-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #010603;
+  border: 1px solid #00ff66;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin-top: 8px;
+}
+
+.kali-prompt-label {
+  font-family: var(--font-data);
+  color: #00ff66;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.kali-cmd-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-family: var(--font-data);
+  font-size: 12.5px;
+}
+
+.kali-exec-btn {
+  background: #00ff66;
+  color: #020a04;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 12px;
+  font-family: var(--font-hud);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* JANELAS FLUTUANTES LADO A LADO DO VÍDEO (DÓLAR EM TEMPO REAL + PLAYER DE MÚSICA + CÂMERA) */
+.jarvis-floating-workspace {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -52%);
+  z-index: 22;
+  display: flex;
+  gap: 22px;
+  width: 88vw;
+  max-width: 1080px;
+  pointer-events: auto;
+}
+
+.jarvis-floating-workspace.hidden {
+  display: none !important;
+}
+
+.jarvis-float-window {
+  flex: 1;
+  background: rgba(10, 12, 22, 0.94);
+  border: 1px solid rgba(255, 193, 7, 0.45);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 25px rgba(255, 179, 0, 0.18);
+  backdrop-filter: blur(16px);
+  color: #fff;
+}
+
+.jarvis-float-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  font-family: var(--font-hud);
+  font-size: 11.5px;
+  color: #ffd54f;
+}
+
+.jarvis-float-close {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  border-radius: 4px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.webcam-floating-card {
+  position: fixed;
+  top: 86px;
+  right: 34px;
+  width: 280px;
+  z-index: 25;
+  background: rgba(8, 10, 18, 0.94);
+  border: 1px solid #00ff88;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.85);
+}
+
+.webcam-floating-card.hidden {
+  display: none !important;
+}
+
+.webcam-video-el {
+  width: 100%;
+  height: 175px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #000;
+  border: 1px solid rgba(0, 255, 136, 0.35);
+}
+
+body.night-mode-active {
+  filter: brightness(0.32) contrast(1.1);
+  transition: filter 0.8s ease;
+}

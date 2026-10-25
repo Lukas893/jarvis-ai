@@ -1,0 +1,195 @@
+[
+  {
+    "id": "evo_01_hardware_ram_optimizer",
+    "timestamp": "14/10/2026 16:30:02",
+    "title": "Otimizador Nativo de RAM, CPU, Disco e Limpeza de Working Set Win32",
+    "spoken_improvement": "Desenvolvi e ativei o Otimizador Nativo de Hardware e Memória RAM via API Win32. Agora consigo medir em tempo real o uso exato da sua memória RAM e disco, limpar arquivos temporários e liberar memória RAM de processos em segundo plano quando você pedir 'otimizar PC' ou 'limpar memória RAM'.",
+    "unlocked_commands": "otimizar pc | limpar memória ram | como está a memória ram | status do hardware",
+    "description": "Desenvolvi e ativei o Otimizador Nativo de Hardware e Memória RAM via API Win32. Agora consigo medir em tempo real o uso exato da sua memória RAM e disco, limpar arquivos temporários e liberar memória RAM de processos em segundo plano quando você pedir 'otimizar PC' ou 'limpar me",
+    "file_path": "/working_dir/c_006ddfba704ac092/rafael_system_display1_upgrade/server/evolutions/evo_01_hardware_ram_optimizer.py",
+    "sha256": "bec50964c67b",
+    "status": "ATIVO_NO_KERNEL_POS_RESTART",
+    "hook_result": {
+      "ram_total_gb": 15.89,
+      "ram_used_gb": 6.26,
+      "ram_percent": 39,
+      "disk_free_gb": 84.67
+    }
+  },
+  {
+    "id": "evo_02_deep_web_knowledge_harvester",
+    "timestamp": "21/10/2026 08:56:13",
+    "title": "Coletor Autônomo de Aprendizado Máximo na Internet & Wiki Synthesizer",
+    "spoken_improvement": "Desenvolvi o Coletor Autônomo de Aprendizado Máximo na Internet conectado à Wikipédia, Hacker News e feeds científicos. Agora, quando você pedir 'busca o máximo de aprendizagem na internet' ou 'aprenda sobre qualquer tema', eu varro múltiplas fontes na web simultaneamente, crio notas Wiki interligadas no nosso Karpathy Vault e te explico o que aprendi.",
+    "unlocked_commands": "busca o máximo de aprendizagem na internet | aprenda na internet | aprenda tudo sobre [tema]",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_02_deep_web_knowledge_harvester.py",
+    "sha256": "8c9267b1c9d2",
+    "status": "ATIVO_NO_KERNEL_POS_RESTART",
+    "hook_result": {
+      "module": "evo_02_deep_web_knowledge_harvester",
+      "wiki_notes_count": 429,
+      "status": "HARVESTER_READY"
+    }
+  },
+  {
+    "id": "evo_03_autonomous_software_developer",
+    "timestamp": "21/10/2026 08:56:13",
+    "title": "Engenheiro Desenvolvedor Autônomo de Código, Scripts Python e Web Apps",
+    "spoken_improvement": "Ativei o módulo Engenheiro Desenvolvedor Autônomo de Software. Agora consigo criar programas completos em Python, páginas HTML interativas, automações e scripts em vault/outputs/projetos, validar a sintaxe automaticamente e abrir o código pronto na sua tela quando você pedir 'desenvolva um código' ou 'crie um sistema'.",
+    "unlocked_commands": "desenvolva um sistema de [X] | crie um código python para [X] | crie um site de [X]",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_03_autonomous_software_developer.py",
+    "sha256": "94a71e020cda",
+    "status": "ATIVO_NO_KERNEL_POS_RESTART",
+    "hook_result": {
+      "module": "evo_03_autonomous_software_developer",
+      "projects_dir": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\projetos",
+      "projects_count": 0,
+      "status": "DEVELOPER_ENGINE_ACTIVE"
+    }
+  },
+  {
+    "id": "evo_04_network_security_radar",
+    "timestamp": "21/10/2026 08:56:13",
+    "title": "Radar Tático de Rede, Latência Ping, Flush DNS e Auditoria de Conexões",
+    "spoken_improvement": "Compilei e ativei o Radar Tático de Rede e Conectividade. Agora posso medir sua latência real de internet, listar portas e conexões TCP ativas no Windows, identificar seu IP local e limpar o cache DNS quando você pedir 'testar rede', 'qual meu IP' ou 'limpar DNS'.",
+    "unlocked_commands": "testar rede | qual meu ip | limpar dns | conexões ativas",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_04_network_security_radar.py",
+    "sha256": "bbc161f759a9",
+    "status": "ATIVO_NO_KERNEL_POS_RESTART",
+    "hook_result": {
+      "local_ip": "192.168.1.104",
+      "status": "ONLINE"
+    }
+  },
+  {
+    "id": "evo_05_multimonitor_window_orchestrator",
+    "version": "1.0.5",
+    "timestamp": "25/10/2026 12:09:40",
+    "title": "Orquestrador de Janelas Dual-Monitor, Snap Automático e Modo Foco",
+    "spoken_improvement": "Ativei o Orquestrador de Janelas para o seu Primeiro e Segundo Monitor. Agora consigo organizar suas janelas automaticamente entre o Monitor 1 e o Monitor 2, minimizar distrações e posicionar seus aplicativos de estudo e programação com comandos de voz.",
+    "unlocked_commands": "organizar janelas | mover janela pro segundo monitor | modo foco",
+    "description": "Ativei o Orquestrador de Janelas para o seu Primeiro e Segundo Monitor. Agora consigo organizar suas janelas automaticamente entre o Monitor 1 e o Monitor 2, minimizar distrações e posicionar seus aplicativos de estudo e programação com comandos de voz.",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_05_multimonitor_window_orchestrator.py",
+    "sha256": "91b6beab9550",
+    "status": "ATIVO_NO_KERNEL_POS_RESTART",
+    "hook_result": {
+      "module": "evo_05_multimonitor_window_orchestrator",
+      "status": "WINDOW_ORCHESTRATOR_ACTIVE"
+    }
+  },
+  {
+    "id": "evo_06_clipboard_smart_assistant",
+    "version": "1.0.6",
+    "timestamp": "25/10/2026 12:12:11",
+    "title": "Sentinela Inteligente de Área de Transferência (Ctrl+C Analyzer & Debugger)",
+    "spoken_improvement": "Ativei o Sentinela Inteligente da Área de Transferência. Qualquer texto, questão ou código com erro que você copiar no Ctrl+C pode ser explicado, traduzido, corrigido ou resolvido na hora dizendo 'Rafael, analisa o que eu copiei' ou 'corrige o código copiado'.",
+    "unlocked_commands": "analisa o que eu copiei | lê meu ctrl c | corrige o código copiado",
+    "description": "Ativei o Sentinela Inteligente da Área de Transferência. Qualquer texto, questão ou código com erro que você copiar no Ctrl+C pode ser explicado, traduzido, corrigido ou resolvido na hora dizendo 'Rafael, analisa o que eu copiei' ou 'corrige o código copiado'.",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_06_clipboard_smart_assistant.py",
+    "sha256": "8d574a6d8a0c",
+    "status": "ATIVO_NO_KERNEL_POS_RESTART",
+    "hook_result": {
+      "module": "evo_06_clipboard_smart_assistant",
+      "status": "CLIPBOARD_SENTINEL_ACTIVE"
+    }
+  },
+  {
+    "id": "evo_07_stark_protocols_engine",
+    "version": "1.0.7",
+    "timestamp": "25/10/2026 12:22:23",
+    "title": "Orquestrador de Protocolos Táticos Stark (Bom Dia, Faculdade, Engenharia, Fantasma, Mark-VI)",
+    "spoken_improvement": "Ativei o Orquestrador de Protocolos Táticos inspirados no Homem de Ferro. Agora você pode acionar 'Protocolo Bom Dia', 'Protocolo Faculdade', 'Protocolo Engenharia', 'Protocolo Fantasma' ou 'Protocolo Poder Máximo' para controlar todo o ecossistema com um único comando.",
+    "unlocked_commands": "protocolo bom dia | protocolo faculdade | protocolo engenharia | protocolo fantasma | protocolo poder máximo",
+    "description": "Ativei o Orquestrador de Protocolos Táticos inspirados no Homem de Ferro. Agora você pode acionar 'Protocolo Bom Dia', 'Protocolo Faculdade', 'Protocolo Engenharia', 'Protocolo Fantasma' ou 'Protocolo Poder Máximo' para controlar todo o ecossistema com um único comando.",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_07_stark_protocols_engine.py",
+    "sha256": "702a0c2934c7",
+    "status": "ATIVO_NO_KERNEL_POS_RESTART",
+    "hook_result": {
+      "module": "evo_07_stark_protocols_engine",
+      "protocols": 6,
+      "status": "STARK_PROTOCOLS_ONLINE"
+    }
+  },
+  {
+    "id": "evo_08_predictive_file_and_memory_sentinel",
+    "version": "1.0.8",
+    "timestamp": "25/10/2026 12:25:05",
+    "title": "Buscador Instantâneo de Arquivos no PC, Print Tático & Memória Pessoal de Lembretes",
+    "spoken_improvement": "Ativei o Buscador Instantâneo de Arquivos e Memória Pessoal de Lembretes. Agora posso localizar qualquer arquivo nas suas pastas Downloads, Documentos e Área de Trabalho, tirar prints táticos dos dois monitores e guardar lembretes permanentes quando você disser 'lembre que'.",
+    "unlocked_commands": "procura o arquivo [nome] | abre a pasta downloads | lembre que [fato] | quais são meus lembretes",
+    "description": "Ativei o Buscador Instantâneo de Arquivos e Memória Pessoal de Lembretes. Agora posso localizar qualquer arquivo nas suas pastas Downloads, Documentos e Área de Trabalho, tirar prints táticos dos dois monitores e guardar lembretes permanentes quando você disser 'lembre que'.",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_08_predictive_file_and_memory_sentinel.py",
+    "sha256": "3bd3beccbb7f",
+    "status": "ATIVO_NO_KERNEL_POS_RESTART",
+    "hook_result": {
+      "module": "evo_08_predictive_file_and_memory_sentinel",
+      "status": "FILE_AND_MEMORY_SENTINEL_ONLINE"
+    }
+  },
+  {
+    "id": "evo_09_rea_and_vibecode_app_cloner",
+    "version": "1.0.9",
+    "timestamp": "25/10/2026 12:27:47",
+    "title": "Engenharia Reversa REA & Clonador One-Shot de Apps Pagos (Replica-Skill + CanIVibeCodeIt)",
+    "spoken_improvement": "Instalei o motor de Engenharia Reversa REA unificado ao Replica-Skill e Can I VibeCode It dos vídeos. Agora consigo desmontar qualquer aplicativo pago em Tela, Lógica e Dados, corrigir as reclamações dos usuários e gerar uma versão completa e gratuita pronta para rodar no seu navegador quando você pedir 'clonar app' ou 'recriar sistema'.",
+    "unlocked_commands": "clonar app [Spotify/Notion/Trello/etc] | engenharia reversa de [app] | recriar sistema [nome]",
+    "description": "Instalei o motor de Engenharia Reversa REA unificado ao Replica-Skill e Can I VibeCode It dos vídeos. Agora consigo desmontar qualquer aplicativo pago em Tela, Lógica e Dados, corrigir as reclamações dos usuários e gerar uma versão completa e gratuita pronta para rodar no seu nav",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_09_rea_and_vibecode_app_cloner.py",
+    "sha256": "2866af839b5d",
+    "status": "ATIVO_NO_KERNEL_POS_RESTART",
+    "hook_result": {
+      "module": "evo_09_rea_and_vibecode_app_cloner",
+      "clones_dir": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\clones",
+      "status": "APP_CLONER_READY"
+    }
+  },
+  {
+    "id": "evo_10_holehe_email_osint_scanner",
+    "version": "1.0.10",
+    "timestamp": "25/10/2026 12:30:17",
+    "title": "Auditor OSINT de E-mail & Vazamentos de Credenciais (Holehe + Breach Check)",
+    "spoken_improvement": "Ativei o motor OSINT de E-mails baseado no Holehe e Have I Been Pwned. Agora, ao pedir 'auditar e-mail' ou 'verificar vazamento do meu e-mail', eu verifico em dezenas de serviços onde o e-mail possui conta cadastrada e checo se ele apareceu em vazamentos de dados na internet.",
+    "unlocked_commands": "auditar email [endereço] | verificar vazamento do meu email | rastrear email com holehe",
+    "description": "Ativei o motor OSINT de E-mails baseado no Holehe e Have I Been Pwned. Agora, ao pedir 'auditar e-mail' ou 'verificar vazamento do meu e-mail', eu verifico em dezenas de serviços onde o e-mail possui conta cadastrada e checo se ele apareceu em vazamentos de dados na internet.",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_10_holehe_email_osint_scanner.py",
+    "sha256": "6ffa0cd1cfdb",
+    "status": "APLICADO_E_ATIVO",
+    "hook_result": {
+      "module": "evo_10_holehe_email_osint_scanner",
+      "status": "HOLEHE_OSINT_ACTIVE"
+    }
+  },
+  {
+    "id": "evo_11_humanizer_anti_vibecode",
+    "version": "1.0.11",
+    "timestamp": "25/10/2026 12:37:59",
+    "title": "Humanizer Anti-VibeCode (Remove 24 Padrões Robóticos de IA em Textos e Copy)",
+    "spoken_improvement": "Instalei a Humanizer Skill (blader/humanizer) que elimina os 24 padrões clássicos de escrita robótica de IA. Agora posso refinar qualquer copy, site ou trabalho acadêmico que você copiar no Ctrl+C dizendo 'humanizar texto' ou 'tirar cara de IA'.",
+    "unlocked_commands": "humanizar texto | tirar cara de ia | refinar copy copiada",
+    "description": "Instalei a Humanizer Skill (blader/humanizer) que elimina os 24 padrões clássicos de escrita robótica de IA. Agora posso refinar qualquer copy, site ou trabalho acadêmico que você copiar no Ctrl+C dizendo 'humanizar texto' ou 'tirar cara de IA'.",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_11_humanizer_anti_vibecode.py",
+    "sha256": "f472931ac3a3",
+    "status": "APLICADO_E_ATIVO",
+    "hook_result": {
+      "module": "evo_11_humanizer_anti_vibecode",
+      "patterns_filtered": 24,
+      "status": "HUMANIZER_ACTIVE"
+    }
+  },
+  {
+    "id": "evo_12_vercel_find_skills_meta_agent",
+    "version": "1.0.12",
+    "timestamp": "25/10/2026 12:40:30",
+    "title": "Meta-Agente Find Skills (Skill que Procura e Instala Novas Skills do GitHub)",
+    "spoken_improvement": "Instalei o Meta-Agente Find Skills inspirado na Vercel Labs: a Skill que procura Skills! Agora, quando você pedir 'procura uma skill para [tarefa]' ou 'encontre a melhor skill de [tema]', eu pesquiso nos repositórios globais do GitHub e AgenticSkills, valido a melhor solução da comunidade e instalo no meu próprio código.",
+    "unlocked_commands": "procurar skill para [tarefa] | encontre a melhor skill de [tema] | find skills",
+    "description": "Instalei o Meta-Agente Find Skills inspirado na Vercel Labs: a Skill que procura Skills! Agora, quando você pedir 'procura uma skill para [tarefa]' ou 'encontre a melhor skill de [tema]', eu pesquiso nos repositórios globais do GitHub e AgenticSkills, valido a melhor solução da c",
+    "file_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\evolutions\\evo_12_vercel_find_skills_meta_agent.py",
+    "sha256": "49a5f117fe7a",
+    "status": "APLICADO_E_ATIVO",
+    "hook_result": {
+      "module": "evo_12_vercel_find_skills_meta_agent",
+      "status": "FIND_SKILLS_META_AGENT_ACTIVE"
+    }
+  }
+]
