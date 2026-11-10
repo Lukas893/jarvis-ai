@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Netflix — Streaming Oficial em Tempo Real</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- CAMADA 1 (TELA): NAVBAR FIEL AO APP ORIGINAL -->
+  <header class="nf-navbar" id="nfNavbar">
+    <div class="nf-nav-left">
+      <a href="#" class="nf-logo" onclick="filterCategory('all'); return false;">NETFLIX</a>
+      <nav class="nf-nav-links">
+        <button class="nf-nav-btn active" data-cat="all" onclick="filterCategory('all')">Início</button>
+        <button class="nf-nav-btn" data-cat="series" onclick="filterCategory('series')">Séries</button>
+        <button class="nf-nav-btn" data-cat="movies" onclick="filterCategory('movies')">Filmes</button>
+        <button class="nf-nav-btn" data-cat="trending" onclick="filterCategory('trending')">Bombando</button>
+        <button class="nf-nav-btn" data-cat="anime" onclick="filterCategory('anime')">Animes</button>
+        <button class="nf-nav-btn" data-cat="mylist" onclick="filterCategory('mylist')">Minha Lista (<span id="myListCount">0</span>)</button>
+      </nav>
+    </div>
+    <div class="nf-nav-right">
+      <div class="nf-search-box">
+        <span class="nf-search-icon">🔍</span>
+        <input
+          type="search"
+          id="liveSearchInput"
+          placeholder="Títulos, gêneros ou artistas em tempo real..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="nf-profile-pill" title="Senhor Lukas — Perfil Master">
+        <span class="nf-avatar">L</span>
+        <span class="nf-profile-name">Lukas</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- CAMADA 1 (TELA): HERO BILLBOARD GIGANTE EM TELA CHEIA -->
+  <section class="nf-hero" id="heroBillboard">
+    <div class="nf-hero-backdrop" id="heroBackdrop"></div>
+    <div class="nf-hero-vignette"></div>
+    <div class="nf-hero-content">
+      <div class="nf-hero-badge-row">
+        <span class="nf-n-series">NETFLIX ORIGINAL</span>
+        <span class="nf-match-score" id="heroMatch">99% Relevante</span>
+        <span class="nf-meta-tag" id="heroYear">2026</span>
+        <span class="nf-meta-hd">4K ULTRA HD</span>
+        <span class="nf-meta-hd">DOLBY ATMOS</span>
+      </div>
+      <h1 class="nf-hero-title" id="heroTitle">Carregando Catálogo Ao Vivo...</h1>
+      <p class="nf-hero-synopsis" id="heroSynopsis">
+        Conectando diretamente às APIs públicas de mídia em tempo real (TVMaze, Apple Media &amp; Jikan) para carregar capas, trailers e streams oficiais.
+      </p>
+      <div class="nf-hero-actions">
+        <button class="nf-btn nf-btn-play" id="heroPlayBtn">
+          <span>▶</span> Assistir
+        </button>
+        <button class="nf-btn nf-btn-info" id="heroInfoBtn">
+          <span>ⓘ</span> Mais Informações
+        </button>
+        <button class="nf-btn nf-btn-list" id="heroListBtn">
+          <span>＋</span> Minha Lista
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAMADA 1 & 3 (TELA + DADOS REAIS): FILEIRAS HORIZONTAIS COM CARROSSEL E HOVER CARDS -->
+  <main class="nf-rows-container" id="rowsContainer">
+    <section class="nf-row-section" id="searchSection" style="display: none;">
+      <h2 class="nf-row-title" id="searchResultTitle">Resultados da Busca em Tempo Real</h2>
+      <div class="nf-grid-results" id="searchGrid"></div>
+    </section>
+
+    <section class="nf-row-section" id="continueWatchingSection" style="display: none;">
+      <h2 class="nf-row-title">▶ Continuar Assistindo para Senhor Lukas</h2>
+      <div class="nf-carousel-wrap">
+        <button class="nf-scroll-btn left" onclick="scrollRow('rowContinue', -680)">‹</button>
+        <div class="nf-row-track" id="rowContinue"></div>
+        <button class="nf-scroll-btn right" onclick="scrollRow('rowContinue', 680)">›</button>
+      </div>
+    </section>
+
+    <section class="nf-row-section" id="myListSection" style="display: none;">
+      <h2 class="nf-row-title">★ Minha Lista Salva</h2>
+      <div class="nf-carousel-wrap">
+        <button class="nf-scroll-btn left" onclick="scrollRow('rowMyList', -680)">‹</button>
+        <div class="nf-row-track" id="rowMyList"></div>
+        <button class="nf-scroll-btn right" onclick="scrollRow('rowMyList', 680)">›</button>
+      </div>
+    </section>
+
+    <section class="nf-row-section" data-row-cat="trending">
+      <h2 class="nf-row-title">🔥 Em Alta Hoje no Netflix (Top 10 Ao Vivo)</h2>
+      <div class="nf-carousel-wrap">
+        <button class="nf-scroll-btn left" onclick="scrollRow('rowTrending', -680)">‹</button>
+        <div class="nf-row-track" id="rowTrending"></div>
+        <button class="nf-scroll-btn right" onclick="scrollRow('rowTrending', 680)">›</button>
+      </div>
+    </section>
+
+    <section class="nf-row-section" data-row-cat="series">
+      <h2 class="nf-row-title">📺 Séries Aclamadas pela Crítica (TVMaze Live)</h2>
+      <div class="nf-carousel-wrap">
+        <button class="nf-scroll-btn left" onclick="scrollRow('rowSeries', -680)">‹</button>
+        <div class="nf-row-track" id="rowSeries"></div>
+        <button class="nf-scroll-btn right" onclick="scrollRow('rowSeries', 680)">›</button>
+      </div>
+    </section>
+
+    <section class="nf-row-section" data-row-cat="movies">
+      <h2 class="nf-row-title">🎬 Filmes Blockbuster & Trailers Oficiais (Apple Media Live)</h2>
+      <div class="nf-carousel-wrap">
+        <button class="nf-scroll-btn left" onclick="scrollRow('rowMovies', -680)">‹</button>
+        <div class="nf-row-track" id="rowMovies"></div>
+        <button class="nf-scroll-btn right" onclick="scrollRow('rowMovies', 680)">›</button>
+      </div>
+    </section>
+
+    <section class="nf-row-section" data-row-cat="anime">
+      <h2 class="nf-row-title">⚡ Animes &amp; Sci-Fi em Destaque (Jikan MAL API Ao Vivo)</h2>
+      <div class="nf-carousel-wrap">
+        <button class="nf-scroll-btn left" onclick="scrollRow('rowAnime', -680)">‹</button>
+        <div class="nf-row-track" id="rowAnime"></div>
+        <button class="nf-scroll-btn right" onclick="scrollRow('rowAnime', 680)">›</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- CAMADA 2 (LÓGICA): MODAL DE PLAYER DE VÍDEO REAL COM SELETOR DE SERVIDORES -->
+  <div class="nf-modal-backdrop hidden" id="playerModalBackdrop">
+    <div class="nf-modal-dialog">
+      <button class="nf-modal-close" onclick="closePlayerModal()">✕</button>
+      <div class="nf-player-stage" id="playerStage">
+        <video id="nativeVideoPlayer" controls playsinline style="width:100%;height:100%;display:none;background:#000;"></video>
+        <iframe id="embedIframePlayer" allowfullscreen allow="autoplay; encrypted-media" style="width:100%;height:100%;border:none;display:none;"></iframe>
+      </div>
+      <div class="nf-server-bar">
+        <span class="nf-server-label">📡 Fonte de Transmissão:</span>
+        <button class="nf-srv-btn active" id="srvPreviewBtn" onclick="switchStreamSource('preview')">Servidor 1: Preview HD Nativo</button>
+        <button class="nf-srv-btn" id="srvVidlinkBtn" onclick="switchStreamSource('vidlink')">Servidor 2: VidLink Multi-Áudio</button>
+        <button class="nf-srv-btn" id="srvEmbedBtn" onclick="switchStreamSource('embed')">Servidor 3: SuperEmbed 4K</button>
+        <button class="nf-srv-btn" id="srvTrailerBtn" onclick="switchStreamSource('trailer')">Servidor 4: Trailer Oficial</button>
+      </div>
+      <div class="nf-modal-details">
+        <div class="nf-modal-main">
+          <div class="nf-modal-meta-row">
+            <span class="nf-match-score" id="modalScore">98% Relevante</span>
+            <span id="modalYear">2026</span>
+            <span class="nf-meta-hd" id="modalType">SÉRIE</span>
+            <span id="modalGenres" class="nf-modal-genres">Sci-Fi • Thriller</span>
+          </div>
+          <h2 id="modalTitle" class="nf-modal-title">Título</h2>
+          <p id="modalSynopsis" class="nf-modal-synopsis"></p>
+        </div>
+        <div class="nf-modal-side">
+          <button class="nf-btn nf-btn-list" id="modalToggleListBtn" style="width:100%;justify-content:center;">
+            ＋ Minha Lista
+          </button>
+          <a id="modalOfficialLink" href="#" target="_blank" rel="noopener" class="nf-external-link">
+            🔗 Ver Página Oficial / IMDb
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

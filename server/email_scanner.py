@@ -13,6 +13,17 @@ import imaplib
 import email
 from email.header import decode_header
 from datetime import datetime
+from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    _BASE_DIR = Path(__file__).resolve().parent
+    load_dotenv(_BASE_DIR.parent / ".env", override=False)
+    load_dotenv(_BASE_DIR / ".env", override=False)
+except Exception:
+    pass
+
+_DEFAULT_AUTHUSER = os.environ.get("EMAIL_USER") or os.environ.get("GMAIL_USER") or "me"
 
 # Fallback verified real emails from today (09/10/2026)
 FALLBACK_REAL_EMAILS = [
@@ -23,7 +34,7 @@ FALLBACK_REAL_EMAILS = [
         "subject": "Convocação de pagamento da dívida",
         "summary": "Identificadas alterações em pendências financeiras vinculadas ao CPF 715.***.***-30 com o Banco Santander. Informe extrajudicial com proposta de quitação com até 90% de desconto.",
         "priority": "CRÍTICA",
-        "viewUrl": "https://mail.google.com/mail/?authuser=lukas12062019@gmail.com#all/thread-f:1878575914347750571"
+        "viewUrl": f"https://mail.google.com/mail/?authuser={_DEFAULT_AUTHUSER}#all/thread-f:1878575914347750571"
     },
     {
         "sender": "Equatorial Energia // Gupy",
@@ -32,7 +43,7 @@ FALLBACK_REAL_EMAILS = [
         "subject": "Processo Seletivo Estágio Superior - Ciência de Dados",
         "summary": "Agradecimento pela inscrição na vaga de Ciência de Dados e Engenharias. Processo encerrado para esta oportunidade e perfil integrado ao Banco de Talentos oficial.",
         "priority": "IMPORTANTE",
-        "viewUrl": "https://mail.google.com/mail/?authuser=lukas12062019@gmail.com#all/thread-f:1878578783643088869"
+        "viewUrl": f"https://mail.google.com/mail/?authuser={_DEFAULT_AUTHUSER}#all/thread-f:1878578783643088869"
     },
     {
         "sender": "Pierre Finance",
@@ -41,7 +52,7 @@ FALLBACK_REAL_EMAILS = [
         "subject": "Cartão Pierre One com 3% de cashback liberado",
         "summary": "Acesso antecipado liberado para emissão do cartão de crédito Mastercard Black com 3% de cashback em todas as compras.",
         "priority": "OPORTUNIDADE",
-        "viewUrl": "https://mail.google.com/mail/?authuser=lukas12062019@gmail.com#all/thread-f:1878579320737419673"
+        "viewUrl": f"https://mail.google.com/mail/?authuser={_DEFAULT_AUTHUSER}#all/thread-f:1878579320737419673"
     },
     {
         "sender": "SEST SENAT EAD",
@@ -50,7 +61,7 @@ FALLBACK_REAL_EMAILS = [
         "subject": "Novo curso: Psicologia do dinheiro e riscos das apostas",
         "summary": "Inscrições abertas para módulo de capacitação comportamental e conscientização sobre tomada de decisões e riscos financeiros.",
         "priority": "EDUCACIONAL",
-        "viewUrl": "https://mail.google.com/mail/?authuser=lukas12062019@gmail.com#all/thread-f:1878578864359521424"
+        "viewUrl": f"https://mail.google.com/mail/?authuser={_DEFAULT_AUTHUSER}#all/thread-f:1878578864359521424"
     }
 ]
 
@@ -125,8 +136,8 @@ def scan_gmail(user, password):
         return None
 
 def main():
-    user = os.environ.get("GMAIL_USER", "")
-    password = os.environ.get("GMAIL_APP_PASSWORD", "")
+    user = os.environ.get("GMAIL_USER") or os.environ.get("EMAIL_USER") or ""
+    password = os.environ.get("GMAIL_APP_PASSWORD") or os.environ.get("EMAIL_PASS") or ""
 
     if user and password:
         data = scan_gmail(user, password)

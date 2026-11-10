@@ -8,8 +8,12 @@ venv/
 
 # Segredos, Chaves de API e Tokens MCP
 .env
+.env.*
+!.env.example
 server/.env
+server/phone_config.json
 .mcp.json
+vault/backups/
 
 # Repositórios Upstream Clonados Localmente e Espelho Duplicado (Skills oficiais em .agent/skills/)
 .agents/

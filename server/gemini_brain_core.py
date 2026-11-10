@@ -68,6 +68,10 @@ class AutoMemoryAndFactEngine:
             vault._save_db()
         return extracted
 
+    @staticmethod
+    def auto_learn_from_turn(user_input: str, assistant_reply: str, vault: Any) -> List[str]:
+        return AutoMemoryAndFactEngine.extract_and_store_implicit_facts(user_input, assistant_reply, vault)
+
 
 class SelfCodeInspectorAndHealer:
     CORE_FILES = [
@@ -96,7 +100,7 @@ class SelfCodeInspectorAndHealer:
                 continue
 
             try:
-                content = fpath.read_text(encoding="utf-8", errors="ignore")
+                content = fpath.read_text(encoding="utf-8-sig", errors="ignore")
                 lines = len(content.splitlines())
                 total_lines += lines
                 classes_list: List[str] = []
@@ -447,6 +451,10 @@ class RealEthicalHackingLab:
         return RealEthicalHackingLab.OUI_VENDORS.get(prefix, "Dispositivo de Rede (IEEE MAC)")
 
     @staticmethod
+    def scan_real_lan_and_wifi() -> Dict[str, Any]:
+        return RealEthicalHackingLab.scan_real_local_network_and_wifi()
+
+    @staticmethod
     def scan_real_local_network_and_wifi() -> Dict[str, Any]:
         local_ip = "127.0.0.1"
         try:
@@ -459,7 +467,7 @@ class RealEthicalHackingLab:
 
         arp_devices: List[Dict[str, str]] = []
         try:
-            proc_arp = subprocess.run(["arp", "-a"], capture_output=True, text=True, timeout=4.0)
+            proc_arp = subprocess.run(["arp", "-a"], capture_output=True, text=True, encoding="utf-8", errors="ignore", timeout=4.0)
             for line in (proc_arp.stdout or "").splitlines():
                 m = re.search(r"(\d+\.\d+\.\d+\.\d+)\s+([0-9a-fA-F:-]{17})\s+(\w+)", line)
                 if m:

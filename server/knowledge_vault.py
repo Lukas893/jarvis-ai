@@ -72,9 +72,19 @@ class KarpathyKnowledgeVault:
                     key TEXT PRIMARY KEY,
                     value TEXT NOT NULL,
                     confidence REAL DEFAULT 1.0,
+                    category TEXT DEFAULT 'geral',
                     updated_at TEXT NOT NULL
                 );
             """)
+            existing_cols = {
+                row[1]
+                for row in conn.execute("PRAGMA table_info(user_facts);").fetchall()
+            }
+            if "confidence" not in existing_cols:
+                conn.execute("ALTER TABLE user_facts ADD COLUMN confidence REAL DEFAULT 1.0;")
+            if "category" not in existing_cols:
+                conn.execute("ALTER TABLE user_facts ADD COLUMN category TEXT DEFAULT 'geral';")
+            conn.commit()
 
     def _slugify(self, text: str) -> str:
         clean = re.sub(r"[^\w\s-]", "", text.lower().strip())

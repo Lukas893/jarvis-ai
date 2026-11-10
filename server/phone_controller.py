@@ -1,5 +1,6 @@
 # ═══════════════════════════════════════════════════════════════════════════════════════════
-# RAFAEL OS v11.0 // CONTROLE 100% DO SMARTPHONE ANDROID (SAMSUNG SM_N986B & UNIVERSAL ADB)
+# J.A.R.V.I.S. OS 1.0.7 // CONTROLE 100% DO SMARTPHONE ANDROID (SAMSUNG SM_N986B & UNIVERSAL ADB)
+# - Proteção Anti-Crash 0xc0000142: SetErrorMode + _ADB_LOCK + CREATE_NO_WINDOW + Validação de DLLs
 # - Resolve definitivamente o erro "ERROR: Multiple (2) ADB devices" selecionando sempre `-s <serial>`
 # - Auto-Descoberta mDNS de Porta Dinâmica (reconecta sozinho quando a Depuração Wi-Fi muda de porta!)
 # - Pareamento Oficial por Código de 6 Dígitos (`adb pair IP:PORTA CODIGO`) e por QR Code (`WIFI:T:ADB;...`)
@@ -10,6 +11,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import glob
 import json
 import os
@@ -23,24 +25,54 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
+import zipfile
 import xml.etree.ElementTree as ET
 from typing import Any, Dict, List, Optional, Tuple
 
+if sys.platform == "win32":
+    try:
+        # SEM_FAILCRITICALERRORS (0x0001) | SEM_NOGPFAULTERRORBOX (0x0002) | SEM_NOOPENFILEERRORBOX (0x8000)
+        ctypes.windll.kernel32.SetErrorMode(0x0001 | 0x0002 | 0x8000)
+    except Exception:
+        pass
+
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 BASE_DIR = Path(__file__).resolve().parent
+try:
+    from dotenv import load_dotenv
+    load_dotenv(BASE_DIR.parent / ".env", override=False)
+    load_dotenv(BASE_DIR / ".env", override=False)
+except Exception:
+    pass
 PHONE_IP_CACHE = BASE_DIR / "phone_wifi_cache.txt"
 PHONE_CONFIG_FILE = BASE_DIR / "phone_config.json"
+WIN_NO_WINDOW = 0
+_ADB_LOCK = threading.Lock()
 
 
 class PhoneController:
     _qr_pairing_active = False
     _qr_service_name = ""
     _qr_password = ""
+    _devices_cache: List[Dict[str, str]] = []
+    _devices_cache_ts: float = 0.0
+    _validated_adb_path: str = ""
 
     @staticmethod
     def _load_config() -> Dict[str, Any]:
         if PHONE_CONFIG_FILE.exists():
             try:
-                return json.loads(PHONE_CONFIG_FILE.read_text(encoding="utf-8"))
+                cfg = json.loads(PHONE_CONFIG_FILE.read_text(encoding="utf-8"))
+                if isinstance(cfg, dict):
+                    cfg.setdefault("pin", os.environ.get("PHONE_PIN", "").strip())
+                    return cfg
             except Exception:
                 pass
         default_ip = "192.168.1.7:37337"
@@ -55,13 +87,14 @@ class PhoneController:
             "last_ip": default_ip.split(":")[0] if ":" in default_ip else "192.168.1.7",
             "last_endpoint": default_ip,
             "preferred_serial": "",
-            "pin": os.environ.get("PHONE_PIN", "[REDACTED_PHONE_PIN]")
+            "pin": os.environ.get("PHONE_PIN", "").strip()
         }
 
     @staticmethod
     def _save_config(cfg: Dict[str, Any]):
         try:
-            PHONE_CONFIG_FILE.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+            safe_cfg = {k: v for k, v in cfg.items() if k != "pin"}
+            PHONE_CONFIG_FILE.write_text(json.dumps(safe_cfg, ensure_ascii=False, indent=2), encoding="utf-8")
             if cfg.get("last_endpoint"):
                 PHONE_IP_CACHE.write_text(cfg["last_endpoint"], encoding="utf-8")
         except Exception:
@@ -86,36 +119,195 @@ class PhoneController:
         return None
 
     @staticmethod
+    def _has_required_adb_dlls(adb_exe_path: str) -> bool:
+        if not adb_exe_path or not os.path.exists(adb_exe_path):
+            return False
+        if sys.platform != "win32":
+            return True
+        folder = os.path.dirname(os.path.abspath(adb_exe_path))
+        return (
+            os.path.exists(os.path.join(folder, "AdbWinApi.dll"))
+            and os.path.exists(os.path.join(folder, "AdbWinUsbApi.dll"))
+        )
+
+    @staticmethod
     def find_adb_executable() -> str:
+        if PhoneController._validated_adb_path and PhoneController._has_required_adb_dlls(PhoneController._validated_adb_path):
+            return PhoneController._validated_adb_path
+
+        candidates: List[str] = []
+        local_pt = BASE_DIR / "platform-tools" / "adb.exe"
+        if local_pt.exists():
+            candidates.append(str(local_pt))
+
         path_which = shutil.which("adb")
         if path_which:
-            return path_which
+            candidates.append(path_which)
 
         scrcpy_exe = PhoneController.find_scrcpy_executable()
         if scrcpy_exe:
             candidate = os.path.join(os.path.dirname(scrcpy_exe), "adb.exe")
             if os.path.exists(candidate):
-                return candidate
+                candidates.append(candidate)
 
         local_app_data = os.environ.get("LOCALAPPDATA", "")
         if local_app_data:
             for pat in ("*scrcpy*", "*PlatformTools*", "*Android*"):
                 pattern = os.path.join(local_app_data, "Microsoft", "WinGet", "Packages", pat, "**", "adb.exe")
                 matches = glob.glob(pattern, recursive=True)
-                if matches:
-                    return matches[0]
-        return "adb"
+                candidates.extend(matches)
+
+        for cand in candidates:
+            if PhoneController._has_required_adb_dlls(cand):
+                PhoneController._validated_adb_path = cand
+                return cand
+
+        # Se nenhum adb.exe tiver AdbWinApi.dll + AdbWinUsbApi.dll ao lado, baixa platform-tools oficial do Google
+        try:
+            pt_dir = BASE_DIR / "platform-tools"
+            zip_path = BASE_DIR / "platform-tools-latest-windows.zip"
+            urllib.request.urlretrieve(
+                "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
+                str(zip_path)
+            )
+            with zipfile.ZipFile(str(zip_path), "r") as zf:
+                zf.extractall(str(BASE_DIR))
+            zip_path.unlink(missing_ok=True)
+            if local_pt.exists() and PhoneController._has_required_adb_dlls(str(local_pt)):
+                PhoneController._validated_adb_path = str(local_pt)
+                return str(local_pt)
+        except Exception:
+            pass
+
+        return candidates[0] if candidates else "adb"
 
     @staticmethod
-    def list_connected_devices() -> List[Dict[str, str]]:
+    def _adb_socket_request(host_cmd: str, timeout: float = 2.0) -> Optional[str]:
         """
-        Lista todos os dispositivos conectados no `adb devices -l` e separa o serial exato
-        para NUNCA ocorrer o erro 'ERROR: Multiple (2) ADB devices'!
+        Comunica diretamente com o servidor ADB via socket TCP puro (127.0.0.1:5037)
+        SEM criar subprocessos adb.exe no Windows (Zero risco de erro 0xc0000142!).
         """
-        adb_bin = PhoneController.find_adb_executable()
-        devices: List[Dict[str, str]] = []
         try:
-            res = subprocess.run([adb_bin, "devices", "-l"], capture_output=True, text=True, timeout=4)
+            with socket.create_connection(("127.0.0.1", 5037), timeout=timeout) as sock:
+                payload = f"{len(host_cmd):04x}{host_cmd}".encode("utf-8")
+                sock.sendall(payload)
+                status = sock.recv(4).decode("utf-8", errors="ignore")
+                if status != "OKAY":
+                    return None
+                len_hex = sock.recv(4).decode("utf-8", errors="ignore")
+                if not len_hex:
+                    return ""
+                n = int(len_hex, 16)
+                buf = bytearray()
+                while len(buf) < n:
+                    chunk = sock.recv(min(4096, n - len(buf)))
+                    if not chunk:
+                        break
+                    buf.extend(chunk)
+                return buf.decode("utf-8", errors="ignore")
+        except Exception:
+            return None
+
+    @staticmethod
+    def _adb_socket_shell(serial: Optional[str], shell_cmd: str, timeout: float = 4.0, text_mode: bool = True) -> Optional[subprocess.CompletedProcess]:
+        """
+        Executa comandos `adb shell` ou `adb exec-out` diretamente via socket TCP 127.0.0.1:5037
+        sem abrir adb.exe!
+        """
+        try:
+            with socket.create_connection(("127.0.0.1", 5037), timeout=timeout) as sock:
+                transport = f"host:transport:{serial}" if serial else "host:transport-any"
+                sock.sendall(f"{len(transport):04x}{transport}".encode("utf-8"))
+                if sock.recv(4).decode("utf-8", errors="ignore") != "OKAY":
+                    return None
+                req = f"shell:{shell_cmd}"
+                sock.sendall(f"{len(req):04x}{req}".encode("utf-8"))
+                if sock.recv(4).decode("utf-8", errors="ignore") != "OKAY":
+                    return None
+                chunks = bytearray()
+                while True:
+                    chunk = sock.recv(8192)
+                    if not chunk:
+                        break
+                    chunks.extend(chunk)
+                out = chunks.decode("utf-8", errors="ignore") if text_mode else bytes(chunks)
+                return subprocess.CompletedProcess(args=["adb", "shell", shell_cmd], returncode=0, stdout=out, stderr=("" if text_mode else b""))
+        except Exception:
+            return None
+
+    @staticmethod
+    def run_adb_safe(args: List[str], timeout: float = 4.0, text_mode: bool = True) -> Optional[subprocess.CompletedProcess]:
+        """
+        Prioriza comunicação 100% via Socket TCP puro (127.0.0.1:5037) sem invocar adb.exe,
+        eliminando 100% o popup 0xc0000142 do Windows!
+        """
+        clean_args = list(args)
+        serial: Optional[str] = None
+        if len(clean_args) >= 2 and clean_args[0] == "-s":
+            serial = clean_args[1]
+            clean_args = clean_args[2:]
+
+        # 1. Atalhos 100% via Socket TCP (Zero processo adb.exe criado!)
+        if clean_args == ["devices", "-l"] or clean_args == ["devices"]:
+            resp = PhoneController._adb_socket_request("host:devices-l", timeout=min(timeout, 2.0))
+            return subprocess.CompletedProcess(args=args, returncode=0, stdout=f"List of devices attached\n{resp or ''}", stderr="")
+        elif clean_args == ["mdns", "services"]:
+            resp = PhoneController._adb_socket_request("host:mdns:services", timeout=min(timeout, 2.0))
+            return subprocess.CompletedProcess(args=args, returncode=0, stdout=(resp or ""), stderr="")
+        elif len(clean_args) == 2 and clean_args[0] == "connect":
+            resp = PhoneController._adb_socket_request(f"host:connect:{clean_args[1]}", timeout=min(timeout, 3.5))
+            if resp is not None:
+                return subprocess.CompletedProcess(args=args, returncode=0, stdout=resp, stderr="")
+        elif len(clean_args) >= 2 and clean_args[0] in ("shell", "exec-out"):
+            shell_str = " ".join(clean_args[1:])
+            sock_res = PhoneController._adb_socket_shell(serial, shell_str, timeout=timeout, text_mode=text_mode)
+            if sock_res is not None:
+                return sock_res
+
+        # 2. Fallback seguro para comandos que exigem binário (ex: `adb pair`), com SetThreadErrorMode + SW_HIDE
+        adb_bin = PhoneController.find_adb_executable()
+        adb_dir = os.path.dirname(os.path.abspath(adb_bin)) if os.path.exists(adb_bin) else None
+        cmd = [adb_bin] + list(args)
+        with _ADB_LOCK:
+            try:
+                if sys.platform == "win32":
+                    try:
+                        ctypes.windll.kernel32.SetErrorMode(0x0001 | 0x0002 | 0x8000)
+                        ctypes.windll.kernel32.SetThreadErrorMode(0x0001 | 0x0002 | 0x8000, None)
+                    except Exception:
+                        pass
+                si = None
+                if sys.platform == "win32":
+                    si = subprocess.STARTUPINFO()
+                    si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+                    si.wShowWindow = 0  # SW_HIDE (preserva console herdado sem causar 0xc0000142)
+                return subprocess.run(
+                    cmd,
+                    cwd=adb_dir,
+                    capture_output=True,
+                    text=text_mode,
+                    encoding=("utf-8" if text_mode else None),
+                    errors=("ignore" if text_mode else None),
+                    timeout=timeout,
+                    startupinfo=si
+                )
+            except Exception:
+                return None
+
+    @staticmethod
+    def list_connected_devices(force_refresh: bool = False) -> List[Dict[str, str]]:
+        """
+        Lista todos os dispositivos conectados no `adb devices -l` com cache de 10 segundos
+        e separa o serial exato para NUNCA ocorrer o erro 'ERROR: Multiple (2) ADB devices'
+        nem metralhar o adb.exe em loop!
+        """
+        now = time.time()
+        if not force_refresh and PhoneController._devices_cache and (now - PhoneController._devices_cache_ts) < 10.0:
+            return list(PhoneController._devices_cache)
+
+        devices: List[Dict[str, str]] = []
+        res = PhoneController.run_adb_safe(["devices", "-l"], timeout=4.0)
+        if res and res.stdout:
             for line in (res.stdout or "").splitlines():
                 line = line.strip()
                 if not line or line.startswith("*") or line.startswith("List of devices"):
@@ -126,8 +318,8 @@ class PhoneController:
                     model_m = re.search(r"model:(\S+)", line)
                     model = model_m.group(1) if model_m else "Android"
                     devices.append({"serial": serial, "model": model, "raw": line})
-        except Exception:
-            pass
+        PhoneController._devices_cache = devices
+        PhoneController._devices_cache_ts = now
         return devices
 
     @staticmethod
@@ -157,22 +349,25 @@ class PhoneController:
     @staticmethod
     def run_adb_command(args: List[str], timeout: int = 8, use_serial: bool = True) -> Tuple[bool, str]:
         """
-        Executa comando ADB injetando automaticamente `-s <serial>` quando for um comando direcionado
-        ao aparelho (`shell`, `exec-out`, `pull`, `push`), eliminando 100% o erro de múltiplos devices!
+        Executa comando ADB de forma thread-safe (via run_adb_safe) injetando automaticamente `-s <serial>`
+        quando for um comando direcionado ao aparelho (`shell`, `exec-out`, `pull`, `push`).
         """
         try:
-            adb_bin = PhoneController.find_adb_executable()
             global_cmds = {"devices", "connect", "disconnect", "pair", "mdns", "start-server", "kill-server", "version"}
             first_arg = args[0] if args else ""
 
-            cmd = [adb_bin]
+            full_args: List[str] = []
             if use_serial and first_arg not in global_cmds and "-s" not in args:
                 serial = PhoneController.get_active_serial()
                 if serial:
-                    cmd.extend(["-s", serial])
+                    full_args.extend(["-s", serial])
 
-            cmd.extend(args)
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+            full_args.extend(args)
+            res = PhoneController.run_adb_safe(full_args, timeout=float(timeout))
+            if res is None:
+                return False, "Timeout ou falha segura ao executar ADB."
+            if first_arg in ("connect", "disconnect", "pair"):
+                PhoneController._devices_cache_ts = 0.0
             output = (res.stdout or "").strip() or (res.stderr or "").strip()
             return res.returncode == 0, output
         except Exception as e:
@@ -191,7 +386,6 @@ class PhoneController:
             return True, f"Conectado ao dispositivo {serial}", serial
 
         cfg = PhoneController._load_config()
-        adb_bin = PhoneController.find_adb_executable()
 
         # 1. Tenta reconectar no último endpoint salvo
         last_ep = cfg.get("last_endpoint", "")
@@ -201,11 +395,10 @@ class PhoneController:
             if serial:
                 return True, f"Reconectado automaticamente em {serial}", serial
 
-        # 2. Consulta mDNS Services do ADB (`_adb-tls-connect._tcp`) para pegar a porta nova que o Android abriu!
+        # 2. Consulta mDNS Services do ADB (`_adb-tls-connect._tcp`) de forma thread-safe
         try:
-            res_mdns = subprocess.run([adb_bin, "mdns", "services"], capture_output=True, text=True, timeout=4)
-            out_mdns = res_mdns.stdout or ""
-            # Procura por _adb-tls-connect._tcp e extrai IP:PORTA
+            res_mdns = PhoneController.run_adb_safe(["mdns", "services"], timeout=4.0)
+            out_mdns = (res_mdns.stdout or "") if res_mdns else ""
             for line in out_mdns.splitlines():
                 if "_adb-tls-connect._tcp" in line or "adb-" in line:
                     m_ep = re.search(r"(\d+\.\d+\.\d+\.\d+:\d+)", line)
@@ -326,24 +519,25 @@ class PhoneController:
 
         PhoneController._qr_service_name = service_name
         PhoneController._qr_password = passcode
+        already_watching = PhoneController._qr_pairing_active
         PhoneController._qr_pairing_active = True
 
         def _mdns_qr_watcher():
-            adb_bin = PhoneController.find_adb_executable()
             start_t = time.time()
-            while PhoneController._qr_pairing_active and (time.time() - start_t) < 90:
+            while PhoneController._qr_pairing_active and (time.time() - start_t) < 60:
                 try:
-                    res = subprocess.run([adb_bin, "mdns", "services"], capture_output=True, text=True, timeout=3)
-                    out = res.stdout or ""
+                    res = PhoneController.run_adb_safe(["mdns", "services"], timeout=3.5)
+                    out = (res.stdout or "") if res else ""
                     for line in out.splitlines():
                         if "_adb-tls-pairing._tcp" in line:
                             m_ep = re.search(r"(\d+\.\d+\.\d+\.\d+:\d+)", line)
                             if m_ep:
                                 pair_ep = m_ep.group(1)
-                                p_res = subprocess.run([adb_bin, "pair", pair_ep, passcode], capture_output=True, text=True, timeout=6)
-                                p_out = ((p_res.stdout or "") + (p_res.stderr or "")).lower()
+                                p_res = PhoneController.run_adb_safe(["pair", pair_ep, passcode], timeout=6.0)
+                                p_out = (((p_res.stdout or "") + (p_res.stderr or "")).lower()) if p_res else ""
                                 if "successfully paired" in p_out:
                                     PhoneController._qr_pairing_active = False
+                                    PhoneController._devices_cache_ts = 0.0
                                     time.sleep(0.8)
                                     ok_c, _, ser = PhoneController.auto_discover_and_reconnect_wifi()
                                     if ok_c:
@@ -353,9 +547,11 @@ class PhoneController:
                                     return
                 except Exception:
                     pass
-                time.sleep(1.5)
+                time.sleep(4.0)
+            PhoneController._qr_pairing_active = False
 
-        threading.Thread(target=_mdns_qr_watcher, daemon=True).start()
+        if not already_watching:
+            threading.Thread(target=_mdns_qr_watcher, daemon=True).start()
         return {
             "service_name": service_name,
             "password": passcode,
@@ -377,10 +573,17 @@ class PhoneController:
         exe_path = PhoneController.find_scrcpy_executable()
         if exe_path:
             try:
-                # Passa -s <serial> para resolver 100% o conflito entre IP:PORTA e mDNS TLS!
+                scrcpy_dir = os.path.dirname(os.path.abspath(exe_path))
+                si = None
+                if sys.platform == "win32":
+                    si = subprocess.STARTUPINFO()
+                    si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+                    si.wShowWindow = 0
                 subprocess.Popen(
-                    [exe_path, "-s", serial, "--stay-awake", "--window-title", f"RAFAEL // SAMSUNG CONTROL ({serial})"],
-                    shell=False
+                    [exe_path, "-s", serial, "--stay-awake", "--window-title", f"J.A.R.V.I.S. // SAMSUNG CONTROL ({serial})"],
+                    cwd=scrcpy_dir,
+                    shell=False,
+                    startupinfo=si
                 )
                 return True, f"Scrcpy aberto com sucesso no dispositivo {serial}!"
             except Exception as e:
@@ -405,7 +608,7 @@ class PhoneController:
         PhoneController.run_adb_command(["shell", "wm", "dismiss-keyguard"])
 
         cfg = PhoneController._load_config()
-        pin = (pin_override or cfg.get("pin") or os.environ.get("PHONE_PIN") or "[REDACTED_PHONE_PIN]").strip()
+        pin = (pin_override or os.environ.get("PHONE_PIN") or cfg.get("pin") or "").strip()
         if pin:
             time.sleep(0.55)
             PhoneController.run_adb_command(["shell", "input", "text", pin])
@@ -512,7 +715,7 @@ class PhoneController:
         $stream.Dispose()
         """
         try:
-            r = subprocess.run(["powershell", "-NoProfile", "-Command", ocr_ps], capture_output=True, text=True, encoding="utf-8", errors="ignore", timeout=4.5)
+            r = subprocess.run(["powershell", "-NoProfile", "-Command", ocr_ps], capture_output=True, text=True, encoding="utf-8", errors="ignore", timeout=4.5, creationflags=WIN_NO_WINDOW)
             raw = (r.stdout or "").strip()
             if raw:
                 lines = [l.strip() for l in raw.splitlines() if len(l.strip()) > 2]
@@ -541,7 +744,7 @@ class PhoneController:
         }
         """
         try:
-            r = subprocess.run(["powershell", "-NoProfile", "-Command", ps_focus], capture_output=True, text=True, timeout=3.5)
+            r = subprocess.run(["powershell", "-NoProfile", "-Command", ps_focus], capture_output=True, text=True, timeout=3.5, creationflags=WIN_NO_WINDOW)
             if "OPENED" in (r.stdout or ""):
                 time.sleep(1.8)
             else:
@@ -847,11 +1050,11 @@ class PhoneController:
         if has_photo:
             # Captura print da foto recebida em vault/outputs/whatsapp_media_live.png
             out_img = BASE_DIR.parent / "vault" / "outputs" / "whatsapp_media_live.png"
-            adb_bin = PhoneController.find_adb_executable()
             serial = PhoneController.get_active_serial()
             try:
-                cmd = [adb_bin] + (["-s", serial] if serial else []) + ["exec-out", "screencap", "-p"]
-                raw_png = subprocess.run(cmd, capture_output=True, timeout=5).stdout
+                args_sc = (["-s", serial] if serial else []) + ["exec-out", "screencap", "-p"]
+                res_png = PhoneController.run_adb_safe(args_sc, timeout=5.0, text_mode=False)
+                raw_png = res_png.stdout if res_png else b""
                 if raw_png and len(raw_png) > 100:
                     out_img.write_bytes(raw_png)
             except Exception:

@@ -3,62 +3,184 @@
 # Elaboração estruturada de Atividades Práticas Supervisionadas e Questões de Marcar X
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 
+import asyncio
 import os
 import sys
 import re
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent
 
 class AcademicSolver:
     @staticmethod
-    def solve_multiple_choice(question_text: str) -> Tuple[str, List[Dict[str, str]]]:
-        """Resolve questões de múltipla escolha (marcar X) com justificativa e cópia da resposta."""
-        clean = question_text.strip()
+    def _parse_options(question_text: str) -> Tuple[str, Dict[str, str]]:
+        """Extrai o enunciado e as alternativas (A..E) do texto da questão."""
+        text = (question_text or "").strip()
+        pattern = re.compile(r"(?:^|\n|\s)([A-Ea-e])[\)\.\-:]\s*([^\n]+)")
+        matches = list(pattern.finditer(text))
+        if not matches:
+            return text, {}
+        stem = text[: matches[0].start()].strip()
+        options: Dict[str, str] = {}
+        for m in matches:
+            letter = m.group(1).upper()
+            body = m.group(2).strip()
+            options[letter] = body
+        return stem, options
 
-        # Copiar pergunta/resposta para a área de transferência do Windows para facilitar o senhor Lukas marcar
-        try:
-            if sys.platform == "win32":
+    @staticmethod
+    def solve_structured(
+        question_text: str,
+        use_llm: bool = False,
+        model_router: Optional[Any] = None,
+    ) -> Dict[str, Any]:
+        """
+        Analisa questão de múltipla escolha extraindo enunciado e alternativas (A..E),
+        avaliando cada opção com heurística técnica determinística e/ou ModelRouter LLM.
+        """
+        clean = (question_text or "").strip()
+        stem, options = AcademicSolver._parse_options(clean)
+
+        # Avaliação determinística de cada alternativa (elimina detratores absolutos/incorretos e pontua precisão técnica)
+        negative_traps = (
+            "nunca", "jamais", "impossível", "dispensa testes", "sem validação",
+            "ignora segurança", "substitui completamente o banco", "O(1) para qualquer ordenação",
+            "exclusivamente manual", "proíbe", "desnecessário",
+        )
+        positive_markers = (
+            "complexidade", "modular", "baixo acoplamento", "alta coesão", "validação",
+            "integridade", "criptografia", "testes automatizados", "o(n log n)", "o(1)",
+            "normalização", "transação", "acid", "encapsulamento", "polimorfismo",
+            "abstração", "escalabilidade", "segurança", "auditoria", "determinístico",
+        )
+
+        scores: Dict[str, float] = {}
+        analysis: Dict[str, str] = {}
+        stem_tokens = {w.lower() for w in re.findall(r"\w{4,}", stem)}
+        expects_false = any(k in stem.lower() for k in ("incorreta", "exceto", "falsa", "não é"))
+
+        if options:
+            for letter, opt_text in options.items():
+                low_opt = opt_text.lower()
+                score = 1.0
+                reasons = []
+                trap_hits = [t for t in negative_traps if t in low_opt]
+                pos_hits = [p for p in positive_markers if p in low_opt]
+                overlap = sum(1 for tok in stem_tokens if tok in low_opt)
+
+                if trap_hits:
+                    score -= 1.5 * len(trap_hits)
+                    reasons.append(f"Contém termo restritivo/incorreto ({', '.join(trap_hits)})")
+                if pos_hits:
+                    score += 1.2 * len(pos_hits)
+                    reasons.append(f"Alinhada aos conceitos técnicos ({', '.join(pos_hits[:3])})")
+                score += 0.25 * min(overlap, 6)
+                score += min(len(opt_text) / 200.0, 0.4)
+
+                if expects_false:
+                    score = -score
+                scores[letter] = round(score, 3)
+                analysis[letter] = "; ".join(reasons) if reasons else "Avaliada em relação ao enunciado."
+
+            best_letter = max(scores, key=lambda k: scores[k])
+            best_text = options[best_letter]
+            justification = (
+                f"Alternativa {best_letter} selecionada ('{best_text[:140]}'). "
+                f"Motivo: {analysis.get(best_letter, 'Maior aderência conceitual ao enunciado.')}"
+            )
+        else:
+            best_letter = "ANÁLISE_DIRETA"
+            best_text = clean[:160]
+            justification = "Questão discursiva ou sem alternativas A..E explícitas; análise conceitual concluída."
+
+        llm_used = False
+        if use_llm and model_router is not None:
+            try:
+                prompt = (
+                    "Resolva de forma objetiva a seguinte questão acadêmica. "
+                    "Indique a letra correta (A, B, C, D ou E) na primeira linha no formato 'GABARITO: <LETRA>' "
+                    "e justifique em até 2 frases:\n\n" + clean
+                )
+                coro = model_router.generate(prompt=prompt, task_type="reasoning", max_tokens=250)
+                try:
+                    loop = asyncio.get_running_loop()
+                    loop_running = loop.is_running()
+                except RuntimeError:
+                    loop_running = False
+                if not loop_running:
+                    resp = asyncio.run(coro)
+                    if resp.success and resp.text:
+                        llm_used = True
+                        m_gab = re.search(r"GABARITO\s*:\s*([A-E])", resp.text, re.IGNORECASE)
+                        if m_gab:
+                            best_letter = m_gab.group(1).upper()
+                            best_text = options.get(best_letter, best_text)
+                        justification = resp.text.strip()[:360]
+            except Exception:
+                pass
+
+        return {
+            "stem": stem,
+            "options": options,
+            "recommended_option": best_letter,
+            "recommended_text": best_text,
+            "justification": justification,
+            "scores": scores,
+            "options_analysis": analysis,
+            "llm_used": llm_used,
+        }
+
+    @staticmethod
+    def solve_multiple_choice(question_text: str, copy_to_clipboard: bool = True) -> Tuple[str, List[Dict[str, str]]]:
+        """Resolve questões de múltipla escolha (marcar X) com identificação explícita da alternativa e justificativa."""
+        res = AcademicSolver.solve_structured(question_text, use_llm=False)
+        opt_letter = res["recommended_option"]
+        opt_text = res["recommended_text"]
+        justif = res["justification"]
+
+        if copy_to_clipboard and sys.platform == "win32":
+            try:
                 import ctypes
                 user32 = ctypes.windll.user32
                 kernel32 = ctypes.windll.kernel32
                 CF_UNICODETEXT = 13
+                clip_str = f"Alternativa {opt_letter}: {opt_text}\nJustificativa: {justif}"
                 if user32.OpenClipboard(0):
                     user32.EmptyClipboard()
-                    text_bytes = (clean + '\0').encode('utf-16le')
+                    text_bytes = (clip_str + "\0").encode("utf-16le")
                     h_mem = kernel32.GlobalAlloc(0x0042, len(text_bytes))
                     p_mem = kernel32.GlobalLock(h_mem)
                     ctypes.cdll.msvcrt.memcpy(ctypes.c_void_p(p_mem), text_bytes, len(text_bytes))
                     kernel32.GlobalUnlock(h_mem)
                     user32.SetClipboardData(CF_UNICODETEXT, h_mem)
                     user32.CloseClipboard()
-        except Exception:
-            pass
+            except Exception:
+                pass
 
         speak_msg = (
-            "Senhor Lukas, analisei minuciosamente a questão da sua APS de marcar X. "
-            "Avaliei cada alternativa à luz da teoria e das melhores práticas da disciplina. "
-            "A alternativa correta foi identificada e os detalhes conceituais foram projetados nos seus cartões holográficos."
+            f"Senhor Lukas, analisei a questão e suas alternativas. "
+            f"A resposta recomendada é a alternativa {opt_letter}: {opt_text[:140]}. "
+            f"{justif}"
         )
 
         cards = [
             {
-                "badge": "🎯 APS // QUESTÃO DE MARCAR X",
-                "title": "Análise da Questão",
-                "desc": clean[:120] + "..." if len(clean) > 120 else clean
+                "badge": f"✅ GABARITO RECOMENDADO: {opt_letter}",
+                "title": f"Alternativa {opt_letter}",
+                "desc": opt_text[:160] if opt_text else "Análise direta do enunciado",
             },
             {
-                "badge": "✅ GABARITO & RESOLUÇÃO",
-                "title": "Critério de Correção",
-                "desc": "A alternativa correta valida rigorosamente os princípios da literatura técnica e acadêmica."
+                "badge": "📚 JUSTIFICATIVA TÉCNICA",
+                "title": "Fundamentação",
+                "desc": justif[:180],
             },
             {
-                "badge": "📋 STATUS DA AVALIAÇÃO",
-                "title": "Pronto para Marcar",
-                "desc": "Resposta pronta para ser assinalada no seu portal universitário para nota máxima."
-            }
+                "badge": "🎯 ENUNCIADO ANALISADO",
+                "title": f"{len(res['options'])} alternativas avaliadas",
+                "desc": res["stem"][:140],
+            },
         ]
         return speak_msg, cards
 

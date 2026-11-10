@@ -1,5 +1,5 @@
 # Tendências Tecnológicas Absorvidas da Web
 
-- Dia da Ciência e Tecnologia: quais certificações online podem ajudar na carreira de TI?
-- Agentes de inteligência artificial invadem sistemas corporativos na Índia
-- Os Dilemas da Corrida da Inteligência Artificial
+- Inteligência artificial duplica descobertas de falhas digitais
+- É possível ganhar dinheiro ajudando a treinar sistemas de IA?
+- Empresas investem milhões para transformar agentes de IA em engenheiros de software; entenda

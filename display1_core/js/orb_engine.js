@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ============================================================================
  * RAFAEL OS 1.0.0 // REATOR QUÂNTICO MIRA LAB (FIEL AO VÍDEO ORIGINAL)
  * ============================================================================
@@ -52,6 +52,14 @@
       this.lineOrbits = [];
       this.coreParticles = [];
       this.floatingDust = [];
+      this.speakingWords = [];
+      this.activeWord = '';
+      this.wordTargets = [];
+      this.wordTimer = null;
+      this.textSamplerCanvas = document.createElement('canvas');
+      this.textSamplerCanvas.width = 280;
+      this.textSamplerCanvas.height = 90;
+      this.textSamplerCtx = this.textSamplerCanvas.getContext('2d');
 
       this.initCanvas();
       this.init3DOrbits();
@@ -157,7 +165,83 @@
       this.targetSpeakIntensity = this.isSpeaking ? 1.0 : 0.0;
       if (this.isSpeaking) {
         this.spawnShockwave();
+      } else {
+        this.activeWord = '';
+        this.wordTargets = [];
+        if (this.wordTimer) {
+          clearInterval(this.wordTimer);
+          this.wordTimer = null;
+        }
       }
+    }
+
+    setSpeakingWords(text, keywords) {
+      if (this.wordTimer) {
+        clearInterval(this.wordTimer);
+        this.wordTimer = null;
+      }
+      let words = Array.isArray(keywords) && keywords.length ? keywords.slice(0, 12) : [];
+      if (!words.length && typeof text === 'string' && text.trim()) {
+        const stop = new Set(['PARA', 'COMO', 'ISSO', 'ESTA', 'ESTÁ', 'ESTE', 'ESSA', 'ESSE', 'MAIS', 'MUITO', 'TUDO', 'AQUI', 'AGORA', 'PORQUE', 'VOCÊ']);
+        words = (text.toUpperCase().match(/[A-ZÀ-Ÿ0-9]{4,}/g) || [])
+          .filter((w) => !stop.has(w))
+          .slice(0, 12);
+      }
+      this.speakingWords = words;
+      if (!words.length) {
+        this.activeWord = '';
+        this.wordTargets = [];
+        return;
+      }
+      let idx = 0;
+      const updateWord = () => {
+        if (!this.isSpeaking || idx >= this.speakingWords.length) {
+          this.activeWord = '';
+          this.wordTargets = [];
+          if (this.wordTimer) {
+            clearInterval(this.wordTimer);
+            this.wordTimer = null;
+          }
+          return;
+        }
+        this.activeWord = this.speakingWords[idx++];
+        this.sampleWordParticles(this.activeWord);
+      };
+      updateWord();
+      this.wordTimer = setInterval(updateWord, 950);
+    }
+
+    sampleWordParticles(word) {
+      if (!this.textSamplerCtx || !word) {
+        this.wordTargets = [];
+        return;
+      }
+      const w = this.textSamplerCanvas.width;
+      const h = this.textSamplerCanvas.height;
+      const sctx = this.textSamplerCtx;
+      sctx.clearRect(0, 0, w, h);
+      const fontSize = word.length > 9 ? 26 : (word.length > 6 ? 32 : 38);
+      sctx.font = `900 ${fontSize}px "Orbitron", "Segoe UI", sans-serif`;
+      sctx.textAlign = 'center';
+      sctx.textBaseline = 'middle';
+      sctx.fillStyle = '#ffffff';
+      sctx.fillText(word, w / 2, h / 2);
+
+      const img = sctx.getImageData(0, 0, w, h).data;
+      const pts = [];
+      const step = 3;
+      for (let y = 0; y < h; y += step) {
+        for (let x = 0; x < w; x += step) {
+          const alpha = img[(y * w + x) * 4 + 3];
+          if (alpha > 128) {
+            pts.push({
+              ox: (x - w / 2) * 0.92,
+              oy: (y - h / 2) * 0.92
+            });
+          }
+        }
+      }
+      this.wordTargets = pts;
     }
 
     setListeningState(listening) {
@@ -223,8 +307,9 @@
       // 5. Anel de Contenção 155px (Ouro Incandescente ou Verde Matrix)
       this.renderContainmentRing(ctx, cx, cy);
 
-      // 6. Enxame de micro-partículas no vácuo central (SEM bola branca sólida)
+      // 6. Enxame de micro-partículas no vácuo central + Tipografia de Partículas Palavra por Palavra
       this.renderCoreSingularity(ctx, cx, cy);
+      this.renderParticleKeyword(ctx, cx, cy);
 
       // 7. Órbitas 3D anteriores
       this.render3DOrbits(ctx, cx, cy, false);
@@ -440,6 +525,25 @@
           ctx.shadowColor = '#ffe082';
         }
         ctx.shadowBlur = 5.0 + boost * 6.0;
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    renderParticleKeyword(ctx, cx, cy) {
+      if (!this.isSpeaking || !this.activeWord || !this.wordTargets.length) return;
+      ctx.save();
+      const hacker = this.isHackerMode();
+      const pulse = 1.0 + Math.sin(this.globalTime * 8.0) * 0.04;
+      for (let i = 0; i < this.wordTargets.length; i++) {
+        const pt = this.wordTargets[i];
+        const jitterX = Math.sin(this.globalTime * 6.0 + i * 0.7) * 0.9;
+        const jitterY = Math.cos(this.globalTime * 5.5 + i * 0.5) * 0.9;
+        const px = cx + pt.ox * pulse + jitterX;
+        const py = cy + pt.oy * pulse + jitterY;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.35, 0, Math.PI * 2);
+        ctx.fillStyle = hacker ? 'rgba(0, 255, 102, 0.92)' : 'rgba(255, 213, 79, 0.92)';
         ctx.fill();
       }
       ctx.restore();

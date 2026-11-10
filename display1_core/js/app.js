@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * RAFAEL OS v8.0 // DISPLAY 1 CONTROLLER
- * - Central de Funções Organizada ("⚡ FUNÇÕES DO RAFAEL")
- * - Academia Hacker Interativa (Rafael Hackeando + Terminal Kali p/ Senhor Lukas)
+ * J.A.R.V.I.S. OS 1.0.7 // DISPLAY 1 CONTROLLER
+ * - Central de Funções Organizada ("⚡ FUNÇÕES DO J.A.R.V.I.S.")
+ * - Academia Hacker Interativa (J.A.R.V.I.S. Hackeando + Terminal Kali p/ Senhor Lukas)
  * - Workspace Flutuante do Vídeo J.A.R.V.I.S. (Dólar Live + Playlist + Webcam + Modo Noturno)
  * ============================================================================
  */
@@ -218,42 +218,73 @@
     if (STATE.hackerDemoTimer) clearInterval(STATE.hackerDemoTimer);
     if (!DOM.pentestThinkingTerminal) return;
 
-    const demoSteps = [
-      {
-        phase: '1/4 RECON (NMAP)',
-        log: `[+] Iniciando Academia Hacker do RAFAEL OS no alvo: ${target}\n[kali@rafael-secops]# nmap -sV -T4 -p 22,80,443,3306,8080 ${target}\nStarting Nmap 7.94SVN...\nPORT     STATE SERVICE VERSION\n80/tcp   open  http    LiteSpeed / Node.js Express\n3306/tcp open  mysql   MySQL 8.0.35 (Acesso externo detectado!)\n8080/tcp open  http    RAFAEL Tactical Daemon`
-      },
-      {
-        phase: '2/4 THREAT MODEL',
-        log: `\n<thinking>\n[RAFAEL MENTOR]: Senhor Lukas, observe que a porta 8080 e 3306 responderam! Antes de atacar, um hacker profissional monta o Threat Model mapeando rotas críticas: /.env, /.git/HEAD, /backup.sql.tar.z e /api/login.\n</thinking>`
-      },
-      {
-        phase: '3/4 SURFACE AUDIT',
-        log: `\n[kali@rafael-secops]# katana -u ${target} -d 2 && nuclei -u ${target}\n[!] ALERTA [200 OK]: Arquivo de configuração detectado -> ${target}/.env\n[!] ALERTA [VULN]: Falta de cabeçalho X-Frame-Options e CSP\n[!] ALERTA [SQLi]: Parâmetro 'user' em /login aceita injeção booleana!`
-      },
-      {
-        phase: '4/4 SUA VEZ!',
-        log: `\n════════════════════════════════════════════════════════════════════\n👨‍🏫 [SUA VEZ DE HACKEAR, SENHOR LUKAS!]\nClique nos botões verdes de missão acima (1️⃣ Nmap, 2️⃣ Curl .env, 3️⃣ SQL Injection ou 4️⃣ Holehe)\nou digite qualquer comando na barra 'kali@lukas-lab:~#' abaixo para executar o ataque você mesmo!\n════════════════════════════════════════════════════════════════════`
-      }
-    ];
+    DOM.pentestThinkingTerminal.textContent = '[+] Consultando telemetria e auditoria real do backend (/api/core/observability)...\n';
+    if (DOM.ptPhase) DOM.ptPhase.textContent = 'AUDITORIA REAL';
+    if (DOM.ptStatus) DOM.ptStatus.textContent = '● VERIFICANDO BACKEND';
 
-    DOM.pentestThinkingTerminal.textContent = '';
-    let stepIdx = 0;
-    const runNextStep = () => {
-      if (stepIdx < demoSteps.length) {
-        const s = demoSteps[stepIdx];
-        if (DOM.ptPhase) DOM.ptPhase.textContent = s.phase;
-        if (DOM.ptStatus) DOM.ptStatus.textContent = `● PASSO ${stepIdx + 1}/4`;
-        DOM.pentestThinkingTerminal.textContent += s.log + '\n';
-        DOM.pentestThinkingTerminal.scrollTop = DOM.pentestThinkingTerminal.scrollHeight;
-        stepIdx++;
-      } else {
-        clearInterval(STATE.hackerDemoTimer);
-      }
-    };
-    runNextStep();
-    STATE.hackerDemoTimer = setInterval(runNextStep, 950);
+    fetch('/api/core/observability')
+      .then((r) => r.json())
+      .then((resp) => {
+        const d = (resp && resp.data) || {};
+        const integrity = (d.audit_and_security && d.audit_and_security.integrity) || {};
+        const inbox = d.inbox || {};
+        const memStats = (d.memory && d.memory.stats) || {};
+        const toolsInfo = d.tools_and_evolution || {};
+
+        // Regra da Seção 13: Nunca mostrar animação de agente trabalhando se ui_working_animation_allowed for false
+        if (DOM.ptStatus) {
+          DOM.ptStatus.textContent = d.ui_working_animation_allowed
+            ? '● EXECUÇÃO REAL ATIVA'
+            : `● ${d.system_state || 'IDLE'} (SEM SIMULAÇÃO)`;
+        }
+        if (DOM.ptPhase) {
+          DOM.ptPhase.textContent = `AUDIT SHA-256: ${integrity.valid ? 'OK' : 'ALERT'}`;
+        }
+
+        const lines = [
+          `[JARVIS CORE v2.0 // OBSERVABILIDADE REAL — ${d.timestamp || ''}]`,
+          `► Estado Real do Sistema: ${d.system_state || 'IDLE'} (Animação de Trabalho Permitida: ${Boolean(d.ui_working_animation_allowed)})`,
+          `► Auditoria Imutável (vault/jarvis_audit.db): valid=${integrity.valid} | linhas=${integrity.checked_rows || 0} | head=${(integrity.head_hash || '').slice(0, 16)}...`,
+          `► Governança & Inbox: ACTION Pendentes=${inbox.action_pending_count || 0} | UNREAD Concluídas=${inbox.unread_count || 0}`,
+          `► Memória 5 Camadas (SQLite+FTS5): Semântica=${memStats.semantic_count || 0} fatos | Arestas=${memStats.semantic_edges_count || 0} | Episódios=${memStats.episodic_count || 0}`,
+          `► Ferramentas Registradas: ${toolsInfo.builtin_and_registered_count || 0} (Dinâmicas=${toolsInfo.dynamic_tools_count || 0})`
+        ];
+        if (Array.isArray(inbox.action_queue) && inbox.action_queue.length > 0) {
+          lines.push('\n[FILA ACTION — AGUARDANDO SUA DECISÃO (Approve | Edit | Reject)]:');
+          inbox.action_queue.slice(0, 5).forEach((item) => {
+            lines.push(`  • [${item.item_id}] Nível ${item.permission_level} | ${item.tool_name}: ${item.reason}`);
+          });
+        }
+        DOM.pentestThinkingTerminal.textContent = lines.join('\n') + '\n';
+      })
+      .catch((err) => {
+        if (DOM.ptStatus) DOM.ptStatus.textContent = '● OFFLINE';
+        DOM.pentestThinkingTerminal.textContent = `[!] Backend indisponível no momento: ${err}\n`;
+      });
   }
+
+  window.jarvisCoreDecideCheckpoint = async function (checkpointId, decision, editedArguments = null, decisionNote = '') {
+    const res = await fetch('/api/core/inbox/decide', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        checkpoint_id: checkpointId,
+        decision,
+        edited_arguments: editedArguments,
+        decision_note: decisionNote
+      })
+    });
+    return res.json();
+  };
+
+  window.jarvisCoreInterruptVoice = async function (reason = 'Interrompido pelo usuário no Cockpit') {
+    const res = await fetch('/api/core/voice/interrupt', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason })
+    });
+    return res.json();
+  };
 
   function renderPentestFindingsCards(findings) {
     if (!DOM.pentestFindingsList) return;
@@ -658,6 +689,48 @@
     }
   }
 
+  let _markViiAudioCtx = null;
+
+  function routeAudioThroughMarkViiHelmet(audioEl) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!_markViiAudioCtx) {
+        _markViiAudioCtx = new AudioCtx();
+      }
+      if (_markViiAudioCtx.state === 'suspended') {
+        _markViiAudioCtx.resume().catch(() => {});
+      }
+      audioEl.crossOrigin = 'anonymous';
+      const source = _markViiAudioCtx.createMediaElementSource(audioEl);
+
+      // 1. High-pass filter em 85 Hz (clareza de capacete Mark-VII)
+      const highpass = _markViiAudioCtx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.setValueAtTime(85, _markViiAudioCtx.currentTime);
+
+      // 2. Peaking presence boost (+2.5 dB em 3.4 kHz)
+      const presence = _markViiAudioCtx.createBiquadFilter();
+      presence.type = 'peaking';
+      presence.frequency.setValueAtTime(3400, _markViiAudioCtx.currentTime);
+      presence.Q.setValueAtTime(1.4, _markViiAudioCtx.currentTime);
+      presence.gain.setValueAtTime(2.5, _markViiAudioCtx.currentTime);
+
+      // 3. Compressor dinâmico suave (nitidez de mordomo britânico na armadura)
+      const compressor = _markViiAudioCtx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-16, _markViiAudioCtx.currentTime);
+      compressor.knee.setValueAtTime(12, _markViiAudioCtx.currentTime);
+      compressor.ratio.setValueAtTime(2.2, _markViiAudioCtx.currentTime);
+      compressor.attack.setValueAtTime(0.015, _markViiAudioCtx.currentTime);
+      compressor.release.setValueAtTime(0.18, _markViiAudioCtx.currentTime);
+
+      source.connect(highpass);
+      highpass.connect(presence);
+      presence.connect(compressor);
+      compressor.connect(_markViiAudioCtx.destination);
+    } catch (e) {}
+  }
+
   function speakText(text, onEndedCallback) {
     const clean = sanitizeSpeechText(text);
     if (!clean) {
@@ -676,8 +749,9 @@
       if (onEndedCallback) onEndedCallback();
     };
 
-    // Prioriza 100% a voz neural grave Antonio via endpoint /api/tts do servidor!
+    // Prioriza 100% a voz neural Antonio (pitch=-6Hz, rate=+3% + Preset Acústico Mark-VII) via endpoint /api/tts!
     const audio = new Audio(`${CONFIG.apiBase}/tts?text=${encodeURIComponent(clean)}`);
+    routeAudioThroughMarkViiHelmet(audio);
     STATE.activeAudioEl = audio;
     audio.onplay = () => setSystemState('TALKING');
     audio.onended = finish;
@@ -687,8 +761,8 @@
         utterance.lang = 'pt-BR';
         const voice = getBestPortugueseVoice();
         if (voice) utterance.voice = voice;
-        utterance.pitch = 0.92;
-        utterance.rate = 1.02;
+        utterance.pitch = 0.94;
+        utterance.rate = 1.03;
         utterance.onend = finish;
         utterance.onerror = finish;
         window.speechSynthesis.speak(utterance);
@@ -754,7 +828,7 @@
         speakText(reply);
       })
       .catch(() => {
-        speakText('Conectando ao núcleo central do RAFAEL OS, Senhor Lukas.');
+        speakText('Conectando ao núcleo central do J.A.R.V.I.S. OS, Senhor Lukas.');
       });
   }
 
@@ -786,6 +860,9 @@
           } else if (msg.type === 'AI_SPEAKING_START') {
             STATE.isSpeaking = true;
             setSystemState('TALKING');
+            if (STATE.orbEngine && typeof STATE.orbEngine.setSpeakingWords === 'function') {
+              STATE.orbEngine.setSpeakingWords(msg.text || '', msg.keywords || []);
+            }
           } else if (msg.type === 'AI_SPEAKING_END') {
             STATE.isSpeaking = false;
             setSystemState('STANDBY');
@@ -794,6 +871,20 @@
           } else if (msg.type === 'WAKE_UP_TRIGGER') {
             playCyberChime();
             setSystemState('LISTENING');
+          } else if (msg.type === 'MIC_STATE') {
+            if (!STATE.isSpeaking) {
+              if (msg.state === 'ESCUTANDO') {
+                setSystemState('LISTENING');
+              } else if (msg.state === 'PROCESSANDO') {
+                setSystemState('THINKING');
+              }
+            }
+          } else if (msg.type === 'USER_SPEECH') {
+            playCyberChime();
+            setSystemState('THINKING');
+            if (DOM.cmdInput && msg.text) {
+              DOM.cmdInput.placeholder = `🎤 Ouvido: "${msg.text}"`;
+            }
           } else if (msg.type === 'THEME_CHANGE') {
             if (msg.theme === 'HACKER') {
               openAndStartInteractiveHackerAcademy(msg.target || 'http://localhost:8080');
@@ -875,6 +966,11 @@
             if (DOM.vaultModalBackdrop) DOM.vaultModalBackdrop.classList.remove('hidden');
           } else if (msg.type === 'UPDATE_CARDS') {
             if (msg.cards) renderHolographicCards(msg.cards);
+          } else if (msg.type === 'PROACTIVE_CONVERSATION') {
+            if (msg.cards) renderHolographicCards(msg.cards);
+            if (STATE.orbEngine && typeof STATE.orbEngine.setSpeakingWords === 'function') {
+              STATE.orbEngine.setSpeakingWords(msg.text || '', msg.keywords || []);
+            }
           } else if (msg.type === 'PLAY_AUDIO') {
             if (msg.text) speakText(msg.text);
           }
@@ -1048,7 +1144,7 @@
 
     if (btnCoEvolve) {
       btnCoEvolve.addEventListener('click', () => {
-        handleCommand('Rafael, converse com o Gemini para evoluir e melhorar seu sistema');
+        handleCommand('Jarvis, converse com o Gemini para evoluir e melhorar seu sistema');
       });
     }
 

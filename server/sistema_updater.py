@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════════════════════════════════
-# RAFAEL OS 1.0.0 // MOTOR DE AUTO-EVOLUÇÃO FUNCIONAL PROGRESSIVA (ZERO ARQUIVOS DUPLICADOS!)
+# RAFAEL OS 1.0.7 // MOTOR DE AUTO-EVOLUÇÃO FUNCIONAL PROGRESSIVA (ZERO ARQUIVOS DUPLICADOS!)
 # - Limpa automaticamente arquivos repetidos antigos (`evo_2026*.py` idênticos)
 # - Desenvolve e instala módulos funcionais REAIS e DISTINTOS a cada evolução
 # - Registra e fala exatamente O QUE MELHOROU e quais novas funções foram desbloqueadas!
@@ -23,6 +23,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 BASE_DIR = Path(__file__).resolve().parent
 EVOLUTIONS_DIR = BASE_DIR / "evolutions"
 EVOLUTIONS_DIR.mkdir(parents=True, exist_ok=True)
@@ -35,18 +42,27 @@ VERSION_FILE = VAULT_DIR / "version.json"
 def get_system_version() -> str:
     if VERSION_FILE.exists():
         try:
-            return json.loads(VERSION_FILE.read_text(encoding="utf-8")).get("version", "1.0.0")
+            return json.loads(VERSION_FILE.read_text(encoding="utf-8")).get("version", "1.0.7")
         except Exception:
-            return "1.0.0"
-    VERSION_FILE.write_text(json.dumps({"version": "1.0.0"}, indent=2), encoding="utf-8")
-    return "1.0.0"
+            return "1.0.7"
+    VERSION_FILE.write_text(json.dumps({"version": "1.0.7"}, indent=2), encoding="utf-8")
+    return "1.0.7"
 
-def bump_system_version() -> str:
+def bump_system_version(level: str = "patch") -> str:
     cur = get_system_version()
     parts = [int(p) if p.isdigit() else 0 for p in cur.split(".")]
     while len(parts) < 3:
         parts.append(0)
-    parts[2] += 1
+    lvl = (level or "patch").lower().strip()
+    if lvl == "major":
+        parts[0] += 1
+        parts[1] = 0
+        parts[2] = 0
+    elif lvl == "minor":
+        parts[1] += 1
+        parts[2] = 0
+    else:
+        parts[2] += 1
     new_ver = f"{parts[0]}.{parts[1]}.{parts[2]}"
     VERSION_FILE.write_text(json.dumps({"version": new_ver, "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")}, indent=2), encoding="utf-8")
     return new_ver
@@ -652,7 +668,7 @@ def execute_evolution_hook(vault_dir: Path) -> dict:
         title: str = "",
         description: str = "",
         generated_python_code: Optional[str] = None,
-        auto_restart_powershell: bool = True
+        auto_restart_powershell: bool = False
     ) -> Dict[str, Any]:
         """
         1. Limpa arquivos duplicados antigos.
@@ -722,11 +738,14 @@ def execute_evolution_hook(vault_dir: Path) -> dict:
         print(f"  ► Comandos Desbloqueados:    {unlocked_cmds}")
         print(f"  ► Assinatura SHA-256:        {code_hash} (Sintaxe 100% Validada via py_compile)")
         print(f"  ► Total de Módulos Únicos:   {len(history)} módulos ativos (Zero arquivos duplicados!)")
-        if auto_restart_powershell:
+        allow_unsafe_restart = auto_restart_powershell and (os.environ.get("JARVIS_ALLOW_UNSAFE_RESTART") == "1")
+        if allow_unsafe_restart:
             print("  ► Auto-Restart Agendado:     Reiniciando núcleo em 6 segundos após explicar a melhoria...")
+        else:
+            print("  ► Hot-Reload Seguro Ativo:   Módulo carregado em memória sem interromper o processo!")
         print("═" * 92 + "\n")
 
-        if auto_restart_powershell:
+        if allow_unsafe_restart:
             with _restart_scheduled_lock:
                 if not _restart_already_scheduled:
                     _restart_already_scheduled = True

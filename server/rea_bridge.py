@@ -328,6 +328,30 @@ class ReaReverseEngineeringEngine:
                 ],
             )
 
+        # Caso 2.5: Pedido de Engenharia Reversa / Clonagem de App Real em 3 Camadas (① TELA, ② LÓGICA, ③ DADOS)
+        try:
+            from the_agency_orchestrator import TheAgencyOrchestrator
+            meta = TheAgencyOrchestrator.extract_clean_target_and_intent(user_prompt)
+            if meta.get("intent_type") == "rea_app_clone" or any(
+                w in p_low for w in ("clona", "clonar", "clone", "recriar", "netflix", "spotify", "prime video", "disney", "crunchyroll", "unitv", "youtube", "twitch")
+            ):
+                idx_file, lines_cnt, eng_lbl = TheAgencyOrchestrator.build_rea_three_layer_app_clone(meta, user_prompt)
+                slug = meta.get("slug", "spotify")
+                clean_ent = meta.get("clean_entity", "Spotify")
+                app_url = f"http://localhost:8080/apps/{slug}/"
+                return (
+                    f"Às suas ordens, Senhor Lukas. Concluí a engenharia reversa em 3 camadas do aplicativo {clean_ent} com {lines_cnt} linhas via {eng_lbl}.",
+                    [
+                        {
+                            "title": f"🔬 REA 3 CAMADAS // {clean_ent.upper()}",
+                            "content": f"**Arquivos Gerados:** `{idx_file.parent}` (`{lines_cnt}` linhas)\n**URL:** `{app_url}`",
+                            "card_type": "info",
+                        }
+                    ],
+                )
+        except Exception as e:
+            print(f"[REA-BRIDGE] Aviso no fallback 3-Camadas: {e}")
+
         # Caso 3: Diagnóstico geral (`rea doctor --json`) + guia de uso rápido
         doc_res = cls.run_doctor()
         doc_data = doc_res.get("data") or {}

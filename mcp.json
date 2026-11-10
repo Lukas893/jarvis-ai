@@ -1,0 +1,20 @@
+﻿{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
+    },
+    "figma": {
+      "command": "npx",
+      "args": ["-y", "figma-developer-mcp", "--stdio"]
+    },
+    "octopus": {
+      "command": "npx",
+      "args": ["-y", "claude-octopus@latest"]
+    },
+    "rea": {
+      "command": "rea",
+      "args": ["mcp"]
+    }
+  }
+}

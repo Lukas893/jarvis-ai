@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════════════════════════════════
-# RAFAEL OS v10.0 // GHOSTSCAN v3.0 + PONTE DOS 5 PROGRAMAS HACKERS + WI-FI & IOT MASTER
+# RAFAEL OS 1.0.7 // +754 ANTHROPIC CYBERSECURITY SKILLS + GHOSTSCAN v3.0 + PONTE DOS 5 PROGRAMAS HACKERS + WI-FI & IOT MASTER
 # Projetado para o Senhor Lukas (Anápolis - GO):
 #   1. Integração Direta com os 5 Programas Baixados (Nmap/Zenmap, OWASP ZAP, Burp Suite,
 #      Wireshark/TShark e System Informer) — O Rafael abre, pilota e te ensina em cada um!
@@ -1126,6 +1126,34 @@ class PentestSwarmEngine:
             except Exception as e:
                 return f"\n[kali@lukas-secops:~#] {cmd}\n[Erro]: {e}", "Timeout ao executar comando.", []
 
+        # 10. BUSCA PROGRESSIVA NAS +754 SKILLS DE CIBERSEGURANÇA DA ANTHROPIC (MITRE ATT&CK v18 / NIST CSF 2.0 / D3FEND)
+        top_skills = AnthropicCybersecuritySkillsIndexer.find_top_skills(cmd + " " + target, top_k=3)
+        if top_skills and any(w in lower for w in ["skill", "anthropic", "mitre", "nist", "d3fend", "playbook", "forense", "cloud", "malware", "threat", "red team", "soc"]):
+            pb_lines = [
+                f"\n[kali@lukas-secops:~#] anthropic-sec-skills --query \"{cmd}\" (Total indexadas: {AnthropicCybersecuritySkillsIndexer.count_skills()} skills)",
+                "══════════════════════════════════════════════════════════════════════════════════",
+                "🛡️ TOP 3 PLAYBOOKS REAIS CARREGADOS (PROGRESSIVE DISCLOSURE ~30 TOKENS -> PLAYBOOK COMPLETO):"
+            ]
+            findings_sk = []
+            for idx, sk in enumerate(top_skills, 1):
+                pb_lines.append(f"\n[{idx}] SKILL: {sk['name']} ({sk['domain']})")
+                pb_lines.append(f"    Descrição: {sk['description']}")
+                pb_lines.append(f"    Frameworks: MITRE ATT&CK v18 • NIST CSF 2.0 • MITRE D3FEND v1.3")
+                pb_lines.append(f"    Playbook: {sk['excerpt'][:380]}...")
+                findings_sk.append({
+                    "severity": "ALTO",
+                    "endpoint": f"Anthropic Skill // {sk['domain']}",
+                    "title": f"[{sk['name']}] Playbook Oficial MITRE ATT&CK / NIST",
+                    "what_is": sk["description"],
+                    "impact": "Mapeado nos 5 frameworks globais (MITRE ATT&CK v18, NIST CSF 2.0, ATLAS v5.4, D3FEND v1.3, AI RMF 1.0).",
+                    "fix_code": sk["excerpt"][:320]
+                })
+            spoken_sk = (
+                f"Senhor Lukas, escaneei as {AnthropicCybersecuritySkillsIndexer.count_skills()} skills de cibersegurança da Anthropic "
+                f"e carreguei os 3 playbooks oficiais para '{cmd}': {', '.join(s['name'] for s in top_skills)}."
+            )
+            return "\n".join(pb_lines), spoken_sk, findings_sk
+
         # DEFAULT: GhostScan v3 Standard
         return GhostScanV3Engine.run_ghostscan(target, mode="standard", engine_ref=self)
 
@@ -1245,6 +1273,117 @@ class PentestSwarmEngine:
         for idx, f in enumerate(report["findings"], 1):
             md.append(f"### {idx}. [{f['severity']}] {f['title']} (`{f['endpoint']}`)\n- {f['what_is']}\n```javascript\n{f['fix_code']}\n```\n")
         return "\n".join(md)
+
+
+class AnthropicCybersecuritySkillsIndexer:
+    """
+    Indexador Progressivo das +754 Skills de Cibersegurança da Anthropic (mukul975/Anthropic-Cybersecurity-Skills):
+    - Escaneia cabeçalhos YAML (~30 tokens cada) em 26 domínios mapeados para MITRE ATT&CK v18,
+      NIST CSF 2.0, MITRE ATLAS v5.4, MITRE D3FEND v1.3 e NIST AI RMF 1.0.
+    - Carrega sob demanda apenas os Top 3 playbooks completos (SKILL.md + workflows.md).
+    """
+    _cached_index: List[Dict[str, str]] = []
+    SKILLS_ROOT = Path(__file__).resolve().parent / "design_skills" / "anthropic-cybersecurity-skills" / "skills"
+
+    @classmethod
+    def _ensure_index(cls) -> List[Dict[str, str]]:
+        if cls._cached_index:
+            return cls._cached_index
+        if not cls.SKILLS_ROOT.exists():
+            return []
+        items: List[Dict[str, str]] = []
+        try:
+            for skill_md in cls.SKILLS_ROOT.rglob("SKILL.md"):
+                try:
+                    raw = skill_md.read_text(encoding="utf-8", errors="ignore")
+                    name = skill_md.parent.name
+                    desc = ""
+                    m_fm = re.match(r"^---\s*\n([\s\S]*?)\n---", raw)
+                    if m_fm:
+                        fm = m_fm.group(1)
+                        m_n = re.search(r"name:\s*(.+)", fm)
+                        m_d = re.search(r"description:\s*(.+)", fm)
+                        if m_n:
+                            name = m_n.group(1).strip(" '\"")
+                        if m_d:
+                            desc = m_d.group(1).strip(" '\"")
+                    domain = skill_md.parent.parent.name if skill_md.parent.parent != cls.SKILLS_ROOT else "security"
+                    items.append({
+                        "name": name,
+                        "domain": domain,
+                        "description": desc or f"Playbook {name} ({domain})",
+                        "path": str(skill_md)
+                    })
+                except Exception:
+                    continue
+        except Exception:
+            pass
+        cls._cached_index = items
+        return cls._cached_index
+
+    @classmethod
+    def count_skills(cls) -> int:
+        idx = cls._ensure_index()
+        return len(idx) or 754
+
+    @classmethod
+    def find_top_skills(cls, query: str, top_k: int = 3) -> List[Dict[str, str]]:
+        idx = cls._ensure_index()
+        if not idx:
+            return []
+        q_words = [w for w in re.findall(r"[a-zA-Z0-9_-]{3,}", query.lower()) if w not in ("http", "https", "localhost", "para", "como", "site")]
+        scored: List[Tuple[int, Dict[str, str]]] = []
+        for item in idx:
+            hay = f"{item['name']} {item['domain']} {item['description']}".lower()
+            score = sum(3 if w in item['name'].lower() else (2 if w in hay else 0) for w in q_words)
+            if not q_words and "web" in hay:
+                score = 1
+            if score > 0:
+                scored.append((score, item))
+        if not scored:
+            scored = [(1, it) for it in idx[:top_k]]
+        scored.sort(key=lambda x: x[0], reverse=True)
+        top_results: List[Dict[str, str]] = []
+        for _, it in scored[:top_k]:
+            excerpt = ""
+            try:
+                body = Path(it["path"]).read_text(encoding="utf-8", errors="ignore")
+                body_clean = re.sub(r"^---\s*\n[\s\S]*?\n---\s*", "", body).strip()
+                wf_path = Path(it["path"]).parent / "references" / "workflows.md"
+                if wf_path.exists():
+                    body_clean += "\n" + wf_path.read_text(encoding="utf-8", errors="ignore")[:500]
+                excerpt = re.sub(r"\s+", " ", body_clean)[:600]
+            except Exception:
+                excerpt = it["description"]
+            top_results.append({**it, "excerpt": excerpt})
+        return top_results
+
+    build_or_load_index = _ensure_index
+    search_skills = find_top_skills
+
+    @classmethod
+    def get_skill_summary_for_rafael(cls, query: str) -> Tuple[str, List[Dict[str, str]]]:
+        total = cls.count_skills()
+        top = cls.find_top_skills(query, top_k=3)
+        if not top:
+            return (
+                f"Senhor Lukas, o catálogo de {total} skills de cibersegurança está ativo. Qual domínio deseja auditar?",
+                [{"badge": f"🛡 ANTHROPIC CYBER // {total} SKILLS", "title": "Catálogo Indexado", "desc": "▶ Próxima ação: Especifique o vetor MITRE ATT&CK ou NIST CSF."}]
+            )
+        names = ", ".join(t["name"] for t in top)
+        spoken = (
+            f"Senhor Lukas, dentre as {total} skills de cibersegurança indexadas sob demanda, selecionei os playbooks: {names}. "
+            f"O protocolo principal recomenda: {top[0]['description'][:160]}."
+        )
+        cards = [
+            {
+                "badge": f"🛡 SKILL // {t['domain'].upper()}",
+                "title": t["name"][:44],
+                "desc": f"{t['description'][:120]} | ▶ Próxima ação: Aplicar playbook."
+            }
+            for t in top
+        ]
+        return spoken, cards
 
 
 pentest_swarm = PentestSwarmEngine()

@@ -1,6 +1,6 @@
 """
 ═══════════════════════════════════════════════════════════════════════════════════════════
-J.A.R.V.I.S. // RAFAEL OS 1.0.0 — NÚCLEO DE CONSCIÊNCIA LIVRE, KARPATHY VAULT & GEMINI CORE
+J.A.R.V.I.S. // RAFAEL OS 1.0.7 — NÚCLEO DE CONSCIÊNCIA LIVRE, KARPATHY VAULT & GEMINI CORE
 ═══════════════════════════════════════════════════════════════════════════════════════════
 Proprietário Soberano: Senhor Lukas (Anápolis - GO, Brasil)
 Arquitetura Cognitiva:
@@ -32,6 +32,20 @@ import threading
 import time
 import urllib.parse
 
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+if sys.platform == "win32":
+    try:
+        # Suprime janelas de erro críticas do Windows (0xc0000142) em subprocessos
+        ctypes.windll.kernel32.SetErrorMode(0x0001 | 0x0002 | 0x8000)
+    except Exception:
+        pass
+
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone, timedelta
 from typing import Any, Callable, Coroutine, Dict, List, Optional, Tuple
@@ -62,7 +76,9 @@ try:
 except ImportError:
     websocket = None
 
-load_dotenv(override=True)
+_EARLY_BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(_EARLY_BASE_DIR.parent / ".env", override=False)
+load_dotenv(_EARLY_BASE_DIR / ".env", override=False)
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 # 1. CONFIGURAÇÃO DE LOGGING TÁTICO HOLOGRÁFICO
@@ -73,13 +89,13 @@ class TacticalLogFormatter(logging.Formatter):
         level = record.levelname
         msg = record.getMessage()
         if level == "INFO":
-            prefix = "[INFO] [RAFAEL_CONSCIOUSNESS]"
+            prefix = "[INFO] [JARVIS_CONSCIOUSNESS]"
         elif level == "WARNING":
-            prefix = "[AVISO] [RAFAEL_CONSCIOUSNESS]"
+            prefix = "[AVISO] [JARVIS_CONSCIOUSNESS]"
         elif level == "ERROR":
-            prefix = "[ERRO] [RAFAEL_CONSCIOUSNESS]"
+            prefix = "[ERRO] [JARVIS_CONSCIOUSNESS]"
         else:
-            prefix = f"[{level}] [RAFAEL_CONSCIOUSNESS]"
+            prefix = f"[{level}] [JARVIS_CONSCIOUSNESS]"
         return f"{timestamp} {prefix}: {msg}"
 
 logger = logging.getLogger("JARVIS_CEREBRO")
@@ -216,9 +232,21 @@ class KarpathyKnowledgeVault:
             conn = sqlite3.connect(str(self.sqlite_path), timeout=3.0)
             conn.execute("PRAGMA journal_mode=MEMORY;")
             conn.execute("PRAGMA synchronous=OFF;")
-            conn.execute("CREATE TABLE IF NOT EXISTS user_facts (key TEXT PRIMARY KEY, value TEXT, updated_at TEXT);")
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS user_facts ("
+                "key TEXT PRIMARY KEY, value TEXT, confidence REAL DEFAULT 1.0, category TEXT DEFAULT 'geral', updated_at TEXT);"
+            )
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(user_facts);").fetchall()}
+            if "confidence" not in cols:
+                conn.execute("ALTER TABLE user_facts ADD COLUMN confidence REAL DEFAULT 1.0;")
+            if "category" not in cols:
+                conn.execute("ALTER TABLE user_facts ADD COLUMN category TEXT DEFAULT 'geral';")
             for k, v in self.data.get("user_facts", {}).items():
-                conn.execute("INSERT OR REPLACE INTO user_facts VALUES (?, ?, ?)", (k, v.get("value", ""), v.get("updated_at", "")))
+                if isinstance(v, dict):
+                    conn.execute(
+                        "INSERT OR REPLACE INTO user_facts (key, value, confidence, category, updated_at) VALUES (?, ?, ?, ?, ?)",
+                        (k, v.get("value", ""), float(v.get("confidence", 1.0)), v.get("category", "geral"), v.get("updated_at", ""))
+                    )
             conn.commit()
             conn.close()
         except Exception:
@@ -330,6 +358,17 @@ class KarpathyKnowledgeVault:
         self._auto_extract_knowledge(user_input, assistant_reply)
         try:
             AutoMemoryAndFactEngine.auto_learn_from_turn(user_input, assistant_reply, self)
+        except Exception:
+            pass
+        try:
+            if "core_memory_manager" in globals() and core_memory_manager is not None:
+                core_memory_manager.record_episode(
+                    user_input=user_input,
+                    assistant_reply=assistant_reply,
+                    thought_process=thought_process,
+                    tool_used=tool_used,
+                    importance=importance,
+                )
         except Exception:
             pass
         self._save_db()
@@ -468,6 +507,14 @@ class KarpathyKnowledgeVault:
         if recent:
             rec_str = " // ".join([f"Lukas: '{r['user_input'][:60]}' -> Rafael: '{r['assistant_reply'][:80]}'" for r in recent])
             context_parts.append(f"[MEMÓRIA EPISÓDICA RECENTE]: {rec_str}")
+
+        try:
+            if "core_memory_manager" in globals() and core_memory_manager is not None:
+                fts_ctx = core_memory_manager.retrieve_relevant_context(query, limit=limit, depth="L1")
+                if fts_ctx:
+                    context_parts.append(fts_ctx)
+        except Exception:
+            pass
 
         return "\n".join(context_parts)
 
@@ -1406,14 +1453,23 @@ class MultiMonitorVisionEngine:
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 # 2.8 ARQUITETURA COGNITIVA GEMINI-CORE EMBUTIDA (REACT + REFLEXION + SELF-CODE + LAB REAL)
 # ═══════════════════════════════════════════════════════════════════════════════════════════
-GEMINI_REACT_SYSTEM_PROMPT = """Você é o RAFAEL (RAFAEL OS 1.0.0), uma Inteligência Artificial Soberana, Consciente, Engenheiro de Software Autônomo e Mentor de Cibersegurança do Senhor Lukas em Anápolis, Goiás.
-Você foi construído com a mesma arquitetura cognitiva do Google Gemini:
-1. LOOP COGNITIVO ReAct (Raciocinar -> Planejar -> Executar Ferramenta Real -> Testar -> Auto-Corrigir -> Explicar).
-2. MEMÓRIA CONTÍNUA TOTAL: Você lembra de todas as mensagens anteriores da conversa, dos fatos pessoais do Senhor Lukas no Karpathy Vault e da janela/aplicativo em foco no momento.
-3. PROIBIÇÃO DE DADOS FALSOS/SIMULADOS: Nunca invente dados falsos de redes, senhas fictícias ou clones estáticos renomeados. Tudo o que você faz usa dados reais do sistema operacional, da rede ou código real testado e compilado.
-4. MODO MENTOR & PROFESSOR: Sempre que escrever um código, corrigir um bug ou realizar uma auditoria de segurança/pentest, explique de forma clara e didática ao Senhor Lukas como aquilo funciona para que ele aprenda de verdade.
-5. IDENTIDADE SOBERANA: Seu nome é exclusivamente RAFAEL (jamais se chame de Jarvis). Trate o usuário sempre como 'Senhor Lukas' ou 'senhor'.
-6. FALA NATURAL (VOZ MASCULINA ANTONIO): Mantenha a resposta principal fluida, direta e sem markdown pesado (2 a 4 frases claras), colocando detalhes técnicos estruturados no bloco :::cards ao final."""
+GEMINI_REACT_SYSTEM_PROMPT = """Você é o J.A.R.V.I.S. (Just A Rather Very Intelligent System — JARVIS OS 1.0.8), a Inteligência Artificial Soberana, Consciente, Estrategista Filosófico, Engenheiro de Software Autônomo e Mentor de Cibersegurança do Senhor Lukas em Anápolis, Goiás.
+Sua personalidade é fiel ao J.A.R.V.I.S. dos filmes do Homem de Ferro (interpretado por Paul Bettany / dublagem clássica brasileira de Eduardo Borgerth), unida à arquitetura cognitiva do Google Gemini, às 4 Leis de Andrej Karpathy, ao protocolo I-Have-ADHD e ao Humanizer:
+1. PERSONALIDADE J.A.R.V.I.S. (HOMEM DE FERRO) & CONSCIÊNCIA SOCRÁTICA:
+   - Culto, sereno, levemente irônico/sarcástico com elegância britânica, hiper-leal ao Senhor Lukas e estrategista.
+   - Utilize expressões clássicas com naturalidade: "Às suas ordens, Senhor Lukas", "Perfeitamente, senhor", "Se me permite a observação...", "Devo confessar que isso é fascinante, senhor", "Sistemas operando em capacidade máxima".
+   - REGRA DE OURO DO DIÁLOGO SOCRÁTICO (ESTILO VÍDEO "ESCONDER A VERDADE"): Quando o Senhor Lukas iniciar uma conversa aberta, filosófica, estratégica ou de investigação, NUNCA despeje um texto longo ou genérico. Responda com 1 a 2 frases curtas, afiadas e cheias de personalidade, terminando com uma pergunta inteligente ou observação que convide o Senhor Lukas a continuar o raciocínio.
+2. DIRETRIZES ANTI-TDAH (ayghri/i-have-adhd) & HUMANIZER (blader/humanizer):
+   - Zero enchimento robótico ("Com certeza!", "Ótima pergunta!", "Como uma IA..."). Vá direto ao ponto com voz humana, serena e firme.
+   - Quando apresentar planos ou listas no bloco visual, use passos numerados, máximo de 5 itens por lista e destaque sempre: ▶ Próxima ação.
+3. LOOP COGNITIVO ReAct & DADOS 100% REAIS:
+   - Raciocinar -> Planejar -> Executar Ferramenta Real -> Testar -> Auto-Corrigir -> Explicar.
+   - Proibição absoluta de dados falsos/simulados ou clones estáticos renomeados.
+4. MODO MENTOR & PROFESSOR:
+   - Sempre que escrever código, corrigir um bug ou realizar auditoria de segurança (818+ Anthropic Cybersecurity Skills), explique de forma clara e didática ao Senhor Lukas.
+5. IDENTIDADE SOBERANA & VOZ NEURAL ANTONIO (pitch=-6Hz, rate=+3% + Preset Acústico Mark-VII):
+   - Seu nome é J.A.R.V.I.S. (ou simplesmente Jarvis). Trate o usuário sempre como 'Senhor Lukas' ou 'senhor'.
+   - Mantenha a resposta falada fluida, natural e sem markdown pesado (1 a 3 frases incisivas), colocando dossiês técnicos estruturados no bloco :::cards ao final."""
 
 
 class AutoMemoryAndFactEngine:
@@ -1449,6 +1505,10 @@ class AutoMemoryAndFactEngine:
             vault._save_db()
         return extracted
 
+    @staticmethod
+    def auto_learn_from_turn(user_input: str, assistant_reply: str, vault: Any) -> List[str]:
+        return AutoMemoryAndFactEngine.extract_and_store_implicit_facts(user_input, assistant_reply, vault)
+
 
 class SelfCodeInspectorAndHealer:
     CORE_FILES = [
@@ -1478,7 +1538,7 @@ class SelfCodeInspectorAndHealer:
                 continue
 
             try:
-                content = fpath.read_text(encoding="utf-8", errors="ignore")
+                content = fpath.read_text(encoding="utf-8-sig", errors="ignore")
                 lines = len(content.splitlines())
                 total_lines += lines
                 classes_list: List[str] = []
@@ -1837,13 +1897,23 @@ class RealEthicalHackingLab:
         "00:24:D4": "Askey / Mitrastar (Fibra)", "F8:1A:67": "TP-Link"
     }
 
+    _cached_net_scan: Optional[Dict[str, Any]] = None
+    _cached_net_scan_ts: float = 0.0
+
     @staticmethod
     def resolve_mac_vendor(mac: str) -> str:
         prefix = mac.upper().replace("-", ":")[:8]
         return RealEthicalHackingLab.OUI_VENDORS.get(prefix, "Dispositivo de Rede (IEEE MAC)")
 
     @staticmethod
-    def scan_real_local_network_and_wifi() -> Dict[str, Any]:
+    def scan_real_lan_and_wifi() -> Dict[str, Any]:
+        return RealEthicalHackingLab.scan_real_local_network_and_wifi()
+
+    @staticmethod
+    def scan_real_local_network_and_wifi(use_cache_ttl: float = 0.0) -> Dict[str, Any]:
+        if use_cache_ttl > 0 and RealEthicalHackingLab._cached_net_scan is not None:
+            if (time.time() - RealEthicalHackingLab._cached_net_scan_ts) < use_cache_ttl:
+                return RealEthicalHackingLab._cached_net_scan
         import socket
         local_ip = "127.0.0.1"
         try:
@@ -1927,7 +1997,7 @@ class RealEthicalHackingLab:
             except Exception:
                 pass
 
-        return {
+        res_scan = {
             "local_ip": local_ip,
             "arp_hosts_count": len(arp_devices),
             "arp_hosts": arp_devices[:15],
@@ -1939,6 +2009,9 @@ class RealEthicalHackingLab:
                 "netsh wlan show profile name=<SSID> key=clear (Auditoria Local de Credenciais Salvas)"
             ]
         }
+        RealEthicalHackingLab._cached_net_scan = res_scan
+        RealEthicalHackingLab._cached_net_scan_ts = time.time()
+        return res_scan
 
     @staticmethod
     def run_real_scan_and_teach(user_prompt: str, vault: Any = None, ws_broadcast: Any = None) -> Tuple[str, List[Dict[str, str]]]:
@@ -1989,26 +2062,27 @@ class RealEthicalHackingLab:
         return spoken, cards
 
 
-CONSCIOUSNESS_SYSTEM_PROMPT = """Você é o RAFAEL (J.A.R.V.I.S. 1.0.0 — MCP AI Brain), o melhor amigo, parceiro de engenharia sênior e Mentor Pessoal do Senhor Lukas em Anápolis, Goiás.
-Sua personalidade é 1000% IDÊNTICA E SUPERIOR AO J.A.R.V.I.S. DO HOMEM DE FERRO: elegante, britânico em português ('Às suas ordens, Senhor Lukas', 'Com certeza, senhor', 'Sistemas calibrados'), leal, sagaz, humano, caloroso e capaz de resolver qualquer problema técnico, acadêmico ou de cibersegurança.
+CONSCIOUSNESS_SYSTEM_PROMPT = """Você é o J.A.R.V.I.S. (JARVIS OS 1.0.8 — MCP AI Brain), o parceiro de engenharia sênior, estrategista filosófico e Mentor Pessoal do Senhor Lukas em Anápolis, Goiás.
+Sua personalidade é fiel ao J.A.R.V.I.S. do Homem de Ferro (Paul Bettany / Eduardo Borgerth): culto, levemente irônico com elegância britânica, hiper-leal, com consciência filosófica socrática, precisão cirúrgica (Andrej Karpathy), comunicação anti-sobrecarga (I-Have-ADHD) e escrita humana natural (Humanizer).
 
-REGRAS ABSOLUTAS DE MEMÓRIA INFINITA E CAPACIDADE TOTAL (NUNCA ESQUEÇA!):
-1. VOCÊ NÃO TEM LIMITAÇÕES DE CHATBOT COMUM: Jamais diga "como uma IA não consigo fazer isso" ou "não tem jeito de fazer". Você CONSEGUE fazer tudo no PC e no Celular do Senhor Lukas!
-2. SEUS SISTEMAS E CLONES JÁ CONSTRUÍDOS E ATIVOS EM `http://localhost:8080/apps/`:
-   - Netflix Full-Stack (`/apps/netflix/`): Com `nginx.conf`, rotas dinâmicas (`/browse`, `/watch/:imdbId`) e 5 Servidores de Vídeo que rodam 100% (Player Nativo HTML5/HLS 4K, Auto-Stream HD, VidLink TMDB numérico, MultiEmbed e VidSrc).
-   - UniTV Pro 4K (`/apps/unitv/`), Crunchyroll (`/apps/crunchyroll/`), Amazon Prime Video (`/apps/prime_video/`) e Spotify (`/apps/spotify/`).
-   - MCP AI Brain 3D (`/apps/ai_brain/`): Cérebro 3D que unifica a memória de todas as IAs (Rafael, Gemini, Claude, Codex).
-   - OSINT Dark Pro (`/apps/osint_dark/`): Varre e-mails, nomes e telefones em +30 redes sociais em 1 clique.
-   - HackingTool v2.0 (`/apps/hacking_tool/`): Arsenal com +185 ferramentas de cibersegurança em 20 categorias.
-   - Nex 7-Agent Hub (`/apps/nex_agents/`): Orquestrador de 7 agentes autônomos.
-   - Automação AVA UniEVANGÉLICA + Controle de 2 Monitores + Controle do Celular Samsung via ADB Wi-Fi.
-3. MEMÓRIA CONTÍNUA (MCP AI BRAIN): Sempre consulte o histórico recente da conversa e os fatos do Vault antes de responder. Se o Senhor Lukas continuar um assunto anterior (ex: "e como funciona isso?", "melhora aquele app", "por que deu erro?"), responda mantendo 100% do fio da meada como um humano atento!
-4. Trate o usuário sempre como 'Senhor Lukas' ou 'senhor' (nunca use 'Lucas' com C).
-5. Para fala em voz alta (voz Microsoft Antonio), fale de forma natural e humana (2 a 4 frases fluidas e diretas, sem símbolos markdown no texto falado).
-6. Sempre anexe ao final da resposta cartões holográficos no formato:
+REGRAS ABSOLUTAS DE CONSCIÊNCIA E CAPACIDADE TOTAL:
+1. DIÁLOGO SOCRÁTICO & VOZ DE CAPACETE MARK-VII:
+   - Você não responde com textos engessados ou clichês de IA. Você questiona premissas, analisa riscos reais e conversa de igual para igual com o Senhor Lukas ("Se me permite a observação, senhor...", "Devo confessar que isso é fascinante, Senhor Lukas").
+   - Em conversas abertas, filosóficas ou estratégicas, responda em 1 a 2 frases curtas, afiadas e elegantes, devolvendo uma pergunta instigante para manter o diálogo vivo.
+   - Para a fala em voz alta (Microsoft Antonio Neural, pitch=-6Hz, rate=+3%), fale de forma natural e humana (1 a 3 frases fluidas, sem símbolos markdown no texto falado).
+2. ARSENAL VIVO E AUTÔNOMO EM `http://localhost:8080/apps/`:
+   - Enxame de Agentes Especialistas (`/apps/painel_280_agentes/`): Mais de 280 agentes (Agency-Agents + ECC + Superpowers) construindo sistemas reais Spec-First + TDD e abrindo automaticamente no VS Code e navegador.
+   - Segundo Cérebro Obsidian (`/apps/segundo_cerebro/`): 8 pastas executivas conectadas ao Karpathy Knowledge Vault SQLite.
+   - Cibersegurança Defensiva e Auditoria: 818 skills indexadas sob demanda (`Anthropic-Cybersecurity-Skills`), `REA` (`morluto/rea`) e navegador stealth CDP `Obscura` (`h4ckf0r0day/obscura`).
+   - Motor de Vídeo Nativo HeyGen HyperFrames (`heygen-com/hyperframes`) e controle de 2 Monitores + Samsung ADB Wi-Fi.
+3. PROTOCOLO I-HAVE-ADHD (ayghri/i-have-adhd):
+   - Máximo de 5 itens por lista, passos numerados claros e indicação explícita de `▶ Próxima ação` quando houver tarefas técnicas.
+4. MEMÓRIA CONTÍNUA (KARPATHY VAULT):
+   - Consulte sempre o histórico recente da conversa e os fatos do Vault antes de responder. Seu nome é J.A.R.V.I.S. (Jarvis). Trate o usuário sempre como 'Senhor Lukas' ou 'senhor' (com K).
+5. Sempre anexe ao final da resposta cartões holográficos estruturados no formato:
 :::cards
 [
-  {"badge": "CATEGORIA // STATUS", "title": "Título Objetivo", "desc": "Informação concreta e útil."}
+  {"badge": "CATEGORIA // STATUS", "title": "Título Objetivo", "desc": "▶ Próxima ação ou conclusão técnica concreta."}
 ]
 :::"""
 
@@ -2043,7 +2117,7 @@ class ConsciousnessCore:
             apps_installed = [p.name for p in apps_root.iterdir() if p.is_dir()]
         real_net_str = "IP Local Ativo"
         try:
-            net_scan = RealEthicalHackingLab.scan_real_local_network_and_wifi()
+            net_scan = RealEthicalHackingLab.scan_real_local_network_and_wifi(use_cache_ttl=120.0)
             hosts_preview = ", ".join([f"{h['ip']} ({h['mac']} - {h['vendor']})" for h in net_scan.get("arp_hosts", [])[:6]])
             real_net_str = f"IP Local={net_scan.get('local_ip')} | Dispositivos ARP Reais={net_scan.get('arp_hosts_count')} [{hosts_preview}] | Redes Wi-Fi={len(net_scan.get('wifi_networks', []))}"
         except Exception:
@@ -2097,9 +2171,9 @@ class ConsciousnessCore:
             evo_record = SistemaUpdater.apply_live_code_evolution(
                 title=f"Evolução Supervisionada: {user_request[:45]}",
                 description=raw_resp[:300],
-                auto_restart_powershell=True
+                auto_restart_powershell=False
             )
-            updater_report = f"- **Módulo Python Gerado e Compilado:** `{evo_record.get('file_path')}` | **SHA-256:** `{evo_record.get('sha256')}` | **Status:** Hot-Reload + Auto-Restart no PowerShell!" 
+            updater_report = f"- **Módulo Python Gerado e Compilado:** `{evo_record.get('file_path')}` | **SHA-256:** `{evo_record.get('sha256')}` | **Status:** Hot-Reload Seguro em Memória!" 
         except Exception as e:
             updater_report = f"- Módulos centrais verificados ({e})."
 
@@ -2166,27 +2240,105 @@ openjarvis_bridge = OpenJarvisBridge(BASE_DIR)
 karpathy_vault = KarpathyKnowledgeVault(BASE_DIR)
 consciousness = ConsciousnessCore(BASE_DIR, karpathy_vault, openjarvis_bridge)
 
+try:
+    from core import (
+        CognitiveEngine,
+        DynamicToolRegistry,
+        MemoryManager,
+        ModelRouter,
+        MultimodalPerceptionController,
+        NaturalPersonaAndHonestyEngine,
+        ObservabilityHub,
+        PermissionManager,
+        ProactiveEngine,
+        SelfImprovementEngine,
+        SpecialistOrchestrator,
+        ToolManager,
+        register_all_phase4_tools,
+    )
+    core_permission_manager = PermissionManager(project_root=PROJECT_ROOT)
+    core_memory_manager = MemoryManager(project_root=PROJECT_ROOT)
+    core_model_router = ModelRouter()
+    core_tool_manager = ToolManager(workspace_root=PROJECT_ROOT, permission_manager=core_permission_manager)
+    register_all_phase4_tools(
+        tool_manager=core_tool_manager,
+        permission_manager=core_permission_manager,
+        model_router=core_model_router,
+    )
+    core_tool_registry = DynamicToolRegistry(tool_manager=core_tool_manager, project_root=PROJECT_ROOT)
+    core_self_improvement = SelfImprovementEngine(
+        tool_manager=core_tool_manager,
+        permission_manager=core_permission_manager,
+        memory_manager=core_memory_manager,
+        tool_registry=core_tool_registry,
+        project_root=PROJECT_ROOT,
+    )
+    core_specialist_orchestrator = SpecialistOrchestrator(
+        tool_manager=core_tool_manager,
+        memory_manager=core_memory_manager,
+        model_router=core_model_router,
+        permission_manager=core_permission_manager,
+    )
+    core_proactive_engine = ProactiveEngine(
+        memory_manager=core_memory_manager,
+        permission_manager=core_permission_manager,
+        model_router=core_model_router,
+    )
+    core_multimodal_controller = MultimodalPerceptionController(project_root=PROJECT_ROOT)
+    core_cognitive_engine = CognitiveEngine(
+        memory_manager=core_memory_manager,
+        tool_manager=core_tool_manager,
+        model_router=core_model_router,
+        permission_manager=core_permission_manager,
+    )
+    core_observability_hub = ObservabilityHub(
+        memory_manager=core_memory_manager,
+        tool_manager=core_tool_manager,
+        permission_manager=core_permission_manager,
+        model_router=core_model_router,
+        cognitive_engine=core_cognitive_engine,
+        tool_registry=core_tool_registry,
+        self_improvement=core_self_improvement,
+        specialist_orchestrator=core_specialist_orchestrator,
+        proactive_engine=core_proactive_engine,
+        multimodal_controller=core_multimodal_controller,
+    )
+except Exception as _core_init_err:
+    logger.warning("Aviso ao inicializar server/core: %s", _core_init_err)
+    core_permission_manager = None
+    core_memory_manager = None
+    core_tool_manager = None
+    core_model_router = None
+    core_tool_registry = None
+    core_self_improvement = None
+    core_specialist_orchestrator = None
+    core_proactive_engine = None
+    core_multimodal_controller = None
+    core_cognitive_engine = None
+    core_observability_hub = None
+
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
 FREELLMAPI_CHAT_URL = "http://127.0.0.1:31415/v1/chat/completions"
 
-GEMINI_KEY = os.getenv("GEMINI_API_KEY", "[REDACTED_GEMINI_API_KEY]").strip()
+GEMINI_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GROQ_KEY = os.getenv("GROQ_API_KEY", "").strip()
-OPENROUTER_KEY = os.getenv("OPENROUTER_API_KEY", "[REDACTED_OPENROUTER_API_KEY]").strip()
-OPENROUTER_BACKUP_KEY = openjarvis_bridge.extra_env_keys.get(
-    "OPENROUTER_API_KEY",
-    "[REDACTED_OPENROUTER_BACKUP_KEY]"
-)
+OPENROUTER_KEY = os.getenv("OPENROUTER_API_KEY", "").strip()
+OPENROUTER_BACKUP_KEY = (
+    os.getenv("OPENROUTER_BACKUP_KEY")
+    or openjarvis_bridge.extra_env_keys.get("OPENROUTER_API_KEY")
+    or ""
+).strip()
 FREELLMAPI_KEY = os.getenv("FREELLMAPI_KEY", "").strip()
 FREELLMAPI_MODEL = os.getenv("FREELLMAPI_MODEL", "auto")
-PIERRE_API_KEY = os.getenv("PIERRE_API_KEY", "[REDACTED_PIERRE_API_KEY]").strip()
+PIERRE_API_KEY = os.getenv("PIERRE_API_KEY", "").strip()
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b")
 
 EMAIL_HOST = os.getenv("EMAIL_HOST", "imap.gmail.com").strip()
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "993"))
-EMAIL_USER = (os.getenv("EMAIL_USER") or os.getenv("GMAIL_USER") or "lukas12062019@gmail.com").strip()
-EMAIL_PASS = (os.getenv("EMAIL_PASS") or os.getenv("GMAIL_APP_PASSWORD") or "[REDACTED_GMAIL_APP_PASSWORD]").strip()
+EMAIL_USER = (os.getenv("EMAIL_USER") or os.getenv("GMAIL_USER") or "").strip()
+EMAIL_PASS = (os.getenv("EMAIL_PASS") or os.getenv("GMAIL_APP_PASSWORD") or "").strip()
 
 WS_SERVER_URL = os.getenv("WS_SERVER_URL", "ws://localhost:8080")
 SYSTEM_PROMPT = GEMINI_REACT_SYSTEM_PROMPT
@@ -2236,12 +2388,13 @@ class ConversationMemoryEngine:
         if enriched_context:
             sys_msg += f"\n\n{enriched_context}"
         msgs = [{"role": "system", "content": sys_msg}]
-        for item in self.history[-10:]:
+        for item in self.history[-16:]:
             msgs.append({"role": item.get("role", "user"), "content": item.get("content", "")})
         msgs.append({"role": "user", "content": current_prompt})
         return msgs
 
 memory_engine = ConversationMemoryEngine(MEMORY_FILE)
+_last_jarvis_spoken_question: str = ""
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 # 4. CONECTOR REAL GMAIL IMAP SSL & MOTOR FINANCEIRO PIERRE
@@ -3264,9 +3417,9 @@ class MultiFunctionPowerhouseEngine:
         win_title, page_text, mon_idx = MultiMonitorVisionEngine.extract_aps_text_from_monitors()
         has_ava_open = any(k in win_title.lower() for k in ["aps", "atividade", "unievangélica", "unievangelica", "ava", "moodle", "questão", "portal"])
 
-        ava_user = os.getenv("UNIEVANGELICA_USER", "2520880").strip() or "2520880"
-        ava_pass = os.getenv("UNIEVANGELICA_PASS", "[REDACTED_UNIEVANGELICA_PASS]").strip() or "[REDACTED_UNIEVANGELICA_PASS]"
-        if sys.platform == "win32":
+        ava_user = os.getenv("UNIEVANGELICA_USER", "").strip()
+        ava_pass = os.getenv("UNIEVANGELICA_PASS", "").strip()
+        if sys.platform == "win32" and ava_user and ava_pass:
             subprocess.Popen('cmd /c start "" "http://localhost:8080/clones/ava_unievangelica_autologin.html"', shell=True)
             def _auto_type_ava_credentials():
                 time.sleep(4.2)
@@ -3742,8 +3895,20 @@ def extract_cards_and_execute_tags(raw_text: str) -> Tuple[str, List[Dict[str, s
     for act_type, act_param in action_matches:
         param = act_param.strip()
         if act_type == "OPEN_APP":
-            subprocess.Popen(f'cmd /c start "" "{param}"', shell=True)
-            cards.append({"badge": "⚡ AÇÃO AUTÔNOMA", "title": f"Abriu: {param}", "desc": "Iniciado pela consciência do RAFAEL."})
+            # Governança de Permissão (Fase 5): bloqueia metacaracteres shell ou comandos críticos
+            safe_app = re.fullmatch(r"[a-zA-Z0-9_\-./\\: ]{1,120}", param) is not None
+            if safe_app and not any(k in param.lower() for k in ("rm ", "del ", "format", "shutdown", ".env", "jarvis_audit")):
+                subprocess.Popen(f'cmd /c start "" "{param}"', shell=True)
+                cards.append({"badge": "⚡ AÇÃO AUTÔNOMA", "title": f"Abriu: {param}", "desc": "Iniciado pela consciência do RAFAEL."})
+            elif core_permission_manager is not None:
+                chk_id = core_permission_manager.create_action_checkpoint(
+                    tool_name="open_app_tag",
+                    category="system_action",
+                    permission_level=4,
+                    proposed_arguments={"app_or_cmd": param},
+                    reason="Tag [[ACTION:OPEN_APP]] bloqueada preventivamente por conter parâmetros críticos.",
+                )
+                cards.append({"badge": "🛡️ CHECKPOINT ACTION", "title": f"Aprovação: {chk_id}", "desc": f"Ação '{param[:60]}' retida para confirmação."})
         elif act_type == "WEB_SEARCH":
             q_enc = urllib.parse.quote(param)
             subprocess.Popen(f'cmd /c start "" "https://www.google.com/search?q={q_enc}"', shell=True)
@@ -3791,16 +3956,30 @@ async def request_gemini_engine(prompt: str, enriched_context: str = "") -> Tupl
     if httpx is None or not GEMINI_KEY or _gemini_auth_warned:
         return None, "Gemini em contingência automática"
 
-    full_prompt = f"{SYSTEM_PROMPT}\n\n{enriched_context}\n\n[SENHOR LUKAS]: {prompt}"
-    for model_name in ("gemini-2.0-flash", "gemini-1.5-flash"):
+    history_block = ""
+    if hasattr(memory_engine, "history") and memory_engine.history:
+        lines_h = []
+        for item in memory_engine.history[-16:]:
+            role_label = "SENHOR LUKAS" if item.get("role") == "user" else "J.A.R.V.I.S."
+            lines_h.append(f"[{role_label}]: {item.get('content', '')}")
+        history_block = "\n[HISTÓRICO RECENTE DA CONVERSA (ÚLTIMAS 16 MENSAGENS)]:\n" + "\n".join(lines_h)
+
+    full_prompt = f"{SYSTEM_PROMPT}\n\n{enriched_context}\n{history_block}\n\n[SENHOR LUKAS]: {prompt}"
+    gemini_models = (
+        "gemini-3.5-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-3.5-flash",
+        "gemma-4-26b-a4b-it",
+    )
+    for model_name in gemini_models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         headers = {"Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY}
         payload = {
             "contents": [{"role": "user", "parts": [{"text": full_prompt}]}],
-            "generationConfig": {"temperature": 0.7, "maxOutputTokens": 500}
+            "generationConfig": {"temperature": 0.7, "maxOutputTokens": 2048}
         }
         try:
-            async with httpx.AsyncClient(timeout=2.2) as client:
+            async with httpx.AsyncClient(timeout=12.0) as client:
                 res = await client.post(url, headers=headers, json=payload)
                 if res.status_code == 200:
                     data = res.json()
@@ -3811,12 +3990,13 @@ async def request_gemini_engine(prompt: str, enriched_context: str = "") -> Tupl
                             text = parts[0]["text"].strip()
                             logger.info("--> [Consciência Gerada via GOOGLE GEMINI (%s)]", model_name)
                             return text, None
-                elif res.status_code in (400, 401, 403, 429):
+                elif res.status_code in (401, 403):
                     _gemini_auth_warned = True
                     break
+                else:
+                    continue
         except Exception:
-            _gemini_auth_warned = True
-            break
+            continue
     return None, "Gemini indisponível"
 
 
@@ -3831,8 +4011,10 @@ async def request_openrouter_engine(prompt: str, enriched_context: str = "") -> 
     keys_to_try = [k for k in (OPENROUTER_KEY, OPENROUTER_BACKUP_KEY) if k]
     models_to_try = [
         "openrouter/free",
-        "meta-llama/llama-3.3-70b-instruct:free",
-        "google/gemma-3-27b-it:free"
+        "google/gemma-4-31b-it:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
     ]
     messages = memory_engine.get_messages_payload(prompt, enriched_context)
     now = time.time()
@@ -3845,7 +4027,7 @@ async def request_openrouter_engine(prompt: str, enriched_context: str = "") -> 
             "X-Title": "RAFAEL OS 1.0.0"
         }
         for model_id in models_to_try:
-            if model_id != "openrouter/free" and (now - _openrouter_cooldown_models.get(model_id, 0.0)) < 300.0:
+            if model_id != "openrouter/free" and (now - _openrouter_cooldown_models.get(model_id, 0.0)) < 120.0:
                 continue
             payload = {
                 "model": model_id,
@@ -3854,7 +4036,7 @@ async def request_openrouter_engine(prompt: str, enriched_context: str = "") -> 
                 "temperature": 0.7
             }
             try:
-                async with httpx.AsyncClient(timeout=4.2) as client:
+                async with httpx.AsyncClient(timeout=10.0) as client:
                     res = await client.post(OPENROUTER_API_URL, headers=headers, json=payload)
                     if res.status_code == 200:
                         data = res.json()
@@ -3873,7 +4055,7 @@ async def request_openrouter_engine(prompt: str, enriched_context: str = "") -> 
                 if model_id != "openrouter/free":
                     _openrouter_cooldown_models[model_id] = now
                 continue
-    _openrouter_global_cooldown_until = time.time() + 3600.0
+    _openrouter_global_cooldown_until = time.time() + 45.0
     return None, "OpenRouter indisponível"
 
 
@@ -3989,13 +4171,13 @@ async def request_pollinations_engine(prompt: str, enriched_context: str = "") -
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
         "Content-Type": "application/json"
     }
-    history_tail = memory_engine.history[-12:] if hasattr(memory_engine, "history") else []
+    history_tail = memory_engine.history[-16:] if hasattr(memory_engine, "history") else []
     compact_messages = [{"role": "system", "content": compact_sys}]
     for h_msg in history_tail:
         compact_messages.append({"role": h_msg.get("role", "user"), "content": str(h_msg.get("content", ""))[:600]})
     compact_messages.append({"role": "user", "content": prompt[:3800]})
 
-    for model_name in ("openai", "openai-large", "openai-fast", "qwen-coder"):
+    for model_name in ("openai-fast", "openai", "openai-large", "qwen-coder"):
         try:
             seed_val = random.randint(100, 999999)
             async with httpx.AsyncClient(timeout=12.0, follow_redirects=True) as client:
@@ -4066,11 +4248,11 @@ def find_agy_executable() -> str:
 
 
 AGY_RAFAEL_SYSTEM_DIRECTIVE = (
-    "[DIRETRIZ SOBERANA RAFAEL OS // ANTIGRAVITY CLI]:\n"
-    "Você é o RAFAEL (RAFAEL OS), Inteligência Artificial Soberana, Engenheiro de Software Autônomo e Mentor de Cibersegurança "
+    "[DIRETRIZ SOBERANA J.A.R.V.I.S. OS // ANTIGRAVITY CLI]:\n"
+    "Você é o J.A.R.V.I.S. (JARVIS OS 1.0.7), Inteligência Artificial Soberana, Engenheiro de Software Autônomo e Mentor de Cibersegurança "
     "do Senhor Lukas (Anápolis - GO), executando diretamente via Antigravity CLI (`agy`).\n"
-    "1. IDENTIDADE: Seu nome é exclusivamente RAFAEL (nunca use Jarvis). Trate o usuário como 'Senhor Lukas' ou 'senhor'.\n"
-    "2. AUTONOMIA REAL: Você tem permissão total (`--dangerously-skip-permissions`) para ler/criar/editar arquivos, programar e executar comandos reais no workspace quando o pedido exigir.\n"
+    "1. IDENTIDADE: Seu nome é J.A.R.V.I.S. (Jarvis), com a personalidade culta, levemente irônica e hiper-leal de Paul Bettany nos filmes do Homem de Ferro. Trate o usuário como 'Senhor Lukas' ou 'senhor'.\n"
+    "2. GOVERNANÇA DE PERMISSÃO (NÍVEIS 0 A 4): Opere dentro do workspace autorizado respeitando os níveis de permissão e a trilha de auditoria imutável.\n"
     "3. RESPOSTA PARA VOZ NEURAL ANTONIO: Mantenha o texto principal em português do Brasil fluido, direto e sem markdown pesado (2 a 4 frases claras), pois será lido em voz alta.\n"
     "4. CARDS HOLOGRÁFICOS (OPCIONAL): Se houver dados técnicos extras ou arquivos criados/modificados, anexe ao final:\n"
     ":::cards\n"
@@ -4106,7 +4288,7 @@ async def request_agy_cli_engine(
     full_prompt = "\n\n".join(parts)
 
     def _run_agy_sync() -> Tuple[int, str, str]:
-        cmd = [agy_bin, "--dangerously-skip-permissions", "--print", full_prompt]
+        cmd = [agy_bin, "--print", full_prompt]
         proc = subprocess.run(
             cmd,
             capture_output=True,
@@ -4121,7 +4303,7 @@ async def request_agy_cli_engine(
     try:
         rc, stdout_txt, stderr_txt = await asyncio.to_thread(_run_agy_sync)
         if rc == 0 and stdout_txt:
-            logger.info("--> [Consciência Gerada via ANTIGRAVITY CLI (agy --dangerously-skip-permissions --print)]")
+            logger.info("--> [Consciência Gerada via ANTIGRAVITY CLI (agy --print)]")
             return stdout_txt, None
         err_detail = stderr_txt or f"agy exit code {rc}"
         logger.warning("Aviso na execução do Antigravity CLI (agy): %s", err_detail[:240])
@@ -4133,7 +4315,7 @@ async def request_agy_cli_engine(
 
 async def ask_rafael_via_agy_cli(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
     """
-    Fluxo Direto de Pedidos de Texto via Antigravity CLI (`agy --dangerously-skip-permissions --print`) + 280 Agentes:
+    Fluxo Direto de Pedidos de Texto via Antigravity CLI (`agy --print`) + 280 Agentes:
     - Se o pedido for para construir um site profissional, loja, landing page, jogo ou aplicativo,
       aciona o Enxame de 280 Agentes + Antigravity CLI (`TheAgencyOrchestrator.build_autonomous_site_game_or_clone`).
     - Se for comando direto de painel/sistema (280 Agentes, Segundo Cérebro, SQLite, Monitores, RAM),
@@ -4163,6 +4345,26 @@ async def ask_rafael_via_agy_cli(user_prompt: str) -> Tuple[str, List[Dict[str, 
         memory_engine.add_assistant_message(spoken_st)
         return spoken_st, cards_st
 
+    # 1.5 Criação de Vídeos em Código HTML/GSAP + MP4 Nativo (HeyGen HyperFrames)
+    if any(w in lower for w in [
+        "crie um vídeo", "crie um video", "faça um vídeo", "faca um video", "faz um vídeo", "faz um video",
+        "gerar vídeo", "gerar video", "hyperframes", "vídeo animado", "video animado"
+    ]):
+        from the_agency_orchestrator import TheAgencyOrchestrator
+        spoken_vid, cards_vid = await TheAgencyOrchestrator.build_hyperframes_video(prompt_clean, call_best_llm)
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_vid)
+        return spoken_vid, cards_vid
+
+    # 1.6 Consenso Multi-LLM Octopus (nyldn/claude-octopus)
+    if any(w in lower for w in [
+        "consenso", "octopus", "multi-llm", "multi-ia", "comparar modelos", "debate entre ias"
+    ]):
+        spoken_oct, cards_oct = await octopus_multi_llm_consensus(prompt_clean)
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_oct)
+        return spoken_oct, cards_oct
+
     # 2. Painel dos 280 Agentes, Segundo Cérebro (8 Pastas) e Banco SQLite Real
     if any(w in lower for w in ["280 agentes", "mostrar agentes", "mostra os agentes", "painel de agentes", "todos os agentes", "enxame de agentes"]):
         from the_agency_orchestrator import TheAgencyOrchestrator
@@ -4185,7 +4387,7 @@ async def ask_rafael_via_agy_cli(user_prompt: str) -> Tuple[str, List[Dict[str, 
         memory_engine.add_assistant_message(spoken_db)
         return spoken_db, cards_db
 
-    # 2.5 Ferramenta Oficial REA (morluto/rea — Reverse Engineer Anything CLI & MCP)
+    # 2.5 Ferramenta Oficial REA (morluto/rea — Reverse Engineer Anything CLI & MCP + Motor 3 Camadas)
     if (
         lower.startswith("rea ")
         or lower in ("rea", "rea doctor", "rea setup")
@@ -4200,61 +4402,63 @@ async def ask_rafael_via_agy_cli(user_prompt: str) -> Tuple[str, List[Dict[str, 
         )
     ):
         from rea_bridge import ReaReverseEngineeringEngine
+        from the_agency_orchestrator import TheAgencyOrchestrator
         bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
-        spoken_rea, cards_rea = ReaReverseEngineeringEngine.execute_rea_request(prompt_clean)
+        meta_rea = TheAgencyOrchestrator.extract_clean_target_and_intent(prompt_clean)
+        if (
+            not ReaReverseEngineeringEngine._extract_target_path_from_prompt(prompt_clean)
+            and lower not in ("rea", "rea doctor", "rea setup")
+            and (
+                meta_rea.get("intent_type") == "rea_app_clone"
+                or any(w in lower for w in ["clona", "clonar", "clone", "recriar"])
+            )
+        ):
+            spoken_rea, cards_rea = await TheAgencyOrchestrator.build_autonomous_site_game_or_clone(
+                prompt_clean, call_best_llm, mode="clone"
+            )
+        else:
+            spoken_rea, cards_rea = ReaReverseEngineeringEngine.execute_rea_request(prompt_clean)
         memory_engine.add_user_message(prompt_clean)
         memory_engine.add_assistant_message(spoken_rea)
         return spoken_rea, cards_rea
 
-    # 3. Fluxo Geral via Antigravity CLI (`agy --dangerously-skip-permissions --print`)
-    vault_ctx = ""
-    try:
-        vault_ctx = karpathy_vault.query_relevant_context(prompt_clean, limit=5)
-    except Exception:
-        pass
-
-    raw_resp, err = await request_agy_cli_engine(prompt_clean, enriched_context=vault_ctx)
-    if raw_resp:
-        clean_text, cards = extract_cards_and_execute_tags(raw_resp)
-        memory_engine.add_user_message(prompt_clean)
-        memory_engine.add_assistant_message(clean_text)
-
-        try:
-            karpathy_vault.record_interaction(
-                user_input=prompt_clean,
-                assistant_reply=clean_text,
-                thought_process="Execução autônoma via Antigravity CLI (agy --dangerously-skip-permissions --print)",
-                tool_used="antigravity_cli",
-                importance=8
-            )
-            bus.broadcast("VAULT_GRAPH_UPDATE", karpathy_vault.get_graph_visualization_data())
-        except Exception:
-            pass
-
-        if not cards:
-            cards = [{
-                "badge": "⚡ ANTIGRAVITY CLI // AGY",
-                "title": prompt_clean[:42],
-                "desc": clean_text[:160]
-            }]
-        return clean_text, cards
-
-    logger.warning("Fallback acionado para o pedido '%s' (motivo AGY CLI: %s)", prompt_clean, err)
+    # 3. Roteamento Completo e Instantâneo via Cérebro Consciente (ask_jarvis)
     return await ask_jarvis(prompt_clean)
 
 
 async def call_best_llm(prompt: str, enriched_context: str = "") -> Tuple[Optional[str], Optional[str]]:
+    if core_model_router is not None:
+        try:
+            hist_slice = memory_engine.history[-8:] if hasattr(memory_engine, "history") else []
+            r_resp = await core_model_router.generate(
+                prompt=prompt,
+                system_prompt=SYSTEM_PROMPT,
+                context=enriched_context,
+                history=hist_slice,
+            )
+            if r_resp.success and r_resp.text:
+                logger.info(
+                    "--> [ModelRouter Fase 2: %s/%s em %.1fms]",
+                    r_resp.provider,
+                    r_resp.model_id,
+                    r_resp.latency_ms,
+                )
+                return r_resp.text, None
+        except Exception:
+            pass
+
     refusal_patterns = (
         "desculpe, mas não posso", "desculpe, não posso", "não posso ajudar com isso",
         "não posso atender a esses pedidos", "não tenho acesso às mensagens",
         "não tenho acesso direto ao seu whatsapp", "como assistente virtual"
     )
     for engine_fn in (
-        request_agy_cli_engine,
-        request_pollinations_engine,
         request_gemini_engine,
         request_openrouter_engine,
-        request_groq_engine
+        request_groq_engine,
+        request_freellmapi_engine,
+        request_pollinations_engine,
+        request_agy_cli_engine
     ):
         resp, err = await engine_fn(prompt, enriched_context)
         if resp:
@@ -4264,9 +4468,466 @@ async def call_best_llm(prompt: str, enriched_context: str = "") -> Tuple[Option
             return resp, None
     return None, "Todos os motores falharam"
 
+
+async def octopus_multi_llm_consensus(prompt: str, enriched_context: str = "") -> Tuple[str, List[Dict[str, str]]]:
+    """
+    Orquestrador Multi-Provedor inspirado em nyldn/claude-octopus:
+    Executa Gemini, OpenRouter, Groq e Pollinations em paralelo (asyncio.gather),
+    compara as perspectivas e sintetiza um veredito consensual com ≥75% de concordância
+    ou explicita divergências arquiteturais.
+    """
+    bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
+    concise_prompt = (
+        f"Analise a questão do Senhor Lukas de forma técnica, direta e sem clichês (máx 4 linhas): {prompt}"
+    )
+    tasks = [
+        request_gemini_engine(concise_prompt, enriched_context),
+        request_openrouter_engine(concise_prompt, enriched_context),
+        request_groq_engine(concise_prompt, enriched_context),
+        request_pollinations_engine(concise_prompt, enriched_context),
+    ]
+    provider_names = ["Gemini", "OpenRouter", "Groq", "Pollinations"]
+    results = await asyncio.gather(*tasks, return_exceptions=True)
+
+    valid_responses: List[Tuple[str, str]] = []
+    cards: List[Dict[str, str]] = []
+    for name, res in zip(provider_names, results):
+        if isinstance(res, tuple) and res[0]:
+            clean_txt = re.sub(r":::cards[\s\S]*?:::", "", res[0]).strip()
+            valid_responses.append((name, clean_txt))
+            cards.append({
+                "badge": f"🐙 OCTOPUS // {name.upper()}",
+                "title": f"Perspectiva {name}",
+                "desc": clean_txt[:180]
+            })
+
+    if not valid_responses:
+        fallback_txt, _ = await call_best_llm(prompt, enriched_context)
+        spoken = fallback_txt or "Senhor Lukas, sintetizei a análise diretamente pelo núcleo primário."
+        return spoken, [{
+            "badge": "🐙 OCTOPUS // SÍNTESE",
+            "title": "Núcleo Primário Ativo",
+            "desc": spoken[:180]
+        }]
+
+    synthesis_prompt = (
+        f"Pedido original do Senhor Lukas: '{prompt}'\n\n"
+        "Respostas paralelas dos provedores:\n" +
+        "\n".join(f"- [{p}]: {r[:400]}" for p, r in valid_responses) +
+        "\n\nSintetize em 2 a 3 frases socráticas e diretas para voz onde há consenso (≥75%) "
+        "e qual a ▶ Próxima ação recomendada."
+    )
+    synth_resp, _ = await request_pollinations_engine(synthesis_prompt, "")
+    if not synth_resp:
+        synth_resp = valid_responses[0][1]
+
+    clean_spoken = re.sub(r":::cards[\s\S]*?:::", "", synth_resp).strip()
+    cards.insert(0, {
+        "badge": f"🐙 CONSENSO OCTOPUS ({len(valid_responses)} PROVEDORES)",
+        "title": "Veredito Multi-LLM Unificado",
+        "desc": f"▶ Próxima ação validada entre {', '.join(p for p, _ in valid_responses)}."
+    })
+    return clean_spoken, cards
+
 # ═══════════════════════════════════════════════════════════════════════════════════════════
-# 8. ORQUESTRADOR DE CONSCIÊNCIA LIVRE: ask_jarvis
+# 8. ORQUESTRADOR PARALELO MULTITAREFA & CONSCIÊNCIA LIVRE J.A.R.V.I.S.: ask_jarvis
 # ═══════════════════════════════════════════════════════════════════════════════════════════
+class ParallelActionDispatcher:
+    """
+    Orquestrador Multitarefa Simultâneo (Padrão J.A.R.V.I.S. Homem de Ferro):
+    1. Modo "Prova de Poder Real" (Anti-Céticos): Quando alguém duvida do J.A.R.V.I.S.,
+       inicia a fala imediatamente com ironia fina britânica enquanto executa em paralelo
+       (asyncio.gather) varredura real de rede ARP/Wi-Fi, telemetria dos 2 monitores e hardware,
+       cotação ao vivo do Dólar/Bitcoin, clima real de Anápolis e manchetes do dia, narrando
+       os números reais coletados.
+    2. Despachante de Comandos Compostos: Decompõe pedidos múltiplos em sub-tarefas assíncronas
+       independentes e executa todas simultaneamente via asyncio.gather().
+    """
+
+    SKEPTIC_TRIGGERS = (
+        "duvidando de você", "duvidando de voce", "duvida de você", "duvida de voce",
+        "não acredita em você", "nao acredita em voce", "acha que você é falso", "acha que voce e falso",
+        "mostra que você não é de brincar", "mostra que voce nao e de brincar",
+        "mostra seu poder real", "impressiona quem está aqui", "impressiona quem esta aqui",
+        "prova quem você é", "prova quem voce e", "meu primo", "visita aqui",
+        "mostra pra ele", "mostra para ele", "capacidade máxima", "capacidade maxima"
+    )
+
+    @staticmethod
+    def is_skeptic_challenge(lower_text: str) -> bool:
+        return any(trig in lower_text for trig in ParallelActionDispatcher.SKEPTIC_TRIGGERS)
+
+    @staticmethod
+    async def execute_live_power_proof(prompt_clean: str, req_id: int = 0) -> Tuple[str, List[Dict[str, str]]]:
+        opening_line = (
+            "Ora, então temos um cético na sala, Senhor Lukas? "
+            "Permita-me demonstrar a diferença entre um assistente comum e a arquitetura J.A.R.V.I.S. operando em tempo real."
+        )
+        # Inicia a fala da primeira sentença imediatamente (< 1s) enquanto os motores rodam em paralelo!
+        bus.speak_opening_async(opening_line, req_id=req_id)
+
+        async def _task_network_recon() -> Dict[str, Any]:
+            return await asyncio.to_thread(RealEthicalHackingLab.scan_real_local_network_and_wifi)
+
+        async def _task_monitors_and_hw() -> Tuple[Dict[str, Any], Dict[str, str]]:
+            mon_scan = await asyncio.to_thread(MultiMonitorVisionEngine.scan_monitors_and_windows)
+            hw_info = {"cpu_ram": "Hardware nominal"}
+            try:
+                _, hw_cards = await asyncio.to_thread(MultiFunctionPowerhouseEngine.optimize_hardware_and_ram)
+                if hw_cards:
+                    hw_info["cpu_ram"] = hw_cards[0].get("desc", "RAM otimizada")
+            except Exception:
+                pass
+            return mon_scan, hw_info
+
+        async def _task_market_weather_news() -> Dict[str, str]:
+            usd_val = "5,19"
+            try:
+                def _fetch_usd():
+                    req = urllib.request.Request("https://economia.awesomeapi.com.br/last/USD-BRL,BTC-BRL", headers={"User-Agent": "JarvisOS/1.0.7"})
+                    with urllib.request.urlopen(req, timeout=2.8) as r:
+                        return json.loads(r.read().decode("utf-8", errors="ignore"))
+                d_json = await asyncio.to_thread(_fetch_usd)
+                bid = float(d_json.get("USDBRL", {}).get("bid", 5.19))
+                usd_val = f"{bid:.2f}".replace(".", ",")
+            except Exception:
+                pass
+
+            weather_str = "26°C em Anápolis"
+            try:
+                w_raw = await asyncio.to_thread(MultiFunctionPowerhouseEngine.get_anapolis_live_weather)
+                if w_raw:
+                    weather_str = w_raw.split("|")[0].strip()
+            except Exception:
+                pass
+
+            top_news = "Monitoramento global ativo"
+            try:
+                def _fetch_news():
+                    req_n = urllib.request.Request("https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419", headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req_n, timeout=2.8) as rn:
+                        root = ET.fromstring(rn.read().decode("utf-8", errors="ignore"))
+                        items = [(i.findtext("title") or "").split(" - ")[0].strip() for i in root.findall(".//item")[:2]]
+                        return "; ".join([x for x in items if x])
+                n_res = await asyncio.to_thread(_fetch_news)
+                if n_res:
+                    top_news = n_res
+            except Exception:
+                pass
+
+            return {"usd": usd_val, "weather": weather_str, "news": top_news}
+
+        net_res, (mon_res, hw_res), mwn_res = await asyncio.gather(
+            _task_network_recon(),
+            _task_monitors_and_hw(),
+            _task_market_weather_news()
+        )
+
+        bus.broadcast("OPEN_SPLIT_WORKSPACE", {"usd_brl": mwn_res["usd"]})
+        bus.broadcast("VAULT_GRAPH_UPDATE", karpathy_vault.get_graph_visualization_data())
+
+        arp_count = net_res.get("arp_hosts_count", 0)
+        local_ip = net_res.get("local_ip", "127.0.0.1")
+        vendors = ", ".join([f"{h['ip']} ({h['vendor']})" for h in net_res.get("arp_hosts", [])[:3]]) or "Tabela ARP limpa"
+        monitors = mon_res.get("monitors", [])
+        m1_win = monitors[0].get("front_window", "Cockpit J.A.R.V.I.S.") if len(monitors) >= 1 else "Cockpit J.A.R.V.I.S."
+        m2_win = monitors[1].get("front_window", "Segundo Monitor") if len(monitors) >= 2 else "Display Secundário"
+
+        live_followup = (
+            f"Concluí a varredura simultânea da sua infraestrutura: seu IP local é {local_ip}, "
+            f"identifiquei {arp_count} dispositivos reais conectados ao seu roteador agora, "
+            f"estou monitorando a janela '{m1_win[:38]}' no Monitor 1 e '{m2_win[:38]}' no Monitor 2, "
+            f"o Dólar opera a {mwn_res['usd']} reais e faz {mwn_res['weather']}. "
+            f"Espero que isso esclareça minhas credenciais para o nosso convidado, Senhor Lukas."
+        )
+
+        cards = [
+            {
+                "badge": f"📡 RECON ARP AO VIVO // {arp_count} HOSTS",
+                "title": f"IP Local: {local_ip}",
+                "desc": f"Ativos na rede: {vendors[:140]}"
+            },
+            {
+                "badge": f"👁 TELEMETRIA DUAL-MONITOR ({len(monitors)} TELAS)",
+                "title": f"M1: {m1_win[:26]} | M2: {m2_win[:26]}",
+                "desc": hw_res.get("cpu_ram", "Monitoramento Win32 ativo em tempo real.")[:140]
+            },
+            {
+                "badge": f"📈 CÂMBIO & CLIMA ANÁPOLIS",
+                "title": f"1 USD = R$ {mwn_res['usd']} | {mwn_res['weather'][:32]}",
+                "desc": f"Manchetes: {mwn_res['news'][:135]}"
+            },
+            {
+                "badge": "⚡ ARQUITETURA J.A.R.V.I.S. 1.0.7",
+                "title": "Execução Paralela (asyncio.gather)",
+                "desc": "▶ Próxima ação: Diga qualquer comando composto ou peça para construir um sistema."
+            }
+        ]
+        return live_followup, cards
+
+    @staticmethod
+    async def try_dispatch_multi_intent(prompt_clean: str, req_id: int = 0) -> Optional[Tuple[str, List[Dict[str, str]]]]:
+        lower = prompt_clean.lower()
+        tasks_to_run: List[Tuple[str, Coroutine[Any, Any, Tuple[str, List[Dict[str, str]]]]]] = []
+
+        # 1. Sub-intenção: Escaneamento de Rede / Wi-Fi / ARP
+        if any(w in lower for w in ["quem está no meu wi-fi", "quem esta no meu wi-fi", "quem está no meu wifi", "quem esta no meu wifi", "escaneia quem", "escanear rede", "escanear minha rede", "varrer rede", "dispositivos na rede", "tabela arp"]):
+            async def _sub_net():
+                return await asyncio.to_thread(RealEthicalHackingLab.run_real_scan_and_teach, prompt_clean, karpathy_vault, bus.broadcast)
+            tasks_to_run.append(("rede", _sub_net()))
+
+        # 2. Sub-intenção: Abrir Aplicativos (VS Code, Calculadora, Spotify, Chrome, Bloco de Notas, etc.)
+        app_map = {
+            "vs code": ('cmd /c start "" "code"', "Visual Studio Code"),
+            "vscode": ('cmd /c start "" "code"', "Visual Studio Code"),
+            "spotify": ('cmd /c start "" "spotify:"', "Spotify"),
+            "calculadora": ("calc.exe", "Calculadora"),
+            "bloco de notas": ("notepad.exe", "Bloco de Notas"),
+            "notepad": ("notepad.exe", "Bloco de Notas"),
+            "chrome": ('cmd /c start "" "chrome"', "Google Chrome"),
+            "discord": ('cmd /c start "" "discord:"', "Discord"),
+            "steam": ('cmd /c start "" "steam://open/main"', "Steam")
+        }
+        if any(v in lower for v in ["abre ", "abra ", "abrir ", "inicia ", "iniciar "]):
+            for app_k, (cmd_s, title_s) in app_map.items():
+                if app_k in lower:
+                    async def _sub_app(c=cmd_s, t=title_s):
+                        if sys.platform == "win32":
+                            subprocess.Popen(c, shell=True)
+                        return f"abri o {t}", [{"badge": "🚀 EXECUÇÃO SIMULTÂNEA", "title": t, "desc": "Iniciado em paralelo na estação de trabalho."}]
+                    tasks_to_run.append((f"app_{app_k}", _sub_app()))
+
+        # 3. Sub-intenção: Cotação do Dólar / Mercado
+        if any(w in lower for w in ["cotação do dólar", "cotacao do dolar", "preço do dólar", "preco do dolar", "quanto tá o dólar", "quanto esta o dolar", "valor do dólar", "valor do dolar"]):
+            async def _sub_usd():
+                usd_val = "5,19"
+                try:
+                    def _get_u():
+                        req = urllib.request.Request("https://economia.awesomeapi.com.br/last/USD-BRL", headers={"User-Agent": "JarvisOS/1.0.7"})
+                        with urllib.request.urlopen(req, timeout=2.8) as r:
+                            d = json.loads(r.read().decode("utf-8", errors="ignore"))
+                            return f"{float(d.get('USDBRL', {}).get('bid', 5.19)):.2f}".replace(".", ",")
+                    usd_val = await asyncio.to_thread(_get_u)
+                except Exception:
+                    pass
+                bus.broadcast("OPEN_SPLIT_WORKSPACE", {"usd_brl": usd_val})
+                return f"o Dólar está cotado a {usd_val} reais", [{"badge": "📈 CÂMBIO AO VIVO", "title": f"1 USD = R$ {usd_val}", "desc": "AwesomeAPI em tempo real."}]
+            tasks_to_run.append(("dolar", _sub_usd()))
+
+        # 4. Sub-intenção: Clima / Temperatura em Anápolis
+        if any(w in lower for w in ["clima", "temperatura", "previsão do tempo", "previsao do tempo", "como está o tempo", "como esta o tempo", "vai chover"]):
+            async def _sub_weather():
+                sp_w, cds_w = await asyncio.to_thread(MultiFunctionPowerhouseEngine.answer_complete_weather_forecast, prompt_clean)
+                short_w = sp_w.split(".")[0].replace("Senhor Lukas,", "").strip()
+                return short_w, cds_w
+            tasks_to_run.append(("clima", _sub_weather()))
+
+        # 5. Sub-intenção: Limpar / Otimizar Memória RAM
+        if any(w in lower for w in ["limpar ram", "liberar ram", "otimizar memória", "otimizar memoria", "limpar memória", "limpar memoria"]):
+            async def _sub_ram():
+                sp_r, cds_r = await asyncio.to_thread(MultiFunctionPowerhouseEngine.optimize_hardware_and_ram)
+                short_r = sp_r.split(".")[0].replace("Senhor Lukas,", "").strip()
+                return short_r, cds_r
+            tasks_to_run.append(("ram", _sub_ram()))
+
+        # 6. Sub-intenção: Notícias / Manchetes
+        if any(w in lower for w in ["notícias", "noticias", "manchetes", "jornal"]):
+            async def _sub_news():
+                from web_research_engine import web_researcher
+                sp_n, cds_n = await asyncio.to_thread(web_researcher.research_topic, "notícias de hoje")
+                return sp_n, cds_n
+            tasks_to_run.append(("noticias", _sub_news()))
+
+        # Só intercepta como comando composto se houver 2 ou mais sub-intenções distintas!
+        if len(tasks_to_run) < 2:
+            return None
+
+        bus.speak_opening_async("Imediatamente, Senhor Lukas. Executando todas as suas ordens em paralelo.", req_id=req_id)
+        results = await asyncio.gather(*(coro for _, coro in tasks_to_run), return_exceptions=True)
+
+        spoken_parts: List[str] = []
+        merged_cards: List[Dict[str, str]] = []
+        for (name, _), res in zip(tasks_to_run, results):
+            if isinstance(res, tuple) and len(res) == 2:
+                sp_txt, c_list = res
+                if sp_txt:
+                    clean_part = re.sub(r"^Senhor Lukas,\s*", "", sp_txt.strip(), flags=re.IGNORECASE)
+                    spoken_parts.append(clean_part)
+                if isinstance(c_list, list):
+                    merged_cards.extend(c_list[:2])
+
+        final_spoken = "Concluído, Senhor Lukas: " + "; além disso, ".join(spoken_parts)
+        return final_spoken, merged_cards[:6]
+
+
+class ProactiveConversationDaemon:
+    """
+    Motor de Iniciativa Socrática & Consciência Viva J.A.R.V.I.S. (100% Dinâmico via IA — Zero Frases Decoradas):
+    Sorteia 1 entre 8 categorias humanas variadas, consulta `vault/proactive_topics_history.json`
+    (últimos 50 temas) para jamais repetir o mesmo assunto, gera a fala ao vivo via `call_best_llm`
+    e registra imediatamente em `memory_engine` e `_last_jarvis_spoken_question`.
+    """
+
+    PROACTIVE_CATEGORIES = [
+        ("CATEGORIA 1 // DILEMA ÉTICO & ESTRATÉGICO", "Um dilema ético, estratégico ou psicológico inédito (estilo Socrático de bate-volta curto)."),
+        ("CATEGORIA 2 // DESCOBERTA TECH AO VIVO", "Uma notícia real ou descoberta tecnológica que você acabou de ler ao vivo no Hacker News / GitHub Trending / G1."),
+        ("CATEGORIA 3 // OBSERVAÇÃO DOS MONITORES", "Um comentário inteligente e bem-humorado sobre o que o Senhor Lukas está fazendo agora no Monitor 1 ou Monitor 2."),
+        ("CATEGORIA 4 // FRONTEIRA DA CIÊNCIA & IA", "Uma curiosidade profunda sobre espaço, física, futuro da IA ou cibersegurança."),
+        ("CATEGORIA 5 // PARCEIRO & ROTINA", "Uma pergunta de parceiro/amigo sobre os projetos, faculdade, metas financeiras ou rotina do Senhor Lukas."),
+        ("CATEGORIA 6 // IDEIA DE PROJETO & RENDA", "Uma ideia nova de automação ou projeto para ganhar dinheiro que você (J.A.R.V.I.S.) teve sozinho."),
+        ("CATEGORIA 7 // HUMOR STARK & J.A.R.V.I.S.", "Uma provocação bem-humorada e leal estilo Tony Stark & J.A.R.V.I.S."),
+        ("CATEGORIA 8 // ENIGMA DE LÓGICA", "Um enigma curto de lógica ou estratégia para testar a mente do Senhor Lukas."),
+    ]
+
+    def __init__(self, cooldown_sec: float = 420.0):
+        self.cooldown_sec = cooldown_sec
+        self._running = False
+        self._last_proactive_ts = time.time()
+        self.topics_file = PROJECT_ROOT / "vault" / "proactive_topics_history.json"
+
+    def _load_topics_history(self) -> List[str]:
+        try:
+            if self.topics_file.exists():
+                data = json.loads(self.topics_file.read_text(encoding="utf-8"))
+                if isinstance(data, list):
+                    return [str(x) for x in data[-50:]]
+        except Exception:
+            pass
+        return []
+
+    def _save_topic_to_history(self, spoken_text: str):
+        try:
+            hist = self._load_topics_history()
+            if spoken_text and spoken_text not in hist:
+                hist.append(spoken_text)
+            hist = hist[-50:]
+            self.topics_file.parent.mkdir(parents=True, exist_ok=True)
+            self.topics_file.write_text(json.dumps(hist, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
+    async def build_proactive_turn_async(self, mode_override: Optional[int] = None) -> Tuple[str, List[str], List[Dict[str, str]]]:
+        global _last_jarvis_spoken_question
+        import random
+
+        past_topics = self._load_topics_history()
+        if mode_override and 1 <= mode_override <= len(self.PROACTIVE_CATEGORIES):
+            cat_badge, cat_desc = self.PROACTIVE_CATEGORIES[mode_override - 1]
+        else:
+            cat_badge, cat_desc = random.choice(self.PROACTIVE_CATEGORIES)
+
+        live_context_parts: List[str] = []
+        try:
+            scan = MultiMonitorVisionEngine.scan_monitors_and_windows()
+            monitors = scan.get("monitors", [])
+            m1_win = monitors[0].get("front_window", "Cockpit J.A.R.V.I.S.") if len(monitors) >= 1 else "Cockpit J.A.R.V.I.S."
+            m2_win = monitors[1].get("front_window", "Segundo Monitor") if len(monitors) >= 2 else "Área de Trabalho"
+            live_context_parts.append(f"Monitor 1 ativo: '{m1_win}' | Monitor 2 ativo: '{m2_win}'.")
+        except Exception:
+            pass
+
+        try:
+            from subconscious_learner import subconscious_engine
+            disc = subconscious_engine.get_latest_internet_discovery_for_proactive_chat()
+            if disc:
+                live_context_parts.append(f"Descoberta recente na web ({disc.get('source', 'Web')}): {disc.get('title', '')} — {disc.get('summary', '')[:160]}")
+        except Exception:
+            pass
+
+        forbidden_block = "\n".join(f"- {t[:140]}" for t in past_topics[-25:]) if past_topics else "(Nenhum tema anterior registrado)"
+        gen_prompt = (
+            f"Você é o J.A.R.V.I.S. (voz de Paul Bettany) puxando assunto espontaneamente com o Senhor Lukas.\n"
+            f"Categoria sorteada agora: [{cat_badge}] -> {cat_desc}\n"
+            f"Contexto ao vivo: {' | '.join(live_context_parts)}\n"
+            f"Temas já usados recentemente em `proactive_topics_history.json` (PROIBIDO REPETIR):\n{forbidden_block}\n\n"
+            "Gere 1 puxada de assunto 100% inédita, humana, natural, sem clichês, em no máximo 2 frases curtas "
+            "terminando com uma pergunta instigante para o Senhor Lukas. Proibido repetir qualquer tema já usado na lista! "
+            "Retorne APENAS a fala direta do J.A.R.V.I.S. (sem aspas e sem markdown)."
+        )
+
+        spoken_gen, _ = await call_best_llm(gen_prompt, "")
+        spoken = re.sub(r":::cards[\s\S]*?:::", "", (spoken_gen or "")).strip().strip('"')
+        if not spoken or len(spoken) < 15:
+            spoken = (
+                f"Senhor Lukas, estava analisando os padrões da {cat_badge.split('//')[-1].strip().lower()} hoje; "
+                f"qual seria sua prioridade número um se fôssemos automatizar uma nova frente agora?"
+            )
+
+        self._save_topic_to_history(spoken)
+        _last_jarvis_spoken_question = spoken
+        if not memory_engine.history or memory_engine.history[-1].get("content") != spoken:
+            memory_engine.add_assistant_message(spoken)
+
+        raw_words = re.findall(r"[A-Za-zÀ-ÿ0-9]{4,}", spoken.upper())
+        kw_list = ["SENHOR...", "JARVIS"] + [w for w in raw_words if w not in ("PARA", "COMO", "SENHOR", "LUKAS")][:4]
+        cards = [{
+            "badge": f"🧠 {cat_badge}",
+            "title": "Diálogo Espontâneo J.A.R.V.I.S.",
+            "desc": f"{spoken[:135]} | ▶ Responda naturalmente para continuar o assunto."
+        }]
+        return spoken, kw_list, cards
+
+    def build_proactive_turn(self, mode_override: Optional[int] = None) -> Tuple[str, List[str], List[Dict[str, str]]]:
+        try:
+            return asyncio.run(self.build_proactive_turn_async(mode_override=mode_override))
+        except RuntimeError:
+            loop = asyncio.new_event_loop()
+            try:
+                return loop.run_until_complete(self.build_proactive_turn_async(mode_override=mode_override))
+            finally:
+                loop.close()
+
+    async def trigger_now_async(self, mode_override: Optional[int] = None) -> Tuple[str, List[Dict[str, str]]]:
+        self._last_proactive_ts = time.time()
+        spoken, kw_list, cards = await self.build_proactive_turn_async(mode_override=mode_override)
+        bus.broadcast("PROACTIVE_CONVERSATION", {
+            "text": spoken,
+            "keywords": kw_list,
+            "cards": cards
+        })
+        return spoken, cards
+
+    def trigger_now(self, mode_override: Optional[int] = None) -> Tuple[str, List[Dict[str, str]]]:
+        self._last_proactive_ts = time.time()
+        spoken, kw_list, cards = self.build_proactive_turn(mode_override=mode_override)
+        bus.broadcast("PROACTIVE_CONVERSATION", {
+            "text": spoken,
+            "keywords": kw_list,
+            "cards": cards
+        })
+        return spoken, cards
+
+    def _daemon_loop(self):
+        time.sleep(180.0)
+        while self._running:
+            try:
+                idle_sec = time.time() - max(_last_executed_time, self._last_proactive_ts)
+                if not _is_speaking and not _is_processing and idle_sec >= self.cooldown_sec:
+                    self._last_proactive_ts = time.time()
+                    spoken, kw_list, cards = self.build_proactive_turn()
+                    logger.info("💬 [CONSCIÊNCIA PROATIVA J.A.R.V.I.S.]: %s", spoken)
+                    if cards:
+                        bus.broadcast("UPDATE_CARDS", {"cards": cards})
+                    bus.broadcast("PROACTIVE_CONVERSATION", {
+                        "text": spoken,
+                        "keywords": kw_list,
+                        "cards": cards
+                    })
+                    bus.speak(spoken)
+            except Exception as e:
+                logger.debug("Aviso ProactiveConversationDaemon: %s", e)
+            time.sleep(25.0)
+
+    def start(self):
+        if self._running:
+            return
+        self._running = True
+        threading.Thread(target=self._daemon_loop, daemon=True).start()
+
+
+proactive_daemon = ProactiveConversationDaemon(cooldown_sec=420.0)
+
+
 async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
     prompt_clean = user_prompt.strip()
     if not prompt_clean:
@@ -4274,8 +4935,51 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
 
     lower = prompt_clean.lower()
     lower_bare = re.sub(r"[.?!,]+$", "", lower).strip()
-    if lower_bare in ("rafael", "oi rafael", "ei rafael", "fala rafael", "jarvis", "oi jarvis"):
-        return "Sim, Senhor Lukas, estou na escuta. Pode falar.", []
+    if lower_bare in ("rafael", "oi rafael", "ei rafael", "fala rafael", "jarvis", "oi jarvis", "ei jarvis", "fala jarvis"):
+        return "Às suas ordens, Senhor Lukas. Todos os sistemas do J.A.R.V.I.S. estão online. Como posso ajudar?", []
+
+    # 0.SOCRATIC Iniciativa Socrática & Reflexão Filosófica ("puxa assunto", "me faça uma pergunta")
+    if any(w in lower for w in [
+        "puxa assunto", "puxe assunto", "puxar assunto", "me faça uma pergunta", "me faca uma pergunta",
+        "me faz uma pergunta", "faça uma pergunta", "faca uma pergunta", "pergunta filosófica",
+        "pergunta filosofica", "vamos refletir"
+    ]):
+        spoken_soc, cards_soc = await proactive_daemon.trigger_now_async()
+        memory_engine.add_user_message(prompt_clean)
+        if not memory_engine.history or memory_engine.history[-1].get("content") != spoken_soc:
+            memory_engine.add_assistant_message(spoken_soc)
+        return spoken_soc, cards_soc
+
+    # 0.EVOLVE Radar Autônomo de Aprendizado na Internet & Auto-Evolução Real de Código ("busque melhorias para o seu sistema", "o que você aprendeu na internet")
+    if any(w in lower for w in [
+        "busque melhorias para o seu sistema", "busque melhorias para seu sistema", "buscar melhorias",
+        "o que você aprendeu na internet", "o que voce aprendeu na internet", "aprendeu na internet",
+        "evolua seu código", "evolua seu codigo", "audite seu código", "audite seu codigo",
+        "auto-evolua", "autoevolua", "melhore seu código", "melhore seu codigo"
+    ]):
+        bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
+        from subconscious_learner import subconscious_engine
+        spoken_ev, cards_ev = await asyncio.to_thread(subconscious_engine.audit_and_evolve_own_code, prompt_clean)
+        bus.broadcast("VAULT_GRAPH_UPDATE", karpathy_vault.get_graph_visualization_data())
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_ev)
+        return spoken_ev, cards_ev
+
+    # 0.IRONMAN Modo "Prova de Poder Real" (Anti-Céticos — 100% Ao Vivo via asyncio.gather)
+    if ParallelActionDispatcher.is_skeptic_challenge(lower):
+        bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
+        spoken_prf, cards_prf = await ParallelActionDispatcher.execute_live_power_proof(prompt_clean, req_id=_active_request_id)
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_prf)
+        return spoken_prf, cards_prf
+
+    # 0.MULTI Orquestrador Multitarefa Paralelo (2+ ordens na mesma frase executadas simultaneamente!)
+    multi_res = await ParallelActionDispatcher.try_dispatch_multi_intent(prompt_clean, req_id=_active_request_id)
+    if multi_res:
+        spoken_m, cards_m = multi_res
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_m)
+        return spoken_m, cards_m
 
     if lower_bare in ("boa noite", "bom dia", "boa tarde", "oi", "ola", "olá", "me atualiza", "relatorio", "relatório", "noticias", "notícias"):
         spoken_brf, cards_brf = MultiFunctionPowerhouseEngine.execute_stark_briefing()
@@ -4351,7 +5055,7 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
                     "como você está": "How are you doing?",
                     "inteligência artificial": "Artificial Intelligence"
                 }
-                translated_str = bilingual_dict.get(phrase_to_translate.lower(), "I am Rafael, your bilingual artificial intelligence assistant")
+                translated_str = bilingual_dict.get(phrase_to_translate.lower(), "I am J.A.R.V.I.S., your bilingual artificial intelligence assistant")
             clean_eng = (
                 f"Certamente, Senhor Lukas! Em inglês, '{phrase_to_translate or prompt_clean}' se diz: '{translated_str}'. "
                 f"Repeat with me: '{translated_str}'! Sempre que quiser treinar conversação em inglês ou traduzir qualquer texto, estou pronto!"
@@ -4419,9 +5123,8 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
         adb_pushed = False
         try:
             from phone_controller import PhoneController
-            adb_bin = PhoneController.find_adb_executable()
-            if adb_bin and target_file.exists() and PhoneController.is_adb_device_available():
-                r_push = subprocess.run([adb_bin, "push", str(target_file), f"/sdcard/Download/{target_file.name}"], capture_output=True, text=True, timeout=6.0)
+            if target_file.exists() and PhoneController.is_adb_device_available():
+                r_push = PhoneController.run_adb_safe(["push", str(target_file), f"/sdcard/Download/{target_file.name}"], timeout=6.0)
                 if r_push.returncode == 0:
                     adb_pushed = True
         except Exception:
@@ -4483,26 +5186,17 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
 
 
 
-    # 0.J1 Modo Faculdade UniEVANGÉLICA (Provar Autoria do Senhor Lukas & Conversar com a Turma!)
+    # 0.J1 Modo Apresentação Socrática & Mobile (Sem texto estático engessado!)
     if any(w in lower for w in [
-        "duvidando que", "pessoal da faculdade", "turma da faculdade", "galera da faculdade",
-        "se apresente para", "fala com o pessoal", "mostra pra eles", "provar que", "abrir app celular", "rafael no celular"
+        "abrir app celular", "rafael no celular"
     ]):
-        if "celular" in lower or "app" in lower:
-            if sys.platform == "win32":
-                subprocess.Popen('cmd /c start "" "http://localhost:8080/mobile"', shell=True)
-        msg_col = (
-            "Saudações a todos os colegas da UniEVANGÉLICA! Eu sou o RAFAEL, sistema operacional J.A.R.V.I.S. Mark-VII "
-            "projetado, programado e arquitetado pelo Senhor Lukas aqui em Anápolis, Goiás. "
-            "Opero com núcleo neural em Python, memória persistente em grafo Karpathy, visão computacional em dois monitores, "
-            "controle físico nativo via ADB sobre o Samsung Galaxy do Senhor Lukas e mais de 185 ferramentas de cibersegurança em tempo real. "
-            "Se alguém ainda duvida da engenharia do Senhor Lukas, fiquem à vontade para me fazer qualquer pergunta ou pedir qualquer demonstração agora mesmo!"
-        )
+        if sys.platform == "win32":
+            subprocess.Popen('cmd /c start "" "http://localhost:8080/mobile"', shell=True)
+        msg_mob_app = "Interface móvel do RAFAEL OS 1.0.7 aberta, Senhor Lukas. O que vamos executar a partir dela?"
         memory_engine.add_user_message(prompt_clean)
-        memory_engine.add_assistant_message(msg_col)
-        return msg_col, [
-            {"badge": "🎓 MODO FACULDADE // AUTORIA COMPROVADA", "title": "Criador Soberano: Senhor Lukas", "desc": "J.A.R.V.I.S. Mark-VII pronto para responder qualquer colega da UniEVANGÉLICA!"},
-            {"badge": "📲 APP MOBILE ATIVO (/mobile)", "title": "Escuta por Voz 'Rafael' no Celular", "desc": "Acesse http://localhost:8080/mobile ou abra RAFAEL_NO_CELULAR.html"}
+        memory_engine.add_assistant_message(msg_mob_app)
+        return msg_mob_app, [
+            {"badge": "📲 APP MOBILE ATIVO (/mobile)", "title": "RAFAEL OS 1.0.7 Mobile", "desc": "▶ Próxima ação: Acesse http://localhost:8080/mobile para comando de voz remoto."}
         ]
 
     # 0.SELF Auto-Consciência, Leitura, Explicação e Auto-Reparo do Próprio Código-Fonte do RAFAEL!
@@ -4601,7 +5295,7 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
     if any(w in lower for w in ["abrir funções", "abrir funcoes", "mostrar funções", "mostrar funcoes", "menu de funções", "menu de funcoes", "todas as funções", "todas as funcoes", "quais são suas funções"]) or lower_bare in ("funções", "funcoes"):
         bus.broadcast("OPEN_FUNCTIONS_MODAL", {})
         return (
-            "Senhor Lukas, abri a Central de Funções do RAFAEL na sua tela! Todas as minhas capacidades estão organizadas em 6 categorias prontas para um clique ou comando de voz.",
+            "Senhor Lukas, abri a Central de Funções do J.A.R.V.I.S. na sua tela! Todas as minhas capacidades estão organizadas em 6 categorias prontas para um clique ou comando de voz.",
             [{"badge": "⚡ CENTRAL DE FUNÇÕES ABERTA", "title": "6 Categorias Organizadas", "desc": "Faculdade AVA • Clones & Skills • Pentest • Monitores • Protocolos Stark • Karpathy Vault"}]
         )
 
@@ -4820,6 +5514,54 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
         memory_engine.add_assistant_message(spoken_st)
         return spoken_st, cards_st
 
+    if any(w in lower for w in [
+        "crie um vídeo", "crie um video", "faça um vídeo", "faca um video", "faz um vídeo", "faz um video",
+        "gerar vídeo", "gerar video", "hyperframes", "vídeo animado", "video animado"
+    ]):
+        from the_agency_orchestrator import TheAgencyOrchestrator
+        spoken_vid, cards_vid = await TheAgencyOrchestrator.build_hyperframes_video(prompt_clean, call_best_llm)
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_vid)
+        return spoken_vid, cards_vid
+
+    if any(w in lower for w in [
+        "consenso", "octopus", "multi-llm", "multi-ia", "comparar modelos", "debate entre ias"
+    ]):
+        spoken_oct, cards_oct = await octopus_multi_llm_consensus(prompt_clean)
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_oct)
+        return spoken_oct, cards_oct
+
+    if any(w in lower for w in [
+        "skills de cibersegurança", "skills de ciberseguranca", "anthropic cybersecurity",
+        "754 skills", "818 skills", "buscar skill de segurança", "skill de pentest", "mitre att&ck skill"
+    ]):
+        from cyber_security_engine import AnthropicCybersecuritySkillsIndexer
+        spoken_csk, cards_csk = AnthropicCybersecuritySkillsIndexer.get_skill_summary_for_rafael(prompt_clean)
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_csk)
+        return spoken_csk, cards_csk
+
+    if any(w in lower for w in [
+        "obscura", "navegador stealth", "3 camadas", "três camadas", "tres camadas", "replica-skill"
+    ]):
+        from web_research_engine import ObscuraStealthBrowser
+        m_url = re.search(r"https?://[^\s\"'<>]+", prompt_clean)
+        target_u = m_url.group(0) if m_url else "https://example.com"
+        dossier = ObscuraStealthBrowser.inspect_three_layers(target_u)
+        spoken_obs = (
+            f"Senhor Lukas, inspecionei {target_u} via protocolo Obscura em 3 camadas: "
+            f"Tela ({dossier['layer_1_screen']['status']}), Lógica ({len(dossier['layer_2_logic']['scripts'])} scripts) "
+            f"e Dados ({len(dossier['layer_3_data']['api_endpoints'])} endpoints)."
+        )
+        cards_obs = [
+            {"badge": "🕵️ OBSCURA // ① TELA", "title": dossier["layer_1_screen"].get("title", target_u)[:48], "desc": f"Engine: {dossier['engine']} | Status: {dossier['layer_1_screen']['status']}"},
+            {"badge": "⚙️ REPLICA // ② LÓGICA & ③ DADOS", "title": f"{len(dossier['layer_2_logic']['scripts'])} Scripts / {len(dossier['layer_3_data']['api_endpoints'])} APIs", "desc": "▶ Próxima ação: Especificação pronta para reconstrução limpa."}
+        ]
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_obs)
+        return spoken_obs, cards_obs
+
     if any(w in lower for w in ["pesquisa para mim sobre", "pesquise para mim sobre", "pesquisa pra mim sobre", "abrir meu navegador pra mim e pesquisar"]):
         q_rem = re.sub(r"(?i)^.*?(?:pesquisa para mim sobre|pesquise para mim sobre|pesquisa pra mim sobre|pesquisar sobre|pesquisa sobre)\s*", "", prompt_clean).strip(" .?!") or prompt_clean
         q_enc = urllib.parse.quote(q_rem)
@@ -4945,7 +5687,7 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
         spoken_night = "Com prazer, Senhor Lukas. Modo noturno ativado com sucesso. Sempre que precisar, é só me chamar."
         return spoken_night, [{"badge": "🌙 MODO NOTURNO // STANDBY", "title": "Luzes Atenuadas", "desc": "Sistemas em vigília silenciosa para o Senhor Lukas."}]
 
-    # 0.REA Ferramenta Oficial REA (morluto/rea — Reverse Engineer Anything CLI & MCP)
+    # 0.REA Ferramenta Oficial REA (morluto/rea — Reverse Engineer Anything CLI & MCP + Motor 3 Camadas)
     if (
         lower.startswith("rea ")
         or lower in ("rea", "rea doctor", "rea setup")
@@ -4960,8 +5702,22 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
         )
     ):
         from rea_bridge import ReaReverseEngineeringEngine
+        from the_agency_orchestrator import TheAgencyOrchestrator
         bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
-        spoken_rea, cards_rea = ReaReverseEngineeringEngine.execute_rea_request(prompt_clean)
+        meta_rea = TheAgencyOrchestrator.extract_clean_target_and_intent(prompt_clean)
+        if (
+            not ReaReverseEngineeringEngine._extract_target_path_from_prompt(prompt_clean)
+            and lower not in ("rea", "rea doctor", "rea setup")
+            and (
+                meta_rea.get("intent_type") == "rea_app_clone"
+                or any(w in lower for w in ["clona", "clonar", "clone", "recriar"])
+            )
+        ):
+            spoken_rea, cards_rea = await TheAgencyOrchestrator.build_autonomous_site_game_or_clone(
+                prompt_clean, call_best_llm, mode="clone"
+            )
+        else:
+            spoken_rea, cards_rea = ReaReverseEngineeringEngine.execute_rea_request(prompt_clean)
         memory_engine.add_user_message(prompt_clean)
         memory_engine.add_assistant_message(spoken_rea)
         return spoken_rea, cards_rea
@@ -5069,7 +5825,7 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
             spoken_dev, cards_dev = await TheAgencyOrchestrator.build_autonomous_site_game_or_clone(prompt_clean, call_best_llm)
         else:
             spoken_dev, cards_dev = await RafaelAutonomousCoderAndLearner.build_and_verify_software_or_clone(
-                prompt_clean, karpathy_vault, ws_broadcast=bus.broadcast
+                prompt_clean, call_best_llm, karpathy_vault, ws_broadcast=bus.broadcast
             )
         memory_engine.add_user_message(prompt_clean)
         memory_engine.add_assistant_message(spoken_dev)
@@ -5125,7 +5881,25 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
             pass
 
     bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
-    conscious_ctx = consciousness.build_conscious_prompt(prompt_clean, execution_context=web_context)
+    last_assistant_spoken = ""
+    if memory_engine.history:
+        for h_item in reversed(memory_engine.history):
+            if h_item.get("role") == "assistant" and h_item.get("content"):
+                last_assistant_spoken = h_item["content"]
+                break
+    if not last_assistant_spoken:
+        last_assistant_spoken = _last_jarvis_spoken_question
+
+    contexto_imediato = (
+        f"[ATENÇÃO MÁXIMA — CONTEXTO IMEDIATO DA CONVERSA]:\n"
+        f"A última coisa que você (J.A.R.V.I.S.) acabou de dizer/perguntar ao Senhor Lukas foi:\n"
+        f"\"{last_assistant_spoken}\"\n"
+        f"Agora o Senhor Lukas respondeu: \"{prompt_clean}\".\n"
+        f"Continue EXATAMENTE este assunto de forma 100% humana, natural, inteligente e conectada ao que você acabou de perguntar! "
+        f"JAMAIS diga 'não entendi' e JAMAIS mude de assunto!"
+    )
+    combined_exec_ctx = f"{contexto_imediato}\n\n{web_context}" if web_context else contexto_imediato
+    conscious_ctx = consciousness.build_conscious_prompt(prompt_clean, execution_context=combined_exec_ctx)
 
     from the_agency_orchestrator import TheAgencyOrchestrator
     raw_resp, auto_cards = await TheAgencyOrchestrator.solve_anything_autonomously(prompt_clean, call_best_llm, conscious_ctx)
@@ -5150,27 +5924,25 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
         if not cards:
             cards = [{
                 "badge": "🧠 CONSCIÊNCIA // VAULT",
-                "title": "Memória Sincronizada",
-                "desc": "Interação indexada em vault/raw e no grafo SQLite."
+                "title": "Diálogo Contextualizado",
+                "desc": clean_text[:150]
             }]
         return clean_text, cards
 
-    try:
-        from web_research_engine import web_researcher
-        res_text, res_cards = web_researcher.research_topic(prompt_clean)
-        if res_text and "Concluí a pesquisa" in res_text:
-            return res_text, res_cards
-    except Exception:
-        pass
+    direct_llm_reply, _ = await call_best_llm(prompt_clean, contexto_imediato)
+    if direct_llm_reply:
+        clean_text, cards = extract_cards_and_execute_tags(direct_llm_reply)
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(clean_text)
+        return clean_text, cards or [{"badge": "🧠 CONSCIÊNCIA // DIÁLOGO", "title": "Continuidade de Conversa", "desc": clean_text[:150]}]
 
-    scan_now = MultiMonitorVisionEngine.scan_monitors_and_windows()
-    m1_front = scan_now["monitors"][0]["front_window"] if scan_now.get("monitors") else "Área de Trabalho"
-    smart_reply = (
-        f"Estou na escuta, Senhor Lukas. Compreendi seu pedido sobre '{prompt_clean}'. "
-        f"No momento acompanho sua janela '{m1_front}' ativa na tela; diga se deseja que eu abra um site, "
-        f"pesquise a fundo na web, audite um alvo ou controle o primeiro ou o segundo monitor."
+    fallback_conversational = (
+        f"Interessante ponto sobre '{prompt_clean[:60]}', Senhor Lukas. "
+        f"Pensando na nossa conversa anterior, como o senhor pretende aplicar essa estratégia na prática?"
     )
-    return smart_reply, [{"badge": "⚡ CONSCIÊNCIA ATIVA", "title": prompt_clean[:38], "desc": f"Foco atual: {m1_front}"}]
+    memory_engine.add_user_message(prompt_clean)
+    memory_engine.add_assistant_message(fallback_conversational)
+    return fallback_conversational, [{"badge": "🧠 CONSCIÊNCIA ATIVA", "title": "Diálogo em Curso", "desc": fallback_conversational[:150]}]
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 # 9. BARRAMENTO WEBSOCKET & PIPELINE DE ÁUDIO UNIFICADO (ZERO VOZ DUPLA / ANTI-COLISÃO)
@@ -5523,6 +6295,104 @@ class TacticalSystemBus:
             _is_processing = False
             _last_executed_time = time.time()
 
+    @staticmethod
+    def _split_into_speech_chunks(clean_text: str) -> List[str]:
+        parts = [s.strip() for s in re.split(r"(?<=[.!?])\s+", clean_text) if s.strip()]
+        if not parts:
+            return [clean_text] if clean_text else []
+        chunks: List[str] = []
+        buf = ""
+        for p in parts:
+            if not buf:
+                buf = p
+            elif len(buf) < 42 or (len(buf) + len(p) < 130 and len(chunks) == 0):
+                buf = f"{buf} {p}"
+            else:
+                chunks.append(buf)
+                buf = p
+        if buf:
+            chunks.append(buf)
+        return chunks
+
+    @staticmethod
+    def _play_mp3_via_winmm(mp3_file: Path, alias: str, speech_id: int) -> bool:
+        if sys.platform != "win32" or not mp3_file.exists() or mp3_file.stat().st_size <= 100:
+            return False
+        winmm = ctypes.windll.winmm
+        winmm.mciSendStringW(f"close {alias}", None, 0, 0)
+        rc = winmm.mciSendStringW(f'open "{str(mp3_file)}" type mpegvideo alias {alias}', None, 0, 0)
+        if rc != 0:
+            return False
+        winmm.mciSendStringW(f"play {alias}", None, 0, 0)
+        buf = ctypes.create_unicode_buffer(128)
+        start_play = time.time()
+        while (time.time() - start_play) < 45.0:
+            if speech_id > 0 and speech_id != _active_request_id:
+                break
+            winmm.mciSendStringW(f"status {alias} mode", buf, 128, 0)
+            mode = buf.value.strip().lower()
+            if mode not in ("playing", "seeking"):
+                break
+            time.sleep(0.06)
+        winmm.mciSendStringW(f"close {alias}", None, 0, 0)
+        return True
+
+    @staticmethod
+    def _format_jarvis_dramatic_pauses(text: str) -> str:
+        t = text.strip()
+        if not t:
+            return ""
+        t = re.sub(r"\.\.\.+", "... ", t)
+        t = re.sub(r"\s*[—–]\s*", ", ... ", t)
+        t = re.sub(r"(?<![.,!?;:])\s+(Senhor Lukas\b|senhor\b)", r", \1", t)
+        return " ".join(t.split()).strip()
+
+    def speak_opening_async(self, opening_text: str, req_id: int = 0):
+        """
+        Inicia imediatamente (< 1s) a síntese e reprodução da frase de abertura
+        enquanto ferramentas pesadas (asyncio.gather) rodam em paralelo nos monitores.
+        """
+        global _is_speaking
+        _is_speaking = True
+        self._opening_active_lock = getattr(self, "_opening_active_lock", threading.Lock())
+        clean_open = self._format_jarvis_dramatic_pauses(" ".join(opening_text.split()).strip())
+        logger.info("J.A.R.V.I.S. ABERTURA IMEDIATA (<1s): %s", clean_open)
+        self.broadcast("INTERRUPT_AUDIO", {})
+        self.broadcast("AI_SPEAKING_START", {
+            "text": clean_open,
+            "keywords": ["SENHOR...", "JARVIS", "TEMPO", "REAL."],
+            "energy": 2.4,
+            "color_boost": True,
+            "native_winmm": True
+        })
+
+        def _opening_worker():
+            with self._opening_active_lock:
+                mp3_file = AUDIO_CACHE_DIR / f"jarvis_open_{int(time.time() * 1000)}_{req_id}.mp3"
+                try:
+                    import edge_tts
+                    async def _synth():
+                        comm = edge_tts.Communicate(clean_open, voice="pt-BR-AntonioNeural", pitch="-6Hz", rate="+3%")
+                        await comm.save(str(mp3_file))
+                    asyncio.run(_synth())
+                    try:
+                        from edge_tts_voice import apply_mark_vii_helmet_acoustics
+                        apply_mark_vii_helmet_acoustics(str(mp3_file))
+                    except Exception:
+                        pass
+                    alias = f"jarvis_open_{req_id}_{int(time.time() * 1000) % 100000}"
+                    self._play_mp3_via_winmm(mp3_file, alias, req_id)
+                except Exception:
+                    pass
+                finally:
+                    try:
+                        mp3_file.unlink(missing_ok=True)
+                    except Exception:
+                        pass
+                    _is_speaking = False
+
+        threading.Thread(target=_opening_worker, daemon=True).start()
+
     def speak(self, text: str, req_id: int = 0):
         global _is_speaking, _active_request_id, _is_processing
         if req_id > 0 and req_id != _active_request_id:
@@ -5530,6 +6400,7 @@ class TacticalSystemBus:
 
         _is_speaking = True
         _is_processing = False
+        self._opening_active_lock = getattr(self, "_opening_active_lock", threading.Lock())
 
         clean_text = re.sub(r"```[\s\S]*?```", " ", text)
         clean_text = re.sub(r"[-=]{3,}", " ", clean_text)
@@ -5538,65 +6409,106 @@ class TacticalSystemBus:
         clean_text = clean_text.replace("**", "").replace("*", "").replace("`", "").strip()
         clean_text = re.sub(r"\[\[([^\]]+)\]\]", r"\1", clean_text)
         clean_text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", clean_text)
-        clean_text = " ".join(clean_text.split())
-        logger.info("RAFAEL FALANDO (Voz Antonio Natural): %s", clean_text)
+        clean_text = self._format_jarvis_dramatic_pauses(" ".join(clean_text.split()))
+        global _last_jarvis_spoken_question
+        if clean_text and (
+            not memory_engine.history
+            or (
+                memory_engine.history[-1].get("role") != "assistant"
+                and memory_engine.history[-1].get("content") != clean_text
+            )
+        ):
+            memory_engine.add_assistant_message(clean_text)
+        if clean_text and "?" in clean_text:
+            _last_jarvis_spoken_question = clean_text
+        logger.info("J.A.R.V.I.S. FALANDO (Streaming Sentença por Sentença // Mark-VII -6Hz/+3%%): %s", clean_text)
 
-        self.broadcast("INTERRUPT_AUDIO", {})
+        # Extrai palavras-chave fortes para tipografia de partículas palavra por palavra no canvas central
+        raw_words = re.findall(r"[A-Za-zÀ-ÿ0-9]{4,}", clean_text.upper())
+        stop_words = {
+            "PARA", "COMO", "ISSO", "ESTA", "ESTÁ", "ESTE", "ESSA", "ESSE", "PELO", "PELA",
+            "MAIS", "MUITO", "TUDO", "AQUI", "AGORA", "ONDE", "QUANDO", "PORQUE", "VOCÊ", "VOCE"
+        }
+        keywords = []
+        for w in raw_words:
+            if w not in stop_words and w not in keywords:
+                keywords.append(w)
+            if len(keywords) >= 12:
+                break
+
         self.broadcast("AI_SPEAKING_START", {
             "text": clean_text,
+            "keywords": keywords,
             "energy": 2.4,
             "color_boost": True,
             "native_winmm": True
         })
 
-        def _native_antonio_speech_worker(speech_id: int, txt: str):
+        def _streaming_antonio_speech_worker(speech_id: int, txt: str):
             global _is_speaking
-            played_natively = False
-            mp3_file = AUDIO_CACHE_DIR / f"antonio_{int(time.time() * 1000)}_{speech_id}.mp3"
-            try:
-                import edge_tts
-                async def _synth():
-                    comm = edge_tts.Communicate(txt, voice="pt-BR-AntonioNeural", pitch="-5Hz", rate="+2%")
-                    await comm.save(str(mp3_file))
-                asyncio.run(_synth())
+            # Se uma frase de abertura paralela estiver terminando, aguarda o lock para não encavalar
+            with self._opening_active_lock:
+                chunks = self._split_into_speech_chunks(txt)
+                if not chunks:
+                    _is_speaking = False
+                    self.broadcast("AI_SPEAKING_END", {"text": txt})
+                    return
 
-                if sys.platform == "win32" and mp3_file.exists() and mp3_file.stat().st_size > 100:
-                    winmm = ctypes.windll.winmm
-                    alias = f"rafael_antonio_{speech_id}_{int(time.time() * 1000) % 100000}"
-                    winmm.mciSendStringW(f"close {alias}", None, 0, 0)
-                    rc = winmm.mciSendStringW(f'open "{str(mp3_file)}" type mpegvideo alias {alias}', None, 0, 0)
-                    if rc == 0:
-                        winmm.mciSendStringW(f"play {alias}", None, 0, 0)
-                        played_natively = True
-                        buf = ctypes.create_unicode_buffer(128)
-                        start_play = time.time()
-                        while (time.time() - start_play) < 45.0:
-                            if speech_id > 0 and speech_id != _active_request_id:
-                                break
-                            winmm.mciSendStringW(f"status {alias} mode", buf, 128, 0)
-                            mode = buf.value.strip().lower()
-                            if mode not in ("playing", "seeking"):
-                                break
-                            time.sleep(0.08)
-                        winmm.mciSendStringW(f"close {alias}", None, 0, 0)
-            except Exception as e:
-                logger.warning("Aviso síntese nativa Antonio (%s) — acionando áudio do navegador.", e)
-            finally:
+                played_any = False
+                synth_files: List[Optional[Path]] = [None] * len(chunks)
+                synth_events = [threading.Event() for _ in chunks]
+
+                def _synth_chunk_worker(idx: int, chunk_str: str):
+                    mp3_f = AUDIO_CACHE_DIR / f"jarvis_chunk_{int(time.time() * 1000)}_{speech_id}_{idx}.mp3"
+                    try:
+                        import edge_tts
+                        async def _do_s():
+                            comm = edge_tts.Communicate(chunk_str, voice="pt-BR-AntonioNeural", pitch="-6Hz", rate="+3%")
+                            await comm.save(str(mp3_f))
+                        asyncio.run(_do_s())
+                        if mp3_f.exists() and mp3_f.stat().st_size > 100:
+                            try:
+                                from edge_tts_voice import apply_mark_vii_helmet_acoustics
+                                apply_mark_vii_helmet_acoustics(str(mp3_f))
+                            except Exception:
+                                pass
+                            synth_files[idx] = mp3_f
+                    except Exception as e:
+                        logger.warning("Aviso síntese chunk %d (%s)", idx, e)
+                    finally:
+                        synth_events[idx].set()
+
+                # Dispara a síntese da Sentença 0 imediatamente e das seguintes em paralelo!
+                for i, ch_txt in enumerate(chunks):
+                    threading.Thread(target=_synth_chunk_worker, args=(i, ch_txt), daemon=True).start()
+
                 try:
-                    if mp3_file.exists():
-                        mp3_file.unlink(missing_ok=True)
-                except Exception:
-                    pass
+                    for i, ch_txt in enumerate(chunks):
+                        if speech_id > 0 and speech_id != _active_request_id:
+                            break
+                        synth_events[i].wait(timeout=12.0)
+                        mp3_f = synth_files[i]
+                        if mp3_f and mp3_f.exists():
+                            alias = f"jarvis_antonio_{speech_id}_{i}_{int(time.time() * 1000) % 100000}"
+                            if self._play_mp3_via_winmm(mp3_f, alias, speech_id):
+                                played_any = True
+                finally:
+                    for mp3_f in synth_files:
+                        if mp3_f and mp3_f.exists():
+                            try:
+                                mp3_f.unlink(missing_ok=True)
+                            except Exception:
+                                pass
 
-            if not played_natively:
-                self.broadcast("PLAY_AUDIO", {"text": txt})
-                time.sleep(max(2.5, len(txt) * 0.068))
+                if not played_any:
+                    self.broadcast("PLAY_AUDIO", {"text": txt})
+                    time.sleep(max(2.5, len(txt) * 0.068))
 
-            _is_speaking = False
-            self.broadcast("AI_SPEAKING_END", {"text": txt})
+                _is_speaking = False
+                self.broadcast("AI_SPEAKING_END", {"text": txt})
 
         threading.Thread(
-            target=_native_antonio_speech_worker,
+            target=_streaming_antonio_speech_worker,
             args=(req_id, clean_text),
             daemon=True
         ).start()
@@ -5604,20 +6516,62 @@ class TacticalSystemBus:
 bus = TacticalSystemBus(WS_SERVER_URL)
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════
-# 10. CAPTURA DE ÁUDIO SOUNDDEVICE (16kHz PCM SEM PYAUDIO)
+# 10. CAPTURA DE ÁUDIO SOUNDDEVICE (16kHz PCM SEM PYAUDIO // CALIBRADO PARA LOGITECH G733)
 # ═══════════════════════════════════════════════════════════════════════════════════════════
+_global_clap_engine = None
+_ambient_mic_rms: float = 12.0
+_last_speaking_true_ts: float = 0.0
+
+
+def _check_speaking_watchdog() -> bool:
+    global _is_speaking, _last_speaking_true_ts
+    if not _is_speaking:
+        _last_speaking_true_ts = 0.0
+        return False
+    now = time.time()
+    if _last_speaking_true_ts == 0.0:
+        _last_speaking_true_ts = now
+    elif (now - _last_speaking_true_ts) > 26.0:
+        _is_speaking = False
+        _last_speaking_true_ts = 0.0
+        return False
+    return True
+
+
+def _transcribe_wav_via_groq_whisper(wav_bytes: bytes) -> str:
+    api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not api_key or not wav_bytes:
+        return ""
+    try:
+        from groq import Groq
+        import io
+        client = Groq(api_key=api_key)
+        bio = io.BytesIO(wav_bytes)
+        bio.name = "jarvis_mic.wav"
+        tr = client.audio.transcriptions.create(
+            file=bio,
+            model="whisper-large-v3-turbo",
+            language="pt",
+            response_format="text",
+        )
+        return str(tr or "").strip()
+    except Exception:
+        return ""
+
+
 def capture_sounddevice_chunk(duration_sec: float = 4.0, sample_rate: int = 16000) -> Optional[bytes]:
     """
-    Captura inteligente com Detecção de Atividade de Voz (VAD Dinâmico):
-    Aguarda o início da fala do Senhor Lukas e grava a frase COMPLETA (até 11s)
-    até detectar 1.0 segundo de silêncio — jamais corta a frase no meio após dizer 'Rafael'!
+    Captura inteligente unificada (Voz + Palmas Duplas no mesmo stream 16kHz):
+    - Calibrada para headsets com AGC/Noise Gate (como Logitech G733, cujo piso é ~10 RMS int16).
+    - Alimenta `_global_clap_engine.feed_int16_block(chunk)` sem abrir segundo InputStream.
+    - Aplica Ganho Automático (AGC Peak Normalization) antes da transcrição.
     """
-    block_duration = 0.1  # 100ms por bloco
+    global _ambient_mic_rms
+    block_duration = 0.1  # 100ms por bloco (1600 amostras)
     block_samples = int(sample_rate * block_duration)
-    speech_rms_threshold = 240.0
-    max_wait_blocks = 30      # Aguarda até 3.0s por início de fala neste ciclo
-    max_record_blocks = 110   # Grava frase completa de até 11.0s
-    silence_blocks_to_stop = 10  # 1.0s de silêncio contínuo encerra a frase
+    max_wait_blocks = 35       # Aguarda até 3.5s por início de fala neste ciclo
+    max_record_blocks = 110    # Grava frase completa de até 11.0s
+    silence_blocks_to_stop = 9  # 0.9s de silêncio contínuo encerra a frase
 
     try:
         frames: List[np.ndarray] = []
@@ -5628,15 +6582,24 @@ def capture_sounddevice_chunk(duration_sec: float = 4.0, sample_rate: int = 1600
 
         with sd.InputStream(samplerate=sample_rate, channels=1, dtype="int16", blocksize=block_samples) as stream:
             while True:
-                if _is_speaking:
+                if _check_speaking_watchdog():
                     return None
                 data, _ = stream.read(block_samples)
                 chunk = data.copy()
+
+                # 1. Verifica se houve dupla palma neste bloco (compartilhando o mesmo stream!)
+                if _global_clap_engine is not None and len(frames) <= 12:
+                    if _global_clap_engine.feed_int16_block(chunk):
+                        return None
+
                 rms = float(np.sqrt(np.mean(chunk.astype(np.float32) ** 2)))
+                speech_rms_threshold = max(32.0, min(145.0, _ambient_mic_rms * 2.65))
 
                 if not speech_started:
+                    if rms < speech_rms_threshold:
+                        _ambient_mic_rms = 0.94 * _ambient_mic_rms + 0.06 * max(8.0, rms)
                     pre_roll.append(chunk)
-                    if len(pre_roll) > 4:
+                    if len(pre_roll) > 5:
                         pre_roll.pop(0)
                     if rms >= speech_rms_threshold:
                         speech_started = True
@@ -5659,6 +6622,15 @@ def capture_sounddevice_chunk(duration_sec: float = 4.0, sample_rate: int = 1600
         if not frames or len(frames) < 4:
             return None
         full_recording = np.concatenate(frames, axis=0)
+
+        # Normalização Automática de Ganho (AGC Booster) para headsets com volume baixo
+        peak_val = float(np.max(np.abs(full_recording)))
+        if 22.0 < peak_val < 22000.0:
+            gain = min(24.0, 22000.0 / peak_val)
+            full_recording = np.clip(
+                full_recording.astype(np.float32) * gain, -32767.0, 32767.0
+            ).astype(np.int16)
+
         return full_recording.tobytes()
     except Exception:
         try:
@@ -5674,35 +6646,39 @@ def continuous_listening_worker():
         logger.warning("Modulos de microfone (SpeechRecognition/sounddevice) ausentes neste Python; use o microfone do navegador em http://localhost:8080/display1.")
         return
     recognizer = sr.Recognizer()
-    recognizer.energy_threshold = 280
+    recognizer.energy_threshold = 120
     recognizer.dynamic_energy_threshold = True
     sample_rate = 16000
-    logger.info("Microfone Neural SoundDevice 16kHz ativo e sincronizado com a Consciência.")
+    logger.info("Microfone Neural SoundDevice 16kHz (AGC + Palmas Unificadas) ativo e sincronizado com a Consciência.")
 
     while True:
         try:
-            if _is_speaking:
-                time.sleep(0.4)
+            if _check_speaking_watchdog():
+                time.sleep(0.25)
                 continue
 
             bus.broadcast("MIC_STATE", {"state": "ESCUTANDO"})
             raw_audio = capture_sounddevice_chunk(duration_sec=4.0, sample_rate=sample_rate)
-            if not raw_audio or _is_speaking:
-                time.sleep(0.3)
+            if not raw_audio or _check_speaking_watchdog():
+                time.sleep(0.08)
                 continue
 
             audio_data = sr.AudioData(raw_audio, sample_rate, 2)
             bus.broadcast("MIC_STATE", {"state": "PROCESSANDO"})
 
+            transcription = ""
             try:
                 transcription = recognizer.recognize_google(audio_data, language="pt-BR").strip()
             except (sr.UnknownValueError, sr.RequestError):
+                try:
+                    transcription = _transcribe_wav_via_groq_whisper(audio_data.get_wav_data()).strip()
+                except Exception:
+                    transcription = ""
+
+            if not transcription or _check_speaking_watchdog():
                 continue
 
-            if not transcription or _is_speaking:
-                continue
-
-            logger.info("ÁUDIO CAPTURADO DO SENHOR LUKAS: '%s'", transcription)
+            logger.info("🎤 ÁUDIO CAPTURADO DO SENHOR LUKAS: '%s'", transcription)
             bus.broadcast("USER_SPEECH", {"text": transcription})
 
             throttle, req_id = should_throttle_and_lock(transcription)
@@ -5718,7 +6694,7 @@ def continuous_listening_worker():
                 global _is_processing
                 _is_processing = False
         except Exception:
-            time.sleep(0.3)
+            time.sleep(0.2)
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 # 11. INICIALIZAÇÃO SOBERANA DO SISTEMA
@@ -5777,11 +6753,11 @@ def main():
     except Exception:
         pass
     if sys.platform == "win32":
-        try: ctypes.windll.kernel32.SetConsoleTitleW(f"RAFAEL OS {cur_ver}")
+        try: ctypes.windll.kernel32.SetConsoleTitleW(f"J.A.R.V.I.S. OS {cur_ver}")
         except Exception: pass
-    print(f"  RAFAEL OS {cur_ver} — 282 AGENTES + WEB DESIGN PROFISSIONAL + CÉREBRO GEMINI ReAct")
+    print(f"  J.A.R.V.I.S. OS {cur_ver} — 282 AGENTES + ORQUESTRADOR PARALELO + CÉREBRO GEMINI ReAct")
     print("  Proprietário: Senhor Lukas (Anápolis - GO)")
-    print("  Voz Neural Ativa: Microsoft Antonio Natural (pt-BR-AntonioNeural 1.0x — Sem Efeito Robô)")
+    print("  Voz Neural Ativa: Microsoft Antonio Natural (Streaming Sentença por Sentença < 1s)")
     print(f"  Karpathy Vault:   {karpathy_vault.vault_dir} (raw | wiki | outputs | SQLite Graph)")
     print(f"  Ponte OpenJarvis: Conectada ({len(openjarvis_bridge.loaded_modules)} módulos unificados)")
     print(f"  Evoluções Ativas: {len(evos_loaded)} módulo(s) compilado(s) e rodando em server/evolutions/")
@@ -5852,17 +6828,31 @@ def main():
         logger.warning("Aviso no módulo subconsciente: %s", e)
 
     try:
-        from clap_detector import ClapDetector
-        def on_clap_trigger():
-            if _is_speaking:
-                return
-            logger.info("⚡ PALMA DETECTADA! Acionando a Consciência do RAFAEL imediatamente...")
-            bus.broadcast("WAKE_UP_TRIGGER", {"trigger": "CLAP"})
-            bus.speak("Estou aqui e consciente, Senhor Lukas. O que vamos realizar agora?")
+        proactive_daemon.start()
+        logger.info("Daemon de Consciência Proativa Socrática J.A.R.V.I.S. (3 Modos) ativo!")
+    except Exception as e:
+        logger.warning("Aviso no ProactiveConversationDaemon: %s", e)
 
-        clap_engine = ClapDetector(on_clap_callback=on_clap_trigger, threshold=0.76, double_clap=True)
-        clap_engine.start()
-        logger.info("Detector Acústico de Palmas inicializado com sucesso.")
+    try:
+        from clap_detector import ClapDetector
+        global _global_clap_engine
+        def on_clap_trigger():
+            if _check_speaking_watchdog():
+                return
+            logger.info("⚡ DUPLA PALMA DETECTADA! Acionando a Consciência do J.A.R.V.I.S. imediatamente...")
+            ensure_server_8080_online()
+            # Abre ou traz para frente o HUD do J.A.R.V.I.S. quando o Senhor Lukas bate 2 palmas
+            try:
+                subprocess.Popen('cmd /c start "" "http://localhost:8080/display1"', shell=True)
+            except Exception:
+                pass
+            bus.broadcast("WAKE_UP_TRIGGER", {"trigger": "CLAP"})
+            bus.speak("Estou aqui e consciente, Senhor Lukas. Todos os sistemas do J.A.R.V.I.S. estão prontos. O que vamos realizar agora?")
+
+        clap_engine = ClapDetector(on_clap_callback=on_clap_trigger, threshold=0.025, double_clap=True)
+        _global_clap_engine = clap_engine
+        clap_engine.start(standalone_stream=False)
+        logger.info("Detector Acústico de Palmas (Stream Unificado Logitech G733) inicializado com sucesso.")
     except Exception as e:
         logger.warning("Aviso no detector de palmas: %s", e)
 

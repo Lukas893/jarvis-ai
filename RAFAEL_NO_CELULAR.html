@@ -1130,7 +1130,7 @@
   }
 
   function openEmbeddedOsintDark() {
-    const email = prompt("Digite e-mail ou usuário para rastrear:", "lukas12062019@gmail.com");
+    const email = prompt("Digite e-mail ou usuário para rastrear:", "");
     if (!email) return;
     rafaelSpeak(`Rastreando todas as contas vinculadas a ${email}, Senhor Lukas.`);
     window.open(`https://www.google.com/search?q=${encodeURIComponent('"' + email + '" OR site:github.com OR site:instagram.com')}`, '_blank');

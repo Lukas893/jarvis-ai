@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Desktop Rafael AI OS / Jarvis Sentinel:
 1. Detecta palmas duplas no microfone em segundo plano (baixa CPU).
