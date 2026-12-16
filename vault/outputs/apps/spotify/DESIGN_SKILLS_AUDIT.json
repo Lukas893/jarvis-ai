@@ -1,0 +1,380 @@
+{
+  "all_three_loaded": true,
+  "all_three_incorporated": true,
+  "providers_loaded": [
+    "emilkowalski",
+    "impeccable",
+    "taste-skill"
+  ],
+  "missing_files": [],
+  "selection_policy": "relevance_section_selection_no_silent_truncation",
+  "silent_truncation": false,
+  "context_budget_chars": 26000,
+  "context_budget_tokens_est": 6500,
+  "total_chars_before": 80778,
+  "total_tokens_est_before": 20194,
+  "total_chars_after": 27711,
+  "total_tokens_est_after": 6928,
+  "by_skill": {
+    "emilkowalski": {
+      "files": [
+        "server/design_skills/emilkowalski-skills/ui-cheatsheet.md",
+        "server/design_skills/emilkowalski-skills/performance-cheatsheet.md",
+        "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md"
+      ],
+      "chars_before": 29992,
+      "tokens_est_before": 7498,
+      "chars_after": 18929,
+      "tokens_est_after": 4733,
+      "included_sections_count": 13,
+      "omitted_sections_count": 6
+    },
+    "impeccable": {
+      "files": [
+        ".agent/skills/impeccable/SKILL.md"
+      ],
+      "chars_before": 11839,
+      "tokens_est_before": 2960,
+      "chars_after": 2477,
+      "tokens_est_after": 619,
+      "included_sections_count": 2,
+      "omitted_sections_count": 3
+    },
+    "taste-skill": {
+      "files": [
+        "server/design_skills/taste-skill/skills/taste-skill/SKILL.md"
+      ],
+      "chars_before": 38947,
+      "tokens_est_before": 9737,
+      "chars_after": 4427,
+      "tokens_est_after": 1107,
+      "included_sections_count": 2,
+      "omitted_sections_count": 6
+    }
+  },
+  "files": [
+    {
+      "provider": "emilkowalski",
+      "label": "ui-cheatsheet.md",
+      "path": "server/design_skills/emilkowalski-skills/ui-cheatsheet.md",
+      "sha256": "32070ef910d645b7ea45d3b9fde13674d674906a29fa8360a65a6817b1de03e1",
+      "bytes": 1360,
+      "chars_before": 1356,
+      "tokens_est_before": 339,
+      "sections_total": 1,
+      "included_sections": [
+        {
+          "heading": "UI Cheatsheet",
+          "source_ref": "server/design_skills/emilkowalski-skills/ui-cheatsheet.md#UI Cheatsheet",
+          "chars": 1342,
+          "tokens_est": 336,
+          "relevance_score": 35
+        }
+      ],
+      "omitted_sections": [],
+      "chars_after": 1342,
+      "tokens_est_after": 336
+    },
+    {
+      "provider": "emilkowalski",
+      "label": "performance-cheatsheet.md",
+      "path": "server/design_skills/emilkowalski-skills/performance-cheatsheet.md",
+      "sha256": "b23a27f543f12eb05d0f7ca8ab83751b5528d2e41d29fa2fc05255bb34e9b0b5",
+      "bytes": 947,
+      "chars_before": 935,
+      "tokens_est_before": 234,
+      "sections_total": 1,
+      "included_sections": [
+        {
+          "heading": "Performance Cheatsheet",
+          "source_ref": "server/design_skills/emilkowalski-skills/performance-cheatsheet.md#Performance Cheatsheet",
+          "chars": 925,
+          "tokens_est": 231,
+          "relevance_score": 47
+        }
+      ],
+      "omitted_sections": [],
+      "chars_after": 925,
+      "tokens_est_after": 231
+    },
+    {
+      "provider": "emilkowalski",
+      "label": "emil-design-eng/SKILL.md",
+      "path": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md",
+      "sha256": "a2ee9da0840c23b509a27e742edbc8f8fdb4416ca7d6ffde67d79023bfb8a5bf",
+      "bytes": 27797,
+      "chars_before": 27701,
+      "tokens_est_before": 6925,
+      "sections_total": 17,
+      "included_sections": [
+        {
+          "heading": "Intro / Frontmatter",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Intro / Frontmatter",
+          "chars": 198,
+          "tokens_est": 50,
+          "relevance_score": 4
+        },
+        {
+          "heading": "Design Engineering",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Design Engineering",
+          "chars": 20,
+          "tokens_est": 5,
+          "relevance_score": 0
+        },
+        {
+          "heading": "Core Philosophy",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Core Philosophy",
+          "chars": 1215,
+          "tokens_est": 304,
+          "relevance_score": 12
+        },
+        {
+          "heading": "Spring Animations",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Spring Animations",
+          "chars": 1855,
+          "tokens_est": 464,
+          "relevance_score": 10
+        },
+        {
+          "heading": "Component Building Principles",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Component Building Principles",
+          "chars": 4170,
+          "tokens_est": 1042,
+          "relevance_score": 14
+        },
+        {
+          "heading": "clip-path for Animation",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#clip-path for Animation",
+          "chars": 1674,
+          "tokens_est": 418,
+          "relevance_score": 12
+        },
+        {
+          "heading": "Performance Rules",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Performance Rules",
+          "chars": 2106,
+          "tokens_est": 526,
+          "relevance_score": 12
+        },
+        {
+          "heading": "Accessibility",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Accessibility",
+          "chars": 742,
+          "tokens_est": 186,
+          "relevance_score": 4
+        },
+        {
+          "heading": "The Sonner Principles (Building Loved Components)",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#The Sonner Principles (Building Loved Components)",
+          "chars": 2809,
+          "tokens_est": 702,
+          "relevance_score": 12
+        },
+        {
+          "heading": "Stagger Animations",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Stagger Animations",
+          "chars": 811,
+          "tokens_est": 203,
+          "relevance_score": 10
+        },
+        {
+          "heading": "Debugging Animations",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Debugging Animations",
+          "chars": 1062,
+          "tokens_est": 266,
+          "relevance_score": 16
+        }
+      ],
+      "omitted_sections": [
+        {
+          "heading": "Initial Response",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Initial Response",
+          "chars": 541,
+          "tokens_est": 135,
+          "relevance_score": 0,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "Review Format (Required)",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Review Format (Required)",
+          "chars": 1225,
+          "tokens_est": 306,
+          "relevance_score": 2,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "The Animation Decision Framework",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#The Animation Decision Framework",
+          "chars": 4172,
+          "tokens_est": 1043,
+          "relevance_score": 10,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "CSS Transform Mastery",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#CSS Transform Mastery",
+          "chars": 1489,
+          "tokens_est": 372,
+          "relevance_score": 0,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "Gesture and Drag Interactions",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Gesture and Drag Interactions",
+          "chars": 1331,
+          "tokens_est": 333,
+          "relevance_score": 0,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "Review Checklist",
+          "source_ref": "server/design_skills/emilkowalski-skills/skills/emil-design-eng/SKILL.md#Review Checklist",
+          "chars": 1576,
+          "tokens_est": 394,
+          "relevance_score": 4,
+          "reason": "exceeded_context_budget_lower_relevance"
+        }
+      ],
+      "chars_after": 16662,
+      "tokens_est_after": 4166
+    },
+    {
+      "provider": "impeccable",
+      "label": "impeccable/SKILL.md",
+      "path": ".agent/skills/impeccable/SKILL.md",
+      "sha256": "30990a3c349db8195f0c957d219a263c2f7c2de439c9593c3549124f55d6c36d",
+      "bytes": 11849,
+      "chars_before": 11839,
+      "tokens_est_before": 2960,
+      "sections_total": 5,
+      "included_sections": [
+        {
+          "heading": "How to design",
+          "source_ref": ".agent/skills/impeccable/SKILL.md#How to design",
+          "chars": 1252,
+          "tokens_est": 313,
+          "relevance_score": 10
+        },
+        {
+          "heading": "Modes",
+          "source_ref": ".agent/skills/impeccable/SKILL.md#Modes",
+          "chars": 1225,
+          "tokens_est": 306,
+          "relevance_score": 10
+        }
+      ],
+      "omitted_sections": [
+        {
+          "heading": "Intro / Frontmatter",
+          "source_ref": ".agent/skills/impeccable/SKILL.md#Intro / Frontmatter",
+          "chars": 1601,
+          "tokens_est": 400,
+          "relevance_score": 8,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "Setup",
+          "source_ref": ".agent/skills/impeccable/SKILL.md#Setup",
+          "chars": 2102,
+          "tokens_est": 526,
+          "relevance_score": -4,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "Commands",
+          "source_ref": ".agent/skills/impeccable/SKILL.md#Commands",
+          "chars": 5563,
+          "tokens_est": 1391,
+          "relevance_score": -4,
+          "reason": "exceeded_context_budget_lower_relevance"
+        }
+      ],
+      "chars_after": 2477,
+      "tokens_est_after": 619
+    },
+    {
+      "provider": "taste-skill",
+      "label": "design-taste-frontend/SKILL.md",
+      "path": "server/design_skills/taste-skill/skills/taste-skill/SKILL.md",
+      "sha256": "3b3b99bfa39a3c8872ac397be7944cfd8d2a7b80d752bfded6c96bb25d41cf5e",
+      "bytes": 38987,
+      "chars_before": 38947,
+      "tokens_est_before": 9737,
+      "sections_total": 8,
+      "included_sections": [
+        {
+          "heading": "Page or app screen",
+          "source_ref": "server/design_skills/taste-skill/skills/taste-skill/SKILL.md#Page or app screen",
+          "chars": 1737,
+          "tokens_est": 434,
+          "relevance_score": 12
+        },
+        {
+          "heading": "Laws of the craft",
+          "source_ref": "server/design_skills/taste-skill/skills/taste-skill/SKILL.md#Laws of the craft",
+          "chars": 2690,
+          "tokens_est": 672,
+          "relevance_score": 10
+        }
+      ],
+      "omitted_sections": [
+        {
+          "heading": "Intro / Frontmatter",
+          "source_ref": "server/design_skills/taste-skill/skills/taste-skill/SKILL.md#Intro / Frontmatter",
+          "chars": 1020,
+          "tokens_est": 255,
+          "relevance_score": 0,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "tasteskill v2",
+          "source_ref": "server/design_skills/taste-skill/skills/taste-skill/SKILL.md#tasteskill v2",
+          "chars": 1970,
+          "tokens_est": 492,
+          "relevance_score": 0,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "The run",
+          "source_ref": "server/design_skills/taste-skill/skills/taste-skill/SKILL.md#The run",
+          "chars": 21369,
+          "tokens_est": 5342,
+          "relevance_score": 0,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "House rules",
+          "source_ref": "server/design_skills/taste-skill/skills/taste-skill/SKILL.md#House rules",
+          "chars": 4196,
+          "tokens_est": 1049,
+          "relevance_score": 10,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "Special cases",
+          "source_ref": "server/design_skills/taste-skill/skills/taste-skill/SKILL.md#Special cases",
+          "chars": 3028,
+          "tokens_est": 757,
+          "relevance_score": 0,
+          "reason": "exceeded_context_budget_lower_relevance"
+        },
+        {
+          "heading": "Files",
+          "source_ref": "server/design_skills/taste-skill/skills/taste-skill/SKILL.md#Files",
+          "chars": 2395,
+          "tokens_est": 599,
+          "relevance_score": 0,
+          "reason": "exceeded_context_budget_lower_relevance"
+        }
+      ],
+      "chars_after": 4427,
+      "tokens_est_after": 1107
+    }
+  ],
+  "loader_logs": [
+    "[DESIGN_SKILLS_LOADER] emilkowalski: files=3 | before=29992c (~7498tok) -> after=18929c (~4733tok) | included_sections=13 omitted_sections=6 | silent_truncation=False",
+    "[DESIGN_SKILLS_LOADER] impeccable: files=1 | before=11839c (~2960tok) -> after=2477c (~619tok) | included_sections=2 omitted_sections=3 | silent_truncation=False",
+    "[DESIGN_SKILLS_LOADER] taste-skill: files=1 | before=38947c (~9737tok) -> after=4427c (~1107tok) | included_sections=2 omitted_sections=6 | silent_truncation=False",
+    "[DESIGN_SKILLS_LOADER] TOTAL: all_three_loaded=True | policy=relevance_section_selection_no_silent_truncation | budget=26000c (~6500tok) | before=80778c (~20194tok) -> after=27711c (~6928tok)"
+  ]
+}

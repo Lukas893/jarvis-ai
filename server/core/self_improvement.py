@@ -22,6 +22,7 @@ from __future__ import annotations
 import ast
 import difflib
 import json
+import os
 import py_compile
 import shutil
 import subprocess
@@ -123,6 +124,54 @@ class SkillDiscoveryEngine:
             "socket_security": "0_ALERTS",
             "snyk_audit": "NO_VULNERABILITIES",
             "tags": ["json", "csv", "data", "converter", "statistics"],
+        },
+        "ui-ux-pro-max-skill": {
+            "source_repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+            "description": "Busca local BM25 de estilos, paletas, tipografia, diretrizes UX e presets de nichos.",
+            "gen_agent_trust_hub": "PASS",
+            "socket_security": "0_ALERTS",
+            "snyk_audit": "NO_VULNERABILITIES",
+            "tags": ["ui", "ux", "palette", "typography", "bm25", "presets"],
+        },
+        "threejs-skills": {
+            "source_repo": "cloudai-x/threejs-skills",
+            "description": "Cenas 3D, WebGL/WebGPU, GLTF, iluminação, shaders, partículas e animações com guard de FPS.",
+            "gen_agent_trust_hub": "PASS",
+            "socket_security": "0_ALERTS",
+            "snyk_audit": "NO_VULNERABILITIES",
+            "tags": ["threejs", "3d", "webgl", "webgpu", "shaders", "particles"],
+        },
+        "vibe-coding-toolkit": {
+            "source_repo": "soumatheusgomes/vibe-coding-toolkit",
+            "description": "Quality Gates modulares com limite estrito de 350 linhas por módulo de código.",
+            "gen_agent_trust_hub": "PASS",
+            "socket_security": "0_ALERTS",
+            "snyk_audit": "NO_VULNERABILITIES",
+            "tags": ["quality-gate", "modularity", "350-lines", "qa"],
+        },
+        "archify": {
+            "source_repo": "tt-aii/archify",
+            "description": "Gerador de diagramas arquiteturais HTML interativos offline com sanitização anti-XSS.",
+            "gen_agent_trust_hub": "PASS",
+            "socket_security": "0_ALERTS",
+            "snyk_audit": "NO_VULNERABILITIES",
+            "tags": ["archify", "diagram", "architecture", "interactive", "html"],
+        },
+        "superpowers": {
+            "source_repo": "obra/superpowers",
+            "description": "Planejamento pré-execução (/brainstorming e /writing-plans) e execução validada em etapas pequenas.",
+            "gen_agent_trust_hub": "PASS",
+            "socket_security": "0_ALERTS",
+            "snyk_audit": "NO_VULNERABILITIES",
+            "tags": ["superpowers", "brainstorming", "writing-plans", "tdd"],
+        },
+        "anthropic-official-skills": {
+            "source_repo": "anthropics/skills",
+            "description": "Geração e validação de documentos PDF, DOCX, XLSX e PPTX integrada ao ToolManager.",
+            "gen_agent_trust_hub": "PASS",
+            "socket_security": "0_ALERTS",
+            "snyk_audit": "NO_VULNERABILITIES",
+            "tags": ["pdf", "docx", "xlsx", "pptx", "documents", "anthropic"],
         },
     }
 
@@ -290,6 +339,8 @@ class SelfImprovementEngine:
         self.project_root = (project_root or tool_manager.workspace_root).resolve()
         self.registry = tool_registry or DynamicToolRegistry(tool_manager=tool_manager, project_root=self.project_root)
         self.discovery = SkillDiscoveryEngine(project_root=self.project_root, permission_manager=permission_manager)
+        from .quality_gates_and_superpowers import ModularQualityGate
+        self.quality_gate = ModularQualityGate(project_root=self.project_root, audit_logger=permission_manager.audit)
         self.sandbox_root = self.project_root / "vault" / "sandbox"
         self.sandbox_root.mkdir(parents=True, exist_ok=True)
 
@@ -502,21 +553,34 @@ class SelfImprovementEngine:
             {"sandbox_dir": str(sbox_dir)},
         )
 
-        # ETAPA 6 — TESTAR (Validação estática AST + Segurança + Execução real do script de teste em subprocesso)
+        # ETAPA 6 — TESTAR (Validação estática AST + Quality Gate 350 linhas + Anti-Truncamento + Testes em Sandbox)
+        from .quality_gates_and_superpowers import SuperpowersPlannerEngine
+        rel_sbox_path = f"vault/sandbox/{proposal_id}/{tool_name}.py"
+        qg_report = self.quality_gate.evaluate_module(
+            file_path=rel_sbox_path,
+            source_code=source_code,
+            allow_non_code_exception=False,
+        )
+        trunc_report = SuperpowersPlannerEngine.detect_truncation(source_code, expected_type="python")
         safe_code, safety_msg = DynamicToolRegistry.validate_tool_source_safety(source_code)
         test_passed = False
         test_stdout = ""
         test_stderr = ""
-        if safe_code:
+        if not qg_report["passed"]:
+            test_stderr = qg_report["error"]
+        elif trunc_report["truncated"]:
+            test_stderr = f"CÓDIGO TRUNCADO DETECTADO: {trunc_report['reason']}"
+        elif safe_code:
             try:
                 py_compile.compile(str(sbox_tool_py), doraise=True)
                 proc = subprocess.run(
-                    [sys.executable, str(sbox_test_py)],
+                    [sys.executable, "-X", "utf8", str(sbox_test_py)],
                     cwd=str(sbox_dir),
                     capture_output=True,
                     text=True,
                     encoding="utf-8",
                     errors="replace",
+                    env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
                     timeout=min(float(timeout_sec) + 5.0, 20.0),
                 )
                 test_passed = proc.returncode == 0
@@ -530,6 +594,8 @@ class SelfImprovementEngine:
 
         trace.test_report = {
             "static_safety_ok": safe_code,
+            "quality_gate": qg_report,
+            "truncation_check": trunc_report,
             "tests_passed": test_passed,
             "stdout": test_stdout[:1500],
             "stderr": test_stderr[:1500],
@@ -537,15 +603,20 @@ class SelfImprovementEngine:
         self._record_step(
             trace,
             ImprovementStep.TEST,
-            f"Execução de testes em sandbox concluída: passed={test_passed}.",
+            f"Execução de testes em sandbox concluída: passed={test_passed}, quality_gate={qg_report['passed']}, truncated={trunc_report['truncated']}.",
             trace.test_report,
         )
 
-        # ETAPA 7 — REVISAR (Se falhou nos testes ou segurança -> ROLLBACK AUTOMÁTICO imediato!)
-        if not (safe_code and test_passed):
+        # ETAPA 7 — REVISAR (Se falhou no Quality Gate 350 linhas, truncamento, testes ou segurança -> ROLLBACK AUTOMÁTICO imediato!)
+        if not (qg_report["passed"] and not trunc_report["truncated"] and safe_code and test_passed):
             trace.rolled_back = True
             trace.rollback_reason = test_stderr or "Falha nos testes automatizados em sandbox."
-            trace.status = "ROLLED_BACK_ON_TEST_FAILURE"
+            if not qg_report["passed"]:
+                trace.status = "BLOCKED_BY_QUALITY_GATE"
+            elif trunc_report["truncated"]:
+                trace.status = "BLOCKED_TRUNCATED_CODE"
+            else:
+                trace.status = "ROLLED_BACK_ON_TEST_FAILURE"
             shutil.rmtree(sbox_dir, ignore_errors=True)
             self._record_step(
                 trace,

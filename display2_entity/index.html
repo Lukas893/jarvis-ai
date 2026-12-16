@@ -130,6 +130,10 @@
         <span class="btn-icon">👁️</span>
         <span id="lblModeToggle">ALTERNAR: OLHO DE DEUS</span>
       </button>
+      <button class="tactical-btn" id="btnToggleMonitorDashboard" onclick="toggleDisplay2DashboardPanel()">
+        <span class="btn-icon">🕒</span>
+        <span id="lblDashboardToggle">PAINEL CLIMA &amp; NOTÍCIAS</span>
+      </button>
     </div>
 
     <div class="bottom-right-info">
@@ -138,7 +142,125 @@
     </div>
   </footer>
 
+  <!-- Vídeo 0: Painel Lateral / Monitor Vertical (Relógio com Segundos + Clima Horário + "Seu mundo, em perspectiva.") -->
+  <aside id="display2JarvisDashboard" style="position:fixed;top:76px;left:22px;bottom:78px;width:min(380px, 90vw);z-index:40;background:linear-gradient(160deg, rgba(4,16,38,0.92), rgba(3,10,24,0.95));border:1px solid rgba(56,189,248,0.42);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 34px rgba(14,165,233,0.18);backdrop-filter:blur(8px);overflow-y:auto;transition:transform 260ms cubic-bezier(0.23,1,0.32,1),opacity 220ms ease;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-family:'Orbitron',sans-serif;font-size:12px;font-weight:800;letter-spacing:0.28em;color:#38bdf8;">J.A.R.V.I.S.</span>
+      <button type="button" onclick="toggleDisplay2DashboardPanel()" style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);color:#7dd3fc;border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;">✕</button>
+    </div>
+
+    <div id="d2BigClock" style="font-family:'Orbitron',sans-serif;font-size:42px;font-weight:900;color:#ffffff;letter-spacing:0.04em;line-height:1.05;text-shadow:0 0 22px rgba(56,189,248,0.5);">--:--:--</div>
+
+    <div style="background:rgba(8,28,62,0.72);border:1px solid rgba(56,189,248,0.32);border-radius:12px;padding:14px;">
+      <div style="display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:11px;color:#7dd3fc;margin-bottom:6px;">
+        <span id="d2WeatherDay">HOJE</span>
+        <span id="d2WeatherCity">ANÁPOLIS-GO</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+        <div>
+          <span style="font-size:10px;color:#93c5fd;font-family:'Share Tech Mono',monospace;display:block;">AGORA</span>
+          <span id="d2WeatherTemp" style="font-family:'Orbitron',sans-serif;font-size:36px;font-weight:900;color:#fff;">--°</span>
+        </div>
+        <div style="text-align:right;font-size:12px;color:#cbd5e1;line-height:1.5;">
+          <div>Umidade: <b id="d2WeatherHum">--%</b></div>
+          <div>Vento: <b id="d2WeatherWind">-- km/h</b></div>
+          <div id="d2WeatherMinMax" style="color:#7dd3fc;">--° / --°</div>
+        </div>
+      </div>
+      <div id="d2HourlyRow" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border-top:1px solid rgba(56,189,248,0.2);padding-top:10px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:11px;color:#bae6fd;">
+        <div><span>--:00</span><br><b>--°</b></div>
+      </div>
+    </div>
+
+    <div style="flex:1;min-height:170px;background:rgba(8,24,52,0.78);border:1px solid rgba(56,189,248,0.34);border-radius:12px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:12.5px;font-weight:700;color:#7dd3fc;">Seu mundo, em perspectiva.</span>
+        <span id="d2NewsCategory" style="font-family:'Share Tech Mono',monospace;font-size:10px;padding:2px 7px;border-radius:999px;background:rgba(0,240,255,0.15);color:#00f0ff;">AO VIVO</span>
+      </div>
+      <div>
+        <div id="d2NewsHeadline" style="font-size:16px;font-weight:700;color:#ffffff;line-height:1.35;margin-bottom:8px;">Carregando manchetes em tempo real...</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Share Tech Mono',monospace;font-size:11px;color:#94a3b8;">
+          <span id="d2NewsSource">Google News PT-BR</span>
+          <a id="d2NewsLink" href="#" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none;">Ler ↗</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
   <script src="js/particle_entity.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    (function () {
+      let _newsList = [];
+      let _newsIdx = 0;
+
+      function updateClock() {
+        const el = document.getElementById('d2BigClock');
+        const dayEl = document.getElementById('d2WeatherDay');
+        const now = new Date();
+        if (el) el.textContent = now.toLocaleTimeString('pt-BR', { hour12: false });
+        if (dayEl) {
+          const days = ['DOMINGO', 'SEGUNDA', 'TERÇA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÁBADO'];
+          dayEl.textContent = days[now.getDay()];
+        }
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      async function loadWeather() {
+        try {
+          const r = await fetch('/api/briefing/weather');
+          const w = await r.json();
+          if (!w) return;
+          const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+          setT('d2WeatherCity', (w.city || 'Anápolis').toUpperCase());
+          setT('d2WeatherTemp', `${Math.round(w.temp ?? 24)}°`);
+          setT('d2WeatherHum', `${w.humidity ?? 60}%`);
+          setT('d2WeatherWind', `${w.wind_kmh ?? 8} km/h`);
+          setT('d2WeatherMinMax', `${Math.round(w.min ?? 18)}° / ${Math.round(w.max ?? 29)}°`);
+          const row = document.getElementById('d2HourlyRow');
+          if (row && Array.isArray(w.hourly) && w.hourly.length) {
+            row.innerHTML = w.hourly.slice(0, 4).map((h) => `<div><span style="color:#94a3b8;">${h.time}</span><br><b style="color:#fff;font-size:13px;">${h.temp ?? '--'}°</b></div>`).join('');
+          }
+        } catch (e) {}
+      }
+
+      function showCurrentNews() {
+        if (!_newsList.length) return;
+        const item = _newsList[_newsIdx % _newsList.length];
+        _newsIdx = (_newsIdx + 1) % _newsList.length;
+        const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        setT('d2NewsCategory', (item.category || 'geral').toUpperCase());
+        setT('d2NewsHeadline', item.title || '');
+        setT('d2NewsSource', item.source || 'Brasil');
+        const lnk = document.getElementById('d2NewsLink');
+        if (lnk && item.link) lnk.href = item.link;
+      }
+
+      async function loadNews() {
+        try {
+          const r = await fetch('/api/briefing/news');
+          const d = await r.json();
+          if (d && Array.isArray(d.all) && d.all.length) {
+            _newsList = d.all;
+            showCurrentNews();
+          }
+        } catch (e) {}
+      }
+
+      window.toggleDisplay2DashboardPanel = function () {
+        const panel = document.getElementById('display2JarvisDashboard');
+        if (!panel) return;
+        const hidden = panel.style.display === 'none';
+        panel.style.display = hidden ? 'flex' : 'none';
+      };
+
+      loadWeather();
+      loadNews();
+      setInterval(loadWeather, 5 * 60 * 1000);
+      setInterval(loadNews, 10 * 60 * 1000);
+      setInterval(showCurrentNews, 12000);
+    })();
+  </script>
 </body>
 </html>

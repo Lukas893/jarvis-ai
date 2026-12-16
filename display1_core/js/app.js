@@ -111,20 +111,27 @@
 
   function initClock() {
     updateClock();
-    setInterval(updateClock, 1000);
+    setInterval(updateClock, 5000);
   }
 
   function updateClock() {
+    if (document.hidden) return;
     const now = new Date();
     if (DOM.liveClock) {
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
-      DOM.liveClock.textContent = `${hh}:${mm}`;
+      const nextTime = `${hh}:${mm}`;
+      if (DOM.liveClock.textContent !== nextTime) {
+        DOM.liveClock.textContent = nextTime;
+      }
     }
     if (DOM.weatherDesc) {
       const dias = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
       const meses = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
-      DOM.weatherDesc.textContent = `${dias[now.getDay()]}, ${now.getDate()} ${meses[now.getMonth()]} • ${CONFIG.defaultLocation}`;
+      const nextDate = `${dias[now.getDay()]}, ${now.getDate()} ${meses[now.getMonth()]} • ${CONFIG.defaultLocation}`;
+      if (DOM.weatherDesc.textContent !== nextDate) {
+        DOM.weatherDesc.textContent = nextDate;
+      }
     }
   }
 
@@ -152,21 +159,74 @@
     DOM.cardsContainer.innerHTML = '';
     if (cardsTimeout) clearTimeout(cardsTimeout);
 
+    const hasReviewCard = cards.some((c) => Boolean(c && (c.review_slug || c.preview_url)));
+    const hideDelayMs = hasReviewCard ? 180000 : 45000;
+
+    const scheduleAutoHide = () => {
+      if (cardsTimeout) clearTimeout(cardsTimeout);
+      cardsTimeout = setTimeout(() => {
+        if (DOM.cardsContainer) DOM.cardsContainer.innerHTML = '';
+      }, hideDelayMs);
+    };
+
     cards.forEach((c) => {
       const cardEl = document.createElement('div');
       cardEl.className = 'holo-card';
+      const reviewSlug = c.review_slug || '';
+      const previewUrl = c.preview_url || (reviewSlug ? `http://localhost:8080/apps/${reviewSlug}/` : '');
+      const mobileLanUrl = c.mobile_lan_url || previewUrl;
+      const qrCodeUrl = c.qr_code_url || (mobileLanUrl ? `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(mobileLanUrl)}` : '');
+      const screenshotUrl = c.screenshot_url || (reviewSlug ? `/apps/${reviewSlug}/print.png?t=${Date.now()}` : '');
+      const targetName = (c.target_name || reviewSlug || 'App').replace(/'/g, '');
+
+      const reviewBlockHtml = reviewSlug ? `
+        <div class="holo-staging-review" style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,240,255,0.25);display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="${screenshotUrl}" alt="Preview ${targetName}" onclick="window.open('${previewUrl}', '_blank')" onerror="this.style.display='none'" style="width:96px;height:60px;object-fit:cover;border-radius:6px;border:1px solid rgba(0,240,255,0.45);cursor:pointer;background:#05070e;flex-shrink:0;" title="Miniatura real de print.png — clique para abrir o Preview" />
+            <div style="display:flex;flex-direction:column;gap:3px;font-size:11px;color:#cbd5e1;flex:1;">
+              <span style="color:#fbbf24;font-weight:800;">🔒 STAGING PRONTO PARA REVISÃO</span>
+              <span>Revise o preview antes de aprovar. Nada é exportado para <b>Aplicativos Clonados</b> sem sua aprovação.</span>
+            </div>
+            <img src="${qrCodeUrl}" alt="QR Mobile ${targetName}" onclick="window.open('${mobileLanUrl}', '_blank')" title="Instalar PWA no Celular (${mobileLanUrl})" style="width:58px;height:58px;border-radius:6px;background:#fff;padding:2px;cursor:pointer;flex-shrink:0;" />
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="clone-action-btn" onclick="window.open('${previewUrl}', '_blank')" style="flex:1;background:rgba(0,240,255,0.16);color:#00f0ff;border:1px solid rgba(0,240,255,0.5);border-radius:6px;padding:6px 10px;font-weight:800;font-size:11px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;">🚀 Abrir Preview</button>
+            <button type="button" class="clone-action-btn" onclick="if(window.approveAndExportCloneNow){window.approveAndExportCloneNow('${reviewSlug}', event);}" style="flex:1;background:linear-gradient(90deg,#10b981,#059669);color:#000;border:1px solid #10b981;border-radius:6px;padding:6px 10px;font-weight:900;font-size:11px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),opacity 160ms ease;">✅ Aprovar e Exportar</button>
+            <button type="button" class="clone-action-btn" onclick="if(window.refactorStagingCloneNow){window.refactorStagingCloneNow('${reviewSlug}', '${targetName}', event);}" style="flex:1;background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.5);border-radius:6px;padding:6px 10px;font-weight:800;font-size:11px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;">🔄 Refazer / Ajustar</button>
+            <button type="button" class="clone-action-btn clone-delete-btn" onclick="if(window.deleteStagingCloneNow){window.deleteStagingCloneNow('${reviewSlug}', '${targetName}', event);}" style="background:rgba(239,68,68,0.16);color:#f87171;border:1px solid rgba(239,68,68,0.55);border-radius:6px;padding:6px 10px;font-weight:800;font-size:11px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;">🗑️ Excluir</button>
+          </div>
+        </div>
+      ` : '';
+
+      const rawDesc = c.desc || c.content || '';
+      const formattedDesc = (!c.desc && c.content)
+        ? `<pre style="margin:4px 0 0 0;white-space:pre-wrap;word-break:break-word;font-family:Consolas,monospace;font-size:11px;line-height:1.45;max-height:240px;overflow:auto;">${String(c.content).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>`
+        : rawDesc;
+
       cardEl.innerHTML = `
-        <div class="holo-badge">${c.badge || 'SISTEMA // RAFAEL'}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="holo-badge">${c.badge || 'SISTEMA // J.A.R.V.I.S.'}</div>
+          <button type="button" class="holo-close-btn" title="Fechar card" style="background:transparent;border:none;color:rgba(255,255,255,0.6);cursor:pointer;font-size:14px;line-height:1;padding:2px 6px;">✕</button>
+        </div>
         <div class="holo-title">${c.title || ''}</div>
-        <div class="holo-desc">${c.desc || ''}</div>
+        <div class="holo-desc">${formattedDesc}</div>
+        ${reviewBlockHtml}
       `;
-      cardEl.onclick = () => cardEl.remove();
+      const closeBtn = cardEl.querySelector('.holo-close-btn');
+      if (closeBtn) {
+        closeBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          cardEl.remove();
+        };
+      }
+      cardEl.addEventListener('mouseenter', () => {
+        if (cardsTimeout) clearTimeout(cardsTimeout);
+      });
+      cardEl.addEventListener('mouseleave', scheduleAutoHide);
       DOM.cardsContainer.appendChild(cardEl);
     });
 
-    cardsTimeout = setTimeout(() => {
-      if (DOM.cardsContainer) DOM.cardsContainer.innerHTML = '';
-    }, 20000);
+    scheduleAutoHide();
   }
 
   // ============================================================================
@@ -582,15 +642,27 @@
       });
     }
 
+    let _graphFrameSkip = 0;
     function loopVaultGraph() {
-      graphAnimTime += 0.015;
-      drawGraphOnCanvas(DOM.miniVaultCanvas, false);
-      if (DOM.vaultModalBackdrop && !DOM.vaultModalBackdrop.classList.contains('hidden')) {
-        drawGraphOnCanvas(DOM.fullVaultCanvas, true);
+      if (!document.hidden && !window.__jarvisAnimationsPaused) {
+        _graphFrameSkip = (_graphFrameSkip + 1) % 3;
+        if (_graphFrameSkip === 0) {
+          graphAnimTime += 0.03;
+          drawGraphOnCanvas(DOM.miniVaultCanvas, false);
+          if (DOM.vaultModalBackdrop && !DOM.vaultModalBackdrop.classList.contains('hidden')) {
+            drawGraphOnCanvas(DOM.fullVaultCanvas, true);
+          }
+        }
       }
       requestAnimationFrame(loopVaultGraph);
     }
     loopVaultGraph();
+    window.__jarvisSetOrbPaused = function (paused) {
+      window.__jarvisAnimationsPaused = Boolean(paused);
+      if (STATE.orbEngine && typeof STATE.orbEngine.setPaused === 'function') {
+        STATE.orbEngine.setPaused(paused);
+      }
+    };
   }
 
   function updateVaultStatsUI() {
@@ -791,6 +863,17 @@
       openAndStartInteractiveHackerAcademy('http://localhost:8080');
     }
 
+    if (lower.includes('olho de deus') || lower.includes('gods eye')) {
+      playCyberChime();
+      speakText('Olho de Deus ativo, senhor.');
+      if (window.openGodsEyeOnDemandNow) {
+        window.openGodsEyeOnDemandNow('http://localhost:4173');
+      } else {
+        window.open('/olho-de-deus', '_blank');
+      }
+      return;
+    }
+
     if (lower.includes('fechar cards') || lower.includes('limpar tela') || lower.includes('fechar cartões') || lower.includes('fechar funções') || lower.includes('fechar abas')) {
       if (DOM.functionsHubModalBackdrop) DOM.functionsHubModalBackdrop.classList.add('hidden');
       if (DOM.cardsContainer) DOM.cardsContainer.innerHTML = '';
@@ -860,17 +943,31 @@
           } else if (msg.type === 'AI_SPEAKING_START') {
             STATE.isSpeaking = true;
             setSystemState('TALKING');
+            if (typeof window.setJarvisStageSubtitle === 'function') window.setJarvisStageSubtitle('TALKING');
+            if (typeof window.setJarvisLiveSubtitle === 'function' && msg.text) window.setJarvisLiveSubtitle(msg.text);
             if (STATE.orbEngine && typeof STATE.orbEngine.setSpeakingWords === 'function') {
               STATE.orbEngine.setSpeakingWords(msg.text || '', msg.keywords || []);
             }
           } else if (msg.type === 'AI_SPEAKING_END') {
             STATE.isSpeaking = false;
             setSystemState('STANDBY');
+            if (typeof window.setJarvisStageSubtitle === 'function') window.setJarvisStageSubtitle('STANDBY');
+            if (typeof window.setJarvisLiveSubtitle === 'function') window.setJarvisLiveSubtitle('');
+          } else if (msg.type === 'PROCESSING_STAGE') {
+            if (typeof window.setJarvisStageSubtitle === 'function') {
+              window.setJarvisStageSubtitle(msg.label || msg.stage || 'THINKING');
+            }
+          } else if (msg.type === 'START_MORNING_BRIEFING') {
+            if (typeof window.startMorningBriefingSequence === 'function') {
+              window.startMorningBriefingSequence();
+            }
           } else if (msg.type === 'CONSCIOUSNESS_STATE') {
             setSystemState(msg.state || 'THINKING');
+            if (typeof window.setJarvisStageSubtitle === 'function') window.setJarvisStageSubtitle(msg.state || 'THINKING');
           } else if (msg.type === 'WAKE_UP_TRIGGER') {
             playCyberChime();
             setSystemState('LISTENING');
+            if (typeof window.setJarvisStageSubtitle === 'function') window.setJarvisStageSubtitle('LISTENING');
           } else if (msg.type === 'MIC_STATE') {
             if (!STATE.isSpeaking) {
               if (msg.state === 'ESCUTANDO') {
@@ -882,6 +979,13 @@
           } else if (msg.type === 'USER_SPEECH') {
             playCyberChime();
             setSystemState('THINKING');
+            if (typeof window.setJarvisStageSubtitle === 'function') window.setJarvisStageSubtitle('UNDERSTANDING');
+            if (typeof window.isAwaitingBriefingSensitiveConfirm === 'function' && window.isAwaitingBriefingSensitiveConfirm()) {
+              const lowSpeech = String(msg.text || '').toLowerCase();
+              if (/\b(sim|pode|quero|ouvir|claro|manda|ler)\b/.test(lowSpeech) && typeof window.confirmSensitiveBriefingReadNow === 'function') {
+                window.confirmSensitiveBriefingReadNow();
+              }
+            }
             if (DOM.cmdInput && msg.text) {
               DOM.cmdInput.placeholder = `🎤 Ouvido: "${msg.text}"`;
             }
@@ -901,6 +1005,9 @@
           } else if (msg.type === 'OPEN_WEBCAM_MODAL') {
             playCyberChime();
             openWebcamOpticalAnalysis();
+          } else if (msg.type === 'OPEN_GODS_EYE') {
+            playCyberChime();
+            window.open(msg.url || 'http://localhost:4173', '_blank');
           } else if (msg.type === 'PENTEST_SWARM_PROGRESS') {
             if (DOM.pentestModalBackdrop) DOM.pentestModalBackdrop.classList.remove('hidden');
             if (DOM.ptStatus) DOM.ptStatus.textContent = `● LIVE (${msg.elapsed || '01s'})`;
@@ -964,6 +1071,15 @@
             if (msg.edges) STATE.vaultGraph.edges = msg.edges;
             updateVaultStatsUI();
             if (DOM.vaultModalBackdrop) DOM.vaultModalBackdrop.classList.remove('hidden');
+          } else if (msg.type === 'MODULES_STATUS_UPDATE') {
+            if (typeof window.applyModulesStatusPayload === 'function') {
+              window.applyModulesStatusPayload(msg);
+            }
+          } else if (msg.type === 'OPEN_REVERSE_MODAL') {
+            playCyberChime();
+            if (typeof window.openReverseOnDemandNow === 'function') {
+              window.openReverseOnDemandNow();
+            }
           } else if (msg.type === 'UPDATE_CARDS') {
             if (msg.cards) renderHolographicCards(msg.cards);
           } else if (msg.type === 'PROACTIVE_CONVERSATION') {

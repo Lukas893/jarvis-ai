@@ -1,8 +1,10 @@
-﻿# REGRAS DE ENGENHARIA SÊNIOR DO PROJETO RAFAEL OS
+# REGRAS DE ENGENHARIA SÊNIOR DO PROJETO RAFAEL OS
 
-# CLAUDE.md
+<!-- BEGIN:KARPATHY_SKILLS_V2 -->
+# Karpathy Skills — Regras Fundamentais de Engenharia Sênior
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+Compatibilidade RAFAEL OS: nenhuma diretriz abaixo conflita com `ModularQualityGate.LINE_LIMIT_ENFORCED = False` ou com a cadeia `coding_heavy` (`Groq <-> Gemini -> Ollama local`).
 
 **Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
@@ -65,12 +67,13 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+<!-- END:KARPATHY_SKILLS_V2 -->
 
 
+<!-- BEGIN:I_HAVE_ADHD_V2 -->
 ---
 name: i-have-adhd
 description: 'Shape output for a reader with ADHD: lead with the next action, number multi-step work, restate state across turns, suppress tangents, give specific time estimates, make wins visible. Invoke with /i-have-adhd; stays on until "stop adhd mode".'
-disable-model-invocation: true
 license: MIT
 metadata:
   tags: "ADHD, Output Style, Productivity, Formatting"
@@ -209,6 +212,7 @@ Before sending, delete:
 Then verify: if the reader reads only the first line and the last line, do they know (a) what to do next, and (b) what just happened?
 
 If yes, send.
+<!-- END:I_HAVE_ADHD_V2 -->
 
 
 ---
@@ -221,7 +225,7 @@ Este projeto está configurado com os padrões internacionais de Design Engineer
 
 ## 1. Repositórios de Skills e Padrões Integrados
 
-As 18 skills oficiais estão instaladas em `.agent/skills/`, `.agents/skills/`, `server/design_skills/` e `~/.gemini/antigravity-cli/skills/`:
+As skills oficiais estão consolidadas sem duplicatas em `.agent/skills/`, `server/design_skills/` e `~/.gemini/antigravity-cli/skills/`:
 
 ### A. Impeccable UI/UX Standards (`pbakaus/impeccable`)
 - **Localização**: [`.agent/skills/impeccable/SKILL.md`](file:///C:/Users/LUCAS/Documents/Projetos/Projeto%20Jarvis/rafael-system/.agent/skills/impeccable/SKILL.md) e [`server/design_skills/impeccable/`](file:///C:/Users/LUCAS/Documents/Projetos/Projeto%20Jarvis/rafael-system/server/design_skills/impeccable)

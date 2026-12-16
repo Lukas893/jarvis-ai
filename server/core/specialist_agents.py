@@ -117,7 +117,21 @@ class SpecialistOrchestrator:
         self.model_router = model_router or ModelRouter()
         self.permission_manager = permission_manager or getattr(tool_manager, "permission_manager", None)
         self.contracts: Dict[str, SpecialistContract] = {}
+        self._legion_registry: Optional[Any] = None
         self._register_10_mandatory_specialists()
+
+    @property
+    def legion_registry(self) -> Any:
+        if self._legion_registry is None:
+            from .legion_281_registry import Legion281Registry
+            self._legion_registry = Legion281Registry(
+                project_root=getattr(self.tool_manager, "workspace_root", None),
+                memory_manager=self.memory_manager,
+                specialist_orchestrator=self,
+                tool_manager=self.tool_manager,
+                model_router=self.model_router,
+            )
+        return self._legion_registry
 
     def _register_10_mandatory_specialists(self) -> None:
         specs = [
@@ -133,6 +147,7 @@ class SpecialistOrchestrator:
                     "git_status_and_diff",
                     "memory_search",
                     "memory_browse_hierarchy",
+                    "archify_diagram",
                 ],
                 preferred_capability="reasoning",
                 max_steps=6,
@@ -278,6 +293,7 @@ class SpecialistOrchestrator:
                     "fs_read_file",
                     "fs_search_files",
                     "git_status_and_diff",
+                    "verify_modular_quality_gate",
                 ],
                 preferred_capability="coding",
                 max_steps=6,
@@ -514,3 +530,15 @@ class SpecialistOrchestrator:
             "stage_results": stage_results,
             "total_duration_ms": round((time.perf_counter() - t0) * 1000.0, 2),
         }
+
+    def select_legion_agents(self, goal: str, max_agents: int = 6, complexity: str = "medium") -> List[Dict[str, Any]]:
+        selected = self.legion_registry.select_agents_dynamically(goal=goal, max_agents=max_agents, complexity=complexity)
+        return [a.to_dict() for a in selected]
+
+    async def execute_legion_squad(self, goal: str, max_agents: int = 4, max_concurrency: int = 3) -> Dict[str, Any]:
+        selected = self.legion_registry.select_agents_dynamically(goal=goal, max_agents=max_agents)
+        return await self.legion_registry.execute_selected_agents(
+            goal=goal,
+            selected_agents=selected,
+            max_concurrency=max_concurrency,
+        )

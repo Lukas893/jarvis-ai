@@ -182,6 +182,14 @@
     <div class="core-canvas-wrap">
       <canvas id="rafaelCoreCanvas" width="340" height="240"></canvas>
     </div>
+    <div style="text-align:center;margin:2px 0 8px 0;">
+      <div style="font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;letter-spacing:0.22em;color:#ffffff;text-shadow:0 0 18px rgba(0,240,255,0.6);">JARVIS.</div>
+      <div id="mobileStageText" style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:#7dd3fc;margin-top:2px;">Estou ouvindo.</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+      <button type="button" id="btnMobileRoundMic" onclick="const m=document.getElementById('btnVoiceMic');if(m){m.click();}else if(typeof toggleVoiceRecognition==='function'){toggleVoiceRecognition();}" title="Falar com J.A.R.V.I.S. no celular" style="width:54px;height:54px;border-radius:50%;background:radial-gradient(circle, rgba(0,229,255,0.35), rgba(2,132,199,0.22));border:2px solid #00f0ff;color:#ffffff;font-size:22px;cursor:pointer;box-shadow:0 0 22px rgba(0,240,255,0.45);transition:transform 160ms cubic-bezier(0.23,1,0.32,1);">🎙️</button>
+      <button type="button" onclick="const inp=document.getElementById('cmdInput')||document.querySelector('.cmd-input-row input');if(inp){inp.value='Jarvis, bom dia';const btn=document.querySelector('.cmd-input-row button');if(btn)btn.click();}" style="background:rgba(14,165,233,0.2);border:1px solid #38bdf8;color:#e0f2fe;padding:8px 12px;border-radius:999px;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:800;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1);">☀️ BOM DIA</button>
+    </div>
     <div class="core-mode-switch">
       <button class="core-chip active" id="btnModeOrb" onclick="setCoreVisualMode('orb')">⚛️ Reator Quântico do PC</button>
       <button class="core-chip" id="btnModeBrain" onclick="setCoreVisualMode('brain')">🧠 Cérebro 3D (Arraste p/ Girar)</button>
@@ -1001,9 +1009,68 @@
     requestAnimationFrame(loopPool);
   }
 
+  async function uploadMobileFileToPc(inputEl) {
+    const file = inputEl && inputEl.files && inputEl.files[0];
+    if (!file) return;
+    const hostBase = savedPcHost || (window.location.protocol.startsWith('http') ? window.location.origin : '');
+    if (!hostBase) return;
+    const statusEl = document.getElementById('mobUploadStatus');
+    if (statusEl) statusEl.textContent = `⏳ Enviando ${file.name} para vault/mobile_inbox/ no PC...`;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const isImg = /\.(png|jpg|jpeg|webp|gif)$/i.test(file.name);
+        const r = await fetch(`${hostBase}/api/mobile/upload`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: file.name,
+            content_base64: reader.result,
+            category: isImg ? 'screenshot' : 'file'
+          })
+        });
+        const d = await r.json();
+        if (r.ok && d.status === 'ok') {
+          if (statusEl) statusEl.textContent = `✅ Enviado ao PC: ${d.item.filename} (${d.item.size_kb} KB)`;
+          rafaelSpeak(`Arquivo ${file.name} recebido no seu computador em vault mobile inbox, Senhor Lukas!`);
+          openPcFilesBrowserModal();
+        } else {
+          if (statusEl) statusEl.textContent = `❌ Erro: ${d.error || 'Falha no upload'}`;
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `❌ Falha de rede: ${err.message}`;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function sendMobileTextOrLinkToPc() {
+    const inp = document.getElementById('mobClipTextInput');
+    const txt = (inp && inp.value || '').trim();
+    if (!txt) return;
+    const hostBase = savedPcHost || (window.location.protocol.startsWith('http') ? window.location.origin : '');
+    if (!hostBase) return;
+    const statusEl = document.getElementById('mobUploadStatus');
+    try {
+      const r = await fetch(`${hostBase}/api/mobile/clipboard`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: txt, direction: 'mobile_to_pc' })
+      });
+      const d = await r.json();
+      if (r.ok && d.status === 'ok') {
+        inp.value = '';
+        if (statusEl) statusEl.textContent = `✅ ${d.item.type === 'link' ? 'Link' : 'Texto'} enviado ao PC!`;
+        rafaelSpeak('Texto ou link sincronizado instantaneamente com o seu computador, Senhor Lukas!');
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `❌ Erro ao enviar texto: ${err.message}`;
+    }
+  }
+
   async function openPcFilesBrowserModal() {
     const modal = document.getElementById('embeddedAppModal');
-    document.getElementById('embModalTitle').textContent = '📂 CENTRAL DE ARQUIVOS PC ⇄ CELULAR';
+    document.getElementById('embModalTitle').textContent = '📂 CENTRAL BIDIRECIONAL PC ⇄ CELULAR';
     modal.style.display = 'flex';
     const body = document.getElementById('embModalBody');
     const hostBase = savedPcHost || (window.location.protocol.startsWith('http') ? window.location.origin : '');
@@ -1017,13 +1084,27 @@
       if (r.ok) {
         const d = await r.json();
         const files = d.files || [];
-        body.innerHTML = files.map(f => `
+        const uploadHeader = `
+          <div style="background:#110c26;border:1px solid var(--emerald);padding:12px;border-radius:10px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;">
+            <div style="color:var(--emerald);font-weight:900;font-size:12px;">📤 ENVIAR DO CELULAR PARA O PC (ARQUIVOS, PRINTS, TEXTOS E LINKS)</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label style="background:var(--emerald);color:#000;padding:8px 12px;border-radius:6px;font-weight:900;font-size:11.5px;cursor:pointer;">
+                📎 Enviar Arquivo / Print
+                <input type="file" style="display:none;" onchange="uploadMobileFileToPc(this)" />
+              </label>
+              <input id="mobClipTextInput" type="text" placeholder="Cole texto ou link para enviar ao PC..." style="flex:1;min-width:160px;background:#070510;border:1px solid var(--cyan);color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;" />
+              <button onclick="sendMobileTextOrLinkToPc()" style="background:var(--cyan);color:#000;border:none;padding:8px 12px;border-radius:6px;font-weight:900;font-size:11.5px;cursor:pointer;">⚡ Enviar Texto/Link</button>
+            </div>
+            <div id="mobUploadStatus" style="font-size:11px;color:var(--gold);">Destino no PC: vault/mobile_inbox/ (SHA-256 verificado)</div>
+          </div>
+        `;
+        body.innerHTML = uploadHeader + files.map(f => `
           <div style="background:#0d0920;border:1px solid rgba(0,240,255,0.35);padding:10px 12px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
             <div style="overflow:hidden;">
               <div style="color:var(--gold);font-size:10px;font-weight:900;">📁 ${f.folder} • ${f.sizeKb} KB</div>
               <b style="font-size:13px;color:#fff;word-break:break-all;">${f.name}</b>
             </div>
-            <a href="${hostBase}/api/download_pc_file?path=${encodeURIComponent(f.path)}" download="${f.name}" style="background:var(--emerald);color:#000;padding:8px 12px;border-radius:6px;font-weight:900;font-size:11.5px;text-decoration:none;white-space:nowrap;">📥 BAIXAR</a>
+            <a href="${hostBase}/api/download_pc_file?path=${encodeURIComponent(f.fullPath || f.path)}" download="${f.name}" style="background:var(--emerald);color:#000;padding:8px 12px;border-radius:6px;font-weight:900;font-size:11.5px;text-decoration:none;white-space:nowrap;">📥 BAIXAR</a>
           </div>
         `).join('');
         rafaelSpeak(`Senhor Lukas, carreguei ${files.length} arquivos reais do seu computador. Basta tocar em Baixar em qualquer um deles!`);

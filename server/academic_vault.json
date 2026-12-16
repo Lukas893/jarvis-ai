@@ -1,238 +1,298 @@
 [
   {
     "materia": "GitHub Trending",
-    "topico": "bee-san/RustScan (Rust)",
-    "resumo": "🤖 The Modern Port Scanner 🤖 [20,661 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "hahwul/dalfox (Rust)",
-    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,355 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "skerkour/black-hat-rust (Rust)",
-    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,456 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Astra can read and write weights to improve Qwen",
-    "resumo": "Destaque técnico global no Hacker News (2104 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Show HN: Hacker Times, a New York Times-Inspired Version Hacker News",
-    "resumo": "Destaque técnico global no Hacker News (63 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: implementing-opa-gatekeeper-for-policy-enforcement",
-    "resumo": "--- name: implementing-opa-gatekeeper-for-policy-enforcement description: >- Deploys OPA Gatekeeper via Helm as a Kubernetes admission controller and writes ConstraintTemplates with Rego plus instantiated Constraints to "
-  },
-  {
-    "materia": "GitHub Trending",
     "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [423,472 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "affaan-m/ECC (JavaScript)",
-    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [295,756 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "langgenius/dify (Python)",
-    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [160,273 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Astra can read and write weights to improve Qwen",
-    "resumo": "Destaque técnico global no Hacker News (2108 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Show HN: Hacker Times, a New York Times-Inspired Version Hacker News",
-    "resumo": "Destaque técnico global no Hacker News (65 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: implementing-runtime-security-with-tetragon",
-    "resumo": "--- name: implementing-runtime-security-with-tetragon description: >- Implements eBPF-based runtime observability and in-kernel enforcement in Kubernetes with Cilium Tetragon, monitoring process execution, file access, n"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [423,483 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "affaan-m/ECC (JavaScript)",
-    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [295,757 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "langgenius/dify (Python)",
-    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [160,273 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Astra can read and write weights to improve Qwen",
-    "resumo": "Destaque técnico global no Hacker News (2115 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Show HN: Hacker Times, a New York Times-Inspired Version Hacker News",
-    "resumo": "Destaque técnico global no Hacker News (67 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: hunting-for-persistence-mechanisms-in-windows",
-    "resumo": "--- name: hunting-for-persistence-mechanisms-in-windows description: Systematically hunts for adversary persistence mechanisms across Windows endpoints, covering registry Run/RunOnce keys, services, startup folders, sche"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "bee-san/RustScan (Rust)",
-    "resumo": "🤖 The Modern Port Scanner 🤖 [20,661 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "hahwul/dalfox (Rust)",
-    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,355 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "skerkour/black-hat-rust (Rust)",
-    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,456 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Astra can read and write weights to improve Qwen",
-    "resumo": "Destaque técnico global no Hacker News (2119 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Show HN: Hacker Times, a New York Times-inspired version of Hacker News",
-    "resumo": "Destaque técnico global no Hacker News (72 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: performing-false-positive-reduction-in-siem",
-    "resumo": "--- name: performing-false-positive-reduction-in-siem description: Reduces SIEM false positives through systematic rule tuning, threshold adjustment, correlation logic refinement, allowlisting, and threat intelligence en"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [423,507 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "affaan-m/ECC (JavaScript)",
-    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [295,758 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "langgenius/dify (Python)",
-    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [160,273 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Astra can read and write weights to improve Qwen",
-    "resumo": "Destaque técnico global no Hacker News (2126 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Median net worth of U.S. households under 35 fell 23% from 2022 to 2025 (real)",
-    "resumo": "Destaque técnico global no Hacker News (19 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: implementing-ot-incident-response-playbook",
-    "resumo": "--- name: implementing-ot-incident-response-playbook description: 'Develops OT-specific incident response playbooks using a SANS PICERL-based Python engine that classifies incident severity (safety, process, access, reco"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [423,525 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "affaan-m/ECC (JavaScript)",
-    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [295,759 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "langgenius/dify (Python)",
-    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [160,274 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Astra can read and write weights to improve Qwen",
-    "resumo": "Destaque técnico global no Hacker News (2131 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Median net worth of U.S. households under 35 fell 23% from 2022 to 2025 (real)",
-    "resumo": "Destaque técnico global no Hacker News (34 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: building-patch-tuesday-response-process",
-    "resumo": "--- name: building-patch-tuesday-response-process description: Establish a repeatable operational process for triaging, testing, and deploying Microsoft Patch Tuesday security updates (Windows, Office, Exchange, SQL Serv"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "bee-san/RustScan (Rust)",
-    "resumo": "🤖 The Modern Port Scanner 🤖 [20,661 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "hahwul/dalfox (Rust)",
-    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,355 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "skerkour/black-hat-rust (Rust)",
-    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,456 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Median net worth of U.S. households under 35 fell 23% from 2022 to 2025 (real)",
-    "resumo": "Destaque técnico global no Hacker News (62 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Astra can read and write weights to improve Qwen",
-    "resumo": "Destaque técnico global no Hacker News (2133 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: performing-log-analysis-for-forensic-investigation",
-    "resumo": "--- name: performing-log-analysis-for-forensic-investigation description: Collect, parse, and correlate system, application, and security logs to reconstruct events and establish timelines during forensic investigations."
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [443,487 stars]"
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [482,991 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "openclaw/openclaw (TypeScript)",
-    "resumo": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 [394,209 stars]"
+    "resumo": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 [395,432 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "obra/superpowers (Shell)",
-    "resumo": "An agentic skills framework & software development methodology that works. [314,546 stars]"
+    "resumo": "An agentic skills framework & software development methodology that works. [329,630 stars]"
   },
   {
     "materia": "Hacker News",
-    "topico": "Goldman Sachs Is Pulling Claude Code from Its Bankers and Traders",
-    "resumo": "Destaque técnico global no Hacker News (416 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "Google Antigravity ACP using \"custom-agent\" consumes 4x quota per token",
+    "resumo": "Destaque técnico global no Hacker News (365 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Hacker News",
-    "topico": "Dux: Free, open-source Wayland desktop shell with file manager and theming",
-    "resumo": "Destaque técnico global no Hacker News (82 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "Your family should have a shared two-factor authentication code",
+    "resumo": "Destaque técnico global no Hacker News (83 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: implementing-aws-macie-for-data-classification",
+    "resumo": "--- name: implementing-aws-macie-for-data-classification description: Enable and configure Amazon Macie via AWS CLI/Terraform to discover, classify, and protect sensitive data (PII, financial data, credentials) in S3 usi"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "morluto/rea (TypeScript)",
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [482,996 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "openclaw/openclaw (TypeScript)",
+    "resumo": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 [395,432 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "obra/superpowers (Shell)",
+    "resumo": "An agentic skills framework & software development methodology that works. [329,630 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Google Antigravity ACP using \"custom-agent\" consumes 4x quota per token",
+    "resumo": "Destaque técnico global no Hacker News (370 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Your family should have a shared two-factor authentication code",
+    "resumo": "Destaque técnico global no Hacker News (87 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: implementing-log-forwarding-with-fluentd",
+    "resumo": "--- name: implementing-log-forwarding-with-fluentd description: >- Configures Fluent Bit as an endpoint log forwarder and Fluentd as the central aggregator for centralized log collection, routing, filtering, and enrichme"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "bee-san/RustScan (Rust)",
+    "resumo": "🤖 The Modern Port Scanner 🤖 [20,857 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "hahwul/dalfox (Rust)",
+    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,404 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "skerkour/black-hat-rust (Rust)",
+    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,470 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Google Antigravity ACP using \"custom-agent\" consumes 4x quota per token",
+    "resumo": "Destaque técnico global no Hacker News (373 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Your family should have a shared two-factor authentication code",
+    "resumo": "Destaque técnico global no Hacker News (91 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: performing-scada-hmi-security-assessment",
+    "resumo": "--- name: performing-scada-hmi-security-assessment description: 'Perform security assessments of SCADA Human-Machine Interface (HMI) systems to identify vulnerabilities in web-based HMIs, thin-client configurations, auth"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "morluto/rea (TypeScript)",
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,004 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "affaan-m/ECC (JavaScript)",
+    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [312,825 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "langgenius/dify (Python)",
+    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [162,108 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Google Antigravity ACP using \"custom-agent\" consumes 4x quota per token",
+    "resumo": "Destaque técnico global no Hacker News (378 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Your family should have a shared two-factor authentication code",
+    "resumo": "Destaque técnico global no Hacker News (101 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: implementing-soar-playbook-for-phishing",
+    "resumo": "--- name: implementing-soar-playbook-for-phishing description: Automates phishing incident response by calling the Splunk SOAR (Phantom) REST API to create containers, attach artifacts (emails, URLs, attachments), and tr"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "morluto/rea (TypeScript)",
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,150 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "openclaw/openclaw (TypeScript)",
+    "resumo": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 [395,432 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "obra/superpowers (Shell)",
+    "resumo": "An agentic skills framework & software development methodology that works. [329,730 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (111 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "If you want failover to work well, use it often",
+    "resumo": "Destaque técnico global no Hacker News (100 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: detecting-deepfake-audio-in-vishing-attacks",
+    "resumo": "--- name: detecting-deepfake-audio-in-vishing-attacks description: Detect AI-generated deepfake audio used in voice phishing (vishing) by extracting spectral features (MFCC, spectral centroid, spectral contrast, zero-cro"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "morluto/rea (TypeScript)",
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,153 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "openclaw/openclaw (TypeScript)",
+    "resumo": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 [395,432 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "obra/superpowers (Shell)",
+    "resumo": "An agentic skills framework & software development methodology that works. [329,732 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (113 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "If you want failover to work well, use it often",
+    "resumo": "Destaque técnico global no Hacker News (105 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: hunting-for-living-off-the-land-binaries",
+    "resumo": "--- name: hunting-for-living-off-the-land-binaries description: Proactively hunts for adversary abuse of legitimate, signed system binaries (LOLBins) used to execute malicious payloads, download files, or proxy execution"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "bee-san/RustScan (Rust)",
+    "resumo": "🤖 The Modern Port Scanner 🤖 [20,858 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "hahwul/dalfox (Rust)",
+    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,404 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "skerkour/black-hat-rust (Rust)",
+    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,470 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (113 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "If you want failover to work well, use it often",
+    "resumo": "Destaque técnico global no Hacker News (105 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: implementing-aws-iam-permission-boundaries",
+    "resumo": "--- name: implementing-aws-iam-permission-boundaries description: Configures AWS IAM permission boundaries that cap the maximum permissions an identity-based policy can grant to a user or role, so effective permissions a"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "morluto/rea (TypeScript)",
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,159 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "affaan-m/ECC (JavaScript)",
+    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [312,886 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "langgenius/dify (Python)",
+    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [162,115 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (117 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "If you want failover to work well, use it often",
+    "resumo": "Destaque técnico global no Hacker News (110 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: implementing-zero-trust-dns-with-nextdns",
+    "resumo": "--- name: implementing-zero-trust-dns-with-nextdns description: Configure NextDNS as an encrypted (DoH/DoT) zero trust DNS resolver that blocks malicious, phishing, and cryptojacking domains via real-time threat intellig"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "morluto/rea (TypeScript)",
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,164 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "affaan-m/ECC (JavaScript)",
+    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [312,886 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "langgenius/dify (Python)",
+    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [162,115 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (120 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (63 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: exploiting-adcs-with-certipy",
+    "resumo": "--- name: exploiting-adcs-with-certipy description: Use Certipy to enumerate AD CS certificate authorities and templates over LDAP/RPC, then exploit ESC1-ESC16 misconfigurations - SAN abuse, NTLM relay to web enrollment "
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "bee-san/RustScan (Rust)",
+    "resumo": "🤖 The Modern Port Scanner 🤖 [20,858 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "hahwul/dalfox (Rust)",
+    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,404 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "skerkour/black-hat-rust (Rust)",
+    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,470 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (121 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (70 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Anthropic Cybersecurity Skills",
@@ -242,267 +302,117 @@
   {
     "materia": "GitHub Trending",
     "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [443,498 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "openclaw/openclaw (TypeScript)",
-    "resumo": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 [394,209 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "obra/superpowers (Shell)",
-    "resumo": "An agentic skills framework & software development methodology that works. [314,548 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Goldman Sachs Is Pulling Claude Code from Its Bankers and Traders",
-    "resumo": "Destaque técnico global no Hacker News (420 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Dux: Free, open-source Wayland desktop shell with file manager and theming",
-    "resumo": "Destaque técnico global no Hacker News (83 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: performing-asset-criticality-scoring-for-vulns",
-    "resumo": "--- name: performing-asset-criticality-scoring-for-vulns description: Build a multi-factor asset criticality scoring model—incorporating data sensitivity, business function dependency, regulatory scope, network exposure,"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [443,508 stars]"
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,167 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "affaan-m/ECC (JavaScript)",
-    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [299,660 stars]"
+    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [312,887 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "langgenius/dify (Python)",
-    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [160,683 stars]"
+    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [162,115 stars]"
   },
   {
     "materia": "Hacker News",
-    "topico": "Goldman Sachs Is Pulling Claude Code from Its Bankers and Traders",
-    "resumo": "Destaque técnico global no Hacker News (427 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Dux: Free, open-source Wayland desktop shell with file manager and theming",
+    "topico": "Why I can't sell you a €1 email inbox",
     "resumo": "Destaque técnico global no Hacker News (85 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (124 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
     "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: implementing-log-integrity-with-blockchain",
-    "resumo": "--- name: implementing-log-integrity-with-blockchain description: >- Builds an append-only log integrity chain using SHA-256 hash chaining, where each entry incorporates the previous entry's hash so tampering invalidates"
+    "topico": "Skill Defensiva: analyzing-api-gateway-access-logs",
+    "resumo": "--- name: analyzing-api-gateway-access-logs description: 'Parses API Gateway access logs (AWS API Gateway, Kong, Nginx) to detect BOLA/IDOR attacks, rate limit bypass, credential scanning, and injection attempts. Uses pa"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "bee-san/RustScan (Rust)",
+    "resumo": "🤖 The Modern Port Scanner 🤖 [20,858 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "hahwul/dalfox (Rust)",
+    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,404 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "skerkour/black-hat-rust (Rust)",
+    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,470 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (97 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (126 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: performing-purple-team-exercise",
+    "resumo": "--- name: performing-purple-team-exercise description: 'Performs purple team exercises by coordinating red team adversary emulation with blue team detection validation using MITRE ATT&CK-mapped attack scenarios, real-tim"
   },
   {
     "materia": "GitHub Trending",
     "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [443,517 stars]"
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,170 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "affaan-m/ECC (JavaScript)",
-    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [299,661 stars]"
+    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [312,896 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "langgenius/dify (Python)",
-    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [160,683 stars]"
+    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [162,115 stars]"
   },
   {
     "materia": "Hacker News",
-    "topico": "Goldman Sachs Is Pulling Claude Code from Its Bankers and Traders",
-    "resumo": "Destaque técnico global no Hacker News (436 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (110 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Hacker News",
-    "topico": "RAM Altman: Linux Script Emails Sam Altman Daily How Much Unused RAM in Your PC",
-    "resumo": "Destaque técnico global no Hacker News (173 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (127 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: implementing-immutable-backup-with-restic",
-    "resumo": "--- name: implementing-immutable-backup-with-restic description: 'Implements ransomware-resistant backups using restic with S3-compatible Object Lock (AWS S3, MinIO, Backblaze B2), automating backup creation, integrity c"
+    "topico": "Skill Defensiva: hunting-for-persistence-via-wmi-subscriptions",
+    "resumo": "--- name: hunting-for-persistence-via-wmi-subscriptions description: Hunts for adversary persistence via WMI event subscriptions (MITRE T1546.003) by monitoring the creation of WMI event filters, consumers, and filter-to"
   },
   {
     "materia": "GitHub Trending",
     "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [443,521 stars]"
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,173 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "affaan-m/ECC (JavaScript)",
-    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [299,662 stars]"
+    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [312,896 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "langgenius/dify (Python)",
-    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [160,683 stars]"
+    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [162,115 stars]"
   },
   {
     "materia": "Hacker News",
-    "topico": "Goldman Sachs Is Pulling Claude Code from Its Bankers and Traders",
-    "resumo": "Destaque técnico global no Hacker News (442 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (125 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Hacker News",
-    "topico": "RAM Altman: Linux Script Emails Sam Altman Daily How Much Unused RAM in Your PC",
-    "resumo": "Destaque técnico global no Hacker News (183 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: performing-false-positive-reduction-in-siem",
-    "resumo": "--- name: performing-false-positive-reduction-in-siem description: Reduces SIEM false positives through systematic rule tuning, threshold adjustment, correlation logic refinement, allowlisting, and threat intelligence en"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "bee-san/RustScan (Rust)",
-    "resumo": "🤖 The Modern Port Scanner 🤖 [20,689 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "hahwul/dalfox (Rust)",
-    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,359 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "skerkour/black-hat-rust (Rust)",
-    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,457 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Goldman Sachs Is Pulling Claude Code from Its Bankers and Traders",
-    "resumo": "Destaque técnico global no Hacker News (451 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "RAM Altman: Linux Script Emails Sam Altman Daily How Much Unused RAM in Your PC",
-    "resumo": "Destaque técnico global no Hacker News (191 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: detecting-s3-data-exfiltration-attempts",
-    "resumo": "--- name: detecting-s3-data-exfiltration-attempts description: 'Detecting data exfiltration attempts from AWS S3 buckets by analyzing CloudTrail S3 data events, VPC Flow Logs, GuardDuty findings, Amazon Macie alerts, and"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "bee-san/RustScan (Rust)",
-    "resumo": "🤖 The Modern Port Scanner 🤖 [20,689 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "hahwul/dalfox (Rust)",
-    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,359 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "skerkour/black-hat-rust (Rust)",
-    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,457 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Goldman Sachs is pulling Claude Code from its bankers and traders",
-    "resumo": "Destaque técnico global no Hacker News (460 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "RAM Altman: Linux Script Emails Sam Altman Daily How Much Unused RAM in Your PC",
-    "resumo": "Destaque técnico global no Hacker News (198 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: managing-cloud-identity-with-okta",
-    "resumo": "--- name: managing-cloud-identity-with-okta description: >- Implement Okta as a centralized cloud identity provider: configure SSO with AWS, Azure, and GCP, deploy phishing-resistant MFA with Okta FastPass, automate user"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "bee-san/RustScan (Rust)",
-    "resumo": "🤖 The Modern Port Scanner 🤖 [20,689 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "hahwul/dalfox (Rust)",
-    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,359 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "skerkour/black-hat-rust (Rust)",
-    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,457 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Dux: Free, open-source Wayland desktop shell with file manager and theming",
-    "resumo": "Destaque técnico global no Hacker News (136 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Ask HN: What are you working on? (November 2026)",
-    "resumo": "Destaque técnico global no Hacker News (56 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: performing-ot-network-security-assessment",
-    "resumo": "--- name: performing-ot-network-security-assessment description: 'This skill covers conducting comprehensive security assessments of Operational Technology (OT) networks including SCADA systems, DCS architectures, and in"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [443,624 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "openclaw/openclaw (TypeScript)",
-    "resumo": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 [394,216 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "obra/superpowers (Shell)",
-    "resumo": "An agentic skills framework & software development methodology that works. [314,575 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Dux: Free, open-source Wayland desktop shell with file manager and theming",
-    "resumo": "Destaque técnico global no Hacker News (140 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Nvidia CEO Jensen Huang's letter to staff about affair",
-    "resumo": "Destaque técnico global no Hacker News (74 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: implementing-privileged-access-management-with-cyberark",
-    "resumo": "--- name: implementing-privileged-access-management-with-cyberark description: Deploy CyberArk Privileged Access Management to discover, vault, rotate, and monitor privileged credentials across enterprise infrastructure,"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "bee-san/RustScan (Rust)",
-    "resumo": "🤖 The Modern Port Scanner 🤖 [20,689 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "hahwul/dalfox (Rust)",
-    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,359 stars]"
-  },
-  {
-    "materia": "GitHub Trending",
-    "topico": "skerkour/black-hat-rust (Rust)",
-    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,457 stars]"
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Nvidia CEO Jensen Huang's letter to staff about affair",
-    "resumo": "Destaque técnico global no Hacker News (95 pontos) — analisado pelo J.A.R.V.I.S."
-  },
-  {
-    "materia": "Hacker News",
-    "topico": "Dux: Free, open-source Wayland desktop shell with file manager and theming",
-    "resumo": "Destaque técnico global no Hacker News (144 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (129 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Anthropic Cybersecurity Skills",
@@ -512,91 +422,181 @@
   {
     "materia": "GitHub Trending",
     "topico": "morluto/rea (TypeScript)",
-    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [443,635 stars]"
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,177 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "openclaw/openclaw (TypeScript)",
+    "resumo": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 [395,435 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "obra/superpowers (Shell)",
+    "resumo": "An agentic skills framework & software development methodology that works. [329,751 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (133 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (131 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: analyzing-network-traffic-for-incidents",
+    "resumo": "--- name: analyzing-network-traffic-for-incidents description: 'Analyzes network traffic captures and flow data to identify adversary activity during security incidents, including command-and-control communications, late"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "morluto/rea (TypeScript)",
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,179 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "affaan-m/ECC (JavaScript)",
-    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [299,692 stars]"
+    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [312,897 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "langgenius/dify (Python)",
-    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [160,686 stars]"
+    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [162,116 stars]"
   },
   {
     "materia": "Hacker News",
-    "topico": "Nvidia CEO Jensen Huang's letter to staff about affair",
-    "resumo": "Destaque técnico global no Hacker News (109 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (149 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Hacker News",
-    "topico": "Dux: Free, open-source Wayland desktop shell with file manager and theming",
-    "resumo": "Destaque técnico global no Hacker News (146 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (132 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: detecting-ransomware-encryption-behavior",
-    "resumo": "--- name: detecting-ransomware-encryption-behavior description: 'Detects ransomware encryption activity in real time using entropy analysis, file system I/O monitoring (Sysmon, watchdog, psutil), and behavioral scoring t"
+    "topico": "Skill Defensiva: investigating-phishing-email-incident",
+    "resumo": "--- name: investigating-phishing-email-incident description: 'Investigates phishing email incidents from initial user report through header analysis, URL/attachment detonation, impacted user identification, and containme"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "morluto/rea (TypeScript)",
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,182 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "affaan-m/ECC (JavaScript)",
+    "resumo": "The agent harness performance optimization system. Skills, instincts, memory, security, and research-first development for Claude Code, Codex, Opencode, Cursor and beyond. [312,899 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "langgenius/dify (Python)",
+    "resumo": "Build Agentic workflows, RAG pipelines, with rich AI model and tool support on one collaborative workspace. Deploy on cloud, VPC, or self-hosted, so teams move from prototype to production without rebuilding the stack. [162,116 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (167 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (137 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: hunting-for-defense-evasion-via-timestomping",
+    "resumo": "--- name: hunting-for-defense-evasion-via-timestomping description: 'Detect NTFS timestamp manipulation (MITRE T1070.006) by comparing $STANDARD_INFORMATION vs $FILE_NAME timestamps in the MFT. Uses analyzeMFT and Python"
   },
   {
     "materia": "GitHub Trending",
     "topico": "bee-san/RustScan (Rust)",
-    "resumo": "🤖 The Modern Port Scanner 🤖 [20,689 stars]"
+    "resumo": "🤖 The Modern Port Scanner 🤖 [20,858 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "hahwul/dalfox (Rust)",
-    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,359 stars]"
+    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,404 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "skerkour/black-hat-rust (Rust)",
-    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,457 stars]"
+    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,470 stars]"
   },
   {
     "materia": "Hacker News",
-    "topico": "Nvidia CEO Jensen Huang's letter to staff about affair",
-    "resumo": "Destaque técnico global no Hacker News (121 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (179 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Hacker News",
-    "topico": "Dux: Free, open-source Wayland desktop shell with file manager and theming",
-    "resumo": "Destaque técnico global no Hacker News (148 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (138 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: performing-scada-hmi-security-assessment",
-    "resumo": "--- name: performing-scada-hmi-security-assessment description: 'Perform security assessments of SCADA Human-Machine Interface (HMI) systems to identify vulnerabilities in web-based HMIs, thin-client configurations, auth"
+    "topico": "Skill Defensiva: implementing-purdue-model-network-segmentation",
+    "resumo": "--- name: implementing-purdue-model-network-segmentation description: 'Implement network segmentation based on the Purdue Enterprise Reference Architecture (PERA) model, separating ICS networks into hierarchical security"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "morluto/rea (TypeScript)",
+    "resumo": "Reverse engineer anything with agents, from app behavior down to native binaries. [483,189 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "openclaw/openclaw (TypeScript)",
+    "resumo": "The AI that really does things. Any OS. Any Platform. The lobster way. 🦞 [395,436 stars]"
+  },
+  {
+    "materia": "GitHub Trending",
+    "topico": "obra/superpowers (Shell)",
+    "resumo": "An agentic skills framework & software development methodology that works. [329,762 stars]"
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (200 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Hacker News",
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (143 pontos) — analisado pelo J.A.R.V.I.S."
+  },
+  {
+    "materia": "Anthropic Cybersecurity Skills",
+    "topico": "Skill Defensiva: hunting-for-registry-run-key-persistence",
+    "resumo": "--- name: hunting-for-registry-run-key-persistence description: Detect MITRE ATT&CK T1547.001 registry Run key persistence by analyzing Sysmon Event ID 13 logs and registry queries to identify malicious auto-start entrie"
   },
   {
     "materia": "GitHub Trending",
     "topico": "bee-san/RustScan (Rust)",
-    "resumo": "🤖 The Modern Port Scanner 🤖 [20,690 stars]"
+    "resumo": "🤖 The Modern Port Scanner 🤖 [20,858 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "hahwul/dalfox (Rust)",
-    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,359 stars]"
+    "resumo": "🌙🦊 Dalfox is a powerful open-source XSS scanner and utility focused on automation. [5,404 stars]"
   },
   {
     "materia": "GitHub Trending",
     "topico": "skerkour/black-hat-rust (Rust)",
-    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,457 stars]"
+    "resumo": "Applied offensive security with Rust  - https://kerkour.com/black-hat-rust [4,470 stars]"
   },
   {
     "materia": "Hacker News",
-    "topico": "Nvidia CEO Jensen Huang's letter to staff about affair",
-    "resumo": "Destaque técnico global no Hacker News (130 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "Why I can't sell you a €1 email inbox",
+    "resumo": "Destaque técnico global no Hacker News (216 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Hacker News",
-    "topico": "Dux: Free, open-source Wayland desktop shell with file manager and theming",
-    "resumo": "Destaque técnico global no Hacker News (148 pontos) — analisado pelo J.A.R.V.I.S."
+    "topico": "TrojanMaxxing: One-shotting VLM backdoors with weight-space programming",
+    "resumo": "Destaque técnico global no Hacker News (143 pontos) — analisado pelo J.A.R.V.I.S."
   },
   {
     "materia": "Anthropic Cybersecurity Skills",
-    "topico": "Skill Defensiva: exploiting-oauth-misconfiguration",
-    "resumo": "--- name: exploiting-oauth-misconfiguration description: Identifying and exploiting OAuth 2.0 and OpenID Connect misconfigurations including redirect URI manipulation, token leakage, and authorization code theft during s"
+    "topico": "Skill Defensiva: implementing-delinea-secret-server-for-pam",
+    "resumo": "--- name: implementing-delinea-secret-server-for-pam description: 'Implements Delinea Secret Server for privileged access management, covering secret vault configuration, role-based access policies, automated password ro"
   }
 ]

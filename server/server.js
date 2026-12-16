@@ -112,13 +112,14 @@ function runAgyCliPrompt(userPrompt, conversationHistory = [], timeoutMs = 24000
     promptParts.push('[PEDIDO DE TEXTO DO SENHOR LUKAS]:\n' + String(userPrompt || '').trim());
     const fullPrompt = promptParts.join('\n\n');
 
-    let stdoutData = '';
-    let stderrData = '';
+    const stdoutChunks = [];
+    const stderrChunks = [];
     let finished = false;
 
     const proc = spawn(agyBin, ['--print', fullPrompt], {
       cwd: rootDir,
-      windowsHide: true
+      windowsHide: true,
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
     });
 
     const timer = setTimeout(() => {
@@ -129,8 +130,8 @@ function runAgyCliPrompt(userPrompt, conversationHistory = [], timeoutMs = 24000
       }
     }, timeoutMs);
 
-    proc.stdout.on('data', (chunk) => { stdoutData += chunk.toString('utf8'); });
-    proc.stderr.on('data', (chunk) => { stderrData += chunk.toString('utf8'); });
+    proc.stdout.on('data', (chunk) => { stdoutChunks.push(Buffer.from(chunk)); });
+    proc.stderr.on('data', (chunk) => { stderrChunks.push(Buffer.from(chunk)); });
 
     proc.on('error', (err) => {
       if (finished) return;
@@ -143,6 +144,8 @@ function runAgyCliPrompt(userPrompt, conversationHistory = [], timeoutMs = 24000
       if (finished) return;
       finished = true;
       clearTimeout(timer);
+      const stdoutData = Buffer.concat(stdoutChunks).toString('utf8');
+      const stderrData = Buffer.concat(stderrChunks).toString('utf8');
       const rawOut = stdoutData.trim();
       if (code === 0 && rawOut) {
         let cleanText = rawOut;
@@ -159,8 +162,8 @@ function runAgyCliPrompt(userPrompt, conversationHistory = [], timeoutMs = 24000
         if (cards.length === 0) {
           cards = [{
             badge: '⚡ ANTIGRAVITY CLI // AGY',
-            title: String(userPrompt || '').trim().slice(0, 42) || 'Execução Concluída',
-            desc: cleanText.slice(0, 160)
+            title: String(userPrompt || '').trim().slice(0, 64) || 'Execução Concluída',
+            desc: cleanText.slice(0, 2400)
           }];
         }
         resolve({ ok: true, cleanText, cards, rawText: rawOut });
@@ -223,10 +226,16 @@ app.use('/audio', express.static(AUDIO_DIR));
 const CLONES_DIR = path.join(ROOT_DIR, 'vault', 'outputs', 'clones');
 const PROJETOS_DIR = path.join(ROOT_DIR, 'vault', 'outputs', 'projetos');
 const APPS_DIR = path.join(ROOT_DIR, 'vault', 'outputs', 'apps');
-[CLONES_DIR, PROJETOS_DIR, APPS_DIR].forEach((d) => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true }); });
+const GENERATED_SITES_DIR = path.join(ROOT_DIR, 'vault', 'generated_sites');
+const GENERATED_DIAGRAMS_DIR = path.join(ROOT_DIR, 'vault', 'generated_diagrams');
+const PROSPECTION_DIR = path.join(ROOT_DIR, 'vault', 'prospection');
+[CLONES_DIR, PROJETOS_DIR, APPS_DIR, GENERATED_SITES_DIR, GENERATED_DIAGRAMS_DIR, PROSPECTION_DIR].forEach((d) => { if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true }); });
 app.use('/clones', express.static(CLONES_DIR));
 app.use('/projetos', express.static(PROJETOS_DIR));
-app.use('/apps', express.static(APPS_DIR));
+app.use('/apps', express.static(APPS_DIR, { dotfiles: 'deny' }));
+app.use('/generated_sites', express.static(GENERATED_SITES_DIR));
+app.use('/diagrams', express.static(GENERATED_DIAGRAMS_DIR));
+app.use('/prospection', express.static(PROSPECTION_DIR));
 app.use(express.static(display1Path)); // Permite abrir http://localhost:8080/index.html diretamente
 
 // Redirecionamentos universais
@@ -238,6 +247,9 @@ app.get('/display1', (req, res) => {
 });
 app.get('/display2', (req, res) => {
   res.redirect('/display2_entity/index.html');
+});
+app.get('/swarm-builder', (req, res) => {
+  res.sendFile(path.join(display1Path, 'swarm_builder.html'));
 });
 
 // Rota dedicada para /favicon.ico (Zero erro 404 no Console — Reator Arc J.A.R.V.I.S. SVG)
@@ -268,8 +280,9 @@ app.get('/health', (req, res) => {
 // ==========================================================================
 function getReaScriptPath() {
   const candidates = [
+    path.join(os.homedir(), 'AppData', 'Roaming', 'npm', 'node_modules', 'rea-agents', 'scripts', 'rea.mjs'),
     path.join(ROOT_DIR, 'node_modules', 'rea-agents', 'scripts', 'rea.mjs'),
-    path.join(os.homedir(), 'AppData', 'Roaming', 'npm', 'node_modules', 'rea-agents', 'scripts', 'rea.mjs')
+    path.join(ROOT_DIR, 'server', 'rea', 'scripts', 'rea.mjs')
   ];
   for (const c of candidates) {
     if (fs.existsSync(c)) return c;
@@ -277,23 +290,195 @@ function getReaScriptPath() {
   return null;
 }
 
-app.get('/api/rea/doctor', (req, res) => {
-  const reaScript = getReaScriptPath();
+function resolveSharedReaEnvironment(timeoutMs = 10000) {
+  return new Promise((resolve) => {
+    const pyBin = getPythonExecutable();
+    let stdout = '';
+    let stderr = '';
+    let settled = false;
+    const proc = spawn(pyBin, ['-m', 'server.core.rea_environment', '--include-env'], {
+      cwd: ROOT_DIR,
+      windowsHide: true
+    });
+    const finish = (payload) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(payload);
+    };
+    const timer = setTimeout(() => {
+      try {
+        if (process.platform === 'win32' && proc.pid) {
+          exec(`taskkill /PID ${proc.pid} /T /F`);
+        }
+        proc.kill();
+      } catch (e) {}
+      finish({ ok: false, error: 'timeout_resolving_shared_rea_environment' });
+    }, timeoutMs);
+    proc.stdout.on('data', (d) => { stdout += d.toString('utf8'); });
+    proc.stderr.on('data', (d) => { stderr += d.toString('utf8'); });
+    proc.on('error', (err) => finish({ ok: false, error: err.message }));
+    proc.on('close', (code) => {
+      if (code === 0 && stdout.trim()) {
+        try {
+          return finish({ ok: true, data: JSON.parse(stdout.trim()) });
+        } catch (e) {
+          return finish({ ok: false, error: 'invalid_json_from_rea_environment' });
+        }
+      }
+      return finish({ ok: false, error: stderr.trim() || `rea_environment_exit_${code}` });
+    });
+  });
+}
+
+app.get('/api/rea/doctor', async (req, res) => {
+  const sharedEnvRes = await resolveSharedReaEnvironment(10000);
+  const envData = (sharedEnvRes.ok && sharedEnvRes.data) ? sharedEnvRes.data : null;
+  const reaScript = (envData && envData.rea && envData.rea.script_path && fs.existsSync(envData.rea.script_path))
+    ? envData.rea.script_path
+    : getReaScriptPath();
+
   if (!reaScript) {
     return res.status(404).json({ ok: false, error: 'rea-agents não encontrado.' });
   }
+
+  // Usa estritamente o ambiente allowlisted retornado pela fonte única de verdade (zero segredos .env)
+  const subprocessEnv = (envData && envData.subprocess_env)
+    ? envData.subprocess_env
+    : {
+        PATH: process.env.PATH || '',
+        SYSTEMROOT: process.env.SYSTEMROOT || '',
+        COMSPEC: process.env.COMSPEC || '',
+        TEMP: process.env.TEMP || '',
+        TMP: process.env.TMP || '',
+        USERPROFILE: process.env.USERPROFILE || '',
+        APPDATA: process.env.APPDATA || '',
+        LOCALAPPDATA: process.env.LOCALAPPDATA || ''
+      };
+
+  const enginesSummary = envData ? {
+    jdk: {
+      detected: Boolean(envData.jdk && envData.jdk.detected),
+      installed: Boolean(envData.jdk && envData.jdk.installed),
+      usable: Boolean(envData.jdk && envData.jdk.usable),
+      compatible_jdk_25: Boolean(envData.jdk && envData.jdk.compatible_jdk_25),
+      version: (envData.jdk && envData.jdk.version) || null,
+      source: (envData.jdk && envData.jdk.source) || 'none',
+      reason: (envData.jdk && envData.jdk.reason) || null
+    },
+    ghidra: {
+      detected: Boolean(envData.ghidra && envData.ghidra.detected),
+      installed: Boolean(envData.ghidra && envData.ghidra.installed),
+      usable: Boolean(envData.ghidra && envData.ghidra.usable),
+      version: (envData.ghidra && envData.ghidra.version) || null,
+      source: (envData.ghidra && envData.ghidra.source) || 'none',
+      reason: (envData.ghidra && envData.ghidra.reason) || null
+    },
+    jadx: {
+      detected: Boolean(envData.jadx && envData.jadx.detected),
+      installed: Boolean(envData.jadx && envData.jadx.installed),
+      usable: Boolean(envData.jadx && envData.jadx.usable),
+      version: (envData.jadx && envData.jadx.version) || null,
+      source: (envData.jadx && envData.jadx.source) || 'none',
+      reason: (envData.jadx && envData.jadx.reason) || null
+    }
+  } : null;
+
+  const reaMeta = (envData && envData.rea) ? {
+    version: envData.rea.version,
+    origin: envData.rea.origin,
+    script_path: envData.rea.script_path,
+    declared_version: envData.rea.declared_version,
+    lockfile_version: envData.rea.lockfile_version,
+    local_version: envData.rea.local_version,
+    global_version: envData.rea.global_version,
+    legacy_vendored_server_rea_version: envData.rea.legacy_vendored_server_rea_version,
+    aligned: Boolean(envData.rea.aligned)
+  } : { script_path: reaScript };
+
   let out = '';
-  const proc = spawn(process.execPath, [reaScript, 'doctor', '--json'], {
+  let err = '';
+  let responded = false;
+  const doctorArgs = [
+    reaScript,
+    'doctor',
+    '--skill',
+    '--client', 'antigravity',
+    '--client', 'claude_code',
+    '--client', 'claude_desktop',
+    '--client', 'copilot_cli',
+    '--client', 'gemini_cli',
+    '--client', 'vscode',
+    '--json'
+  ];
+  const proc = spawn(process.execPath, doctorArgs, {
     cwd: ROOT_DIR,
+    env: subprocessEnv,
     windowsHide: true
   });
+  trackReverseProcess(proc, 'rea doctor');
+
+  const timer = setTimeout(() => {
+    if (responded) return;
+    responded = true;
+    try {
+      if (process.platform === 'win32' && proc.pid) {
+        exec(`taskkill /PID ${proc.pid} /T /F`);
+      }
+      proc.kill();
+    } catch (e) {}
+    return res.status(504).json({
+      ok: false,
+      healthy: false,
+      timeout_hit: true,
+      rea: reaMeta,
+      engines: enginesSummary,
+      allowlisted_env_keys: envData ? envData.allowlisted_env_keys : Object.keys(subprocessEnv).sort(),
+      error: 'Timeout executando rea doctor --json'
+    });
+  }, 25000);
+
   proc.stdout.on('data', (d) => { out += d.toString('utf8'); });
+  proc.stderr.on('data', (d) => { err += d.toString('utf8'); });
+  proc.on('error', (spawnErr) => {
+    if (responded) return;
+    responded = true;
+    clearTimeout(timer);
+    return res.status(500).json({
+      ok: false,
+      healthy: false,
+      rea: reaMeta,
+      engines: enginesSummary,
+      error: spawnErr.message
+    });
+  });
   proc.on('close', (code) => {
+    if (responded) return;
+    responded = true;
+    clearTimeout(timer);
+    const allowKeys = envData ? envData.allowlisted_env_keys : Object.keys(subprocessEnv).sort();
     try {
       const parsed = JSON.parse(out.trim());
-      res.json({ ok: true, exitCode: code, doctor: parsed });
+      return res.status(200).json({
+        ok: code === 0,
+        healthy: Boolean(parsed.healthy),
+        exitCode: code,
+        rea: reaMeta,
+        engines: enginesSummary,
+        allowlisted_env_keys: allowKeys,
+        doctor: parsed
+      });
     } catch (e) {
-      res.json({ ok: code === 0, exitCode: code, raw: out.trim() });
+      return res.status(200).json({
+        ok: code === 0,
+        healthy: false,
+        exitCode: code,
+        rea: reaMeta,
+        engines: enginesSummary,
+        allowlisted_env_keys: allowKeys,
+        raw: out.trim(),
+        error: err.trim() || undefined
+      });
     }
   });
 });
@@ -314,6 +499,7 @@ app.post('/api/rea/analyze', (req, res) => {
     env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
     windowsHide: true
   });
+  trackReverseProcess(proc, `rea analyze: ${targetPath}`);
   proc.stdout.on('data', (d) => { out += d.toString('utf8'); });
   proc.stderr.on('data', (d) => { err += d.toString('utf8'); });
   proc.on('close', (code) => {
@@ -365,115 +551,408 @@ const _IMDB_TO_TMDB_FAST_MAP = {
 const _streamResolveCache = new Map();
 
 app.get('/api/resolve_stream_ids', async (req, res) => {
-  const rawImdb = String(req.query.imdb || '').trim();
-  const rawTitle = String(req.query.title || '').trim();
-  const rawType = String(req.query.type || 'tv').toLowerCase() === 'movie' ? 'movie' : 'tv';
-  const cacheKey = `${rawImdb}__${rawTitle}__${rawType}`;
+  try {
+    const rawImdb = String(req.query.imdb || '').trim();
+    const rawTitle = String(req.query.title || '').trim();
+    const rawType = String(req.query.type || 'tv').toLowerCase() === 'movie' ? 'movie' : 'tv';
 
-  if (_streamResolveCache.has(cacheKey)) {
-    return res.json(_streamResolveCache.get(cacheKey));
-  }
-
-  let imdbId = rawImdb.startsWith('tt') ? rawImdb : '';
-  let tmdbId = '';
-  let tvmazeId = String(req.query.tvmaze || '').trim();
-  let mediaType = rawType;
-
-  if (imdbId && _IMDB_TO_TMDB_FAST_MAP[imdbId]) {
-    tmdbId = _IMDB_TO_TMDB_FAST_MAP[imdbId].tmdb_id;
-    mediaType = _IMDB_TO_TMDB_FAST_MAP[imdbId].type || mediaType;
-  }
-
-  // Se não veio imdbId mas veio título, busca na TVMaze
-  if (!imdbId && rawTitle) {
-    try {
-      const rTv = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(rawTitle)}`);
-      if (rTv.ok) {
-        const dTv = await rTv.json();
-        if (dTv && dTv.externals && dTv.externals.imdb) {
-          imdbId = dTv.externals.imdb;
-          tvmazeId = String(dTv.id || tvmazeId);
-          if (_IMDB_TO_TMDB_FAST_MAP[imdbId]) {
-            tmdbId = _IMDB_TO_TMDB_FAST_MAP[imdbId].tmdb_id;
-          }
-        }
-      }
-    } catch (e) {}
-  }
-
-  // Resolução dinâmica via Wikidata SPARQL (P345 IMDb -> P4983 TMDB TV / P4947 TMDB Movie)
-  if (imdbId && !tmdbId) {
-    try {
-      const sparql = `SELECT ?tmdbTv ?tmdbMovie WHERE { ?item wdt:P345 "${imdbId}". OPTIONAL { ?item wdt:P4983 ?tmdbTv. } OPTIONAL { ?item wdt:P4947 ?tmdbMovie. } } LIMIT 1`;
-      const wdUrl = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
-      const rWd = await fetch(wdUrl, {
-        headers: { 'User-Agent': 'JarvisOS/1.0 (https://localhost:8080)', 'Accept': 'application/sparql-results+json' }
+    if (!rawImdb && !rawTitle) {
+      return res.status(400).json({
+        ok: false,
+        imdb_id: null,
+        error: 'Invalid input: missing title or imdb parameter',
+        error_code: 'invalid_input'
       });
-      if (rWd.ok) {
-        const dWd = await rWd.json();
-        const bindings = (dWd && dWd.results && dWd.results.bindings) || [];
-        if (bindings.length > 0) {
-          if (bindings[0].tmdbTv && bindings[0].tmdbTv.value) {
-            tmdbId = String(bindings[0].tmdbTv.value);
-            mediaType = 'tv';
-          } else if (bindings[0].tmdbMovie && bindings[0].tmdbMovie.value) {
-            tmdbId = String(bindings[0].tmdbMovie.value);
-            mediaType = 'movie';
-          }
+    }
+    if (rawImdb && !/^tt\d{5,10}$/.test(rawImdb) && !rawTitle) {
+      return res.status(400).json({
+        ok: false,
+        imdb_id: null,
+        error: 'Invalid input: malformed imdb id',
+        error_code: 'invalid_input'
+      });
+    }
+
+    const cacheKey = `${rawImdb}__${rawTitle}__${rawType}`;
+    if (_streamResolveCache.has(cacheKey)) {
+      return res.json(_streamResolveCache.get(cacheKey));
+    }
+
+    let imdbId = /^tt\d{5,10}$/.test(rawImdb) ? rawImdb : '';
+    let tmdbId = '';
+    let tvmazeId = String(req.query.tvmaze || '').trim();
+    let mediaType = rawType;
+    let externalUnavailable = false;
+
+    // 1. Consulta mapa local por IMDb ou correspondência exata de título
+    if (imdbId && _IMDB_TO_TMDB_FAST_MAP[imdbId]) {
+      tmdbId = _IMDB_TO_TMDB_FAST_MAP[imdbId].tmdb_id;
+      mediaType = _IMDB_TO_TMDB_FAST_MAP[imdbId].type || mediaType;
+    } else if (!imdbId && rawTitle) {
+      const lowTitle = rawTitle.toLowerCase();
+      for (const [kImdb, entry] of Object.entries(_IMDB_TO_TMDB_FAST_MAP)) {
+        if (entry.title.toLowerCase() === lowTitle) {
+          imdbId = kImdb;
+          tmdbId = entry.tmdb_id;
+          mediaType = entry.type || mediaType;
+          break;
         }
       }
-    } catch (e) {}
-  }
+    }
 
-  const resultPayload = {
-    ok: true,
-    imdb_id: imdbId || 'tt0903747',
-    tmdb_id: tmdbId || null,
-    tvmaze_id: tvmazeId || null,
-    type: mediaType,
-    title: rawTitle
-  };
-  _streamResolveCache.set(cacheKey, resultPayload);
-  return res.json(resultPayload);
+    // 2. Se não veio imdbId mas veio título, busca na TVMaze diferenciando 404 vs falha externa
+    const tvmazeBase = String(process.env.TVMAZE_API_BASE || 'https://api.tvmaze.com').replace(/\/+$/, '');
+    if (!imdbId && rawTitle) {
+      try {
+        const rTv = await fetch(`${tvmazeBase}/singlesearch/shows?q=${encodeURIComponent(rawTitle)}`);
+        if (rTv.status >= 500) {
+          externalUnavailable = true;
+        } else if (rTv.ok) {
+          const dTv = await rTv.json();
+          if (dTv && dTv.externals && dTv.externals.imdb) {
+            imdbId = String(dTv.externals.imdb);
+            tvmazeId = String(dTv.id || tvmazeId);
+            if (_IMDB_TO_TMDB_FAST_MAP[imdbId]) {
+              tmdbId = _IMDB_TO_TMDB_FAST_MAP[imdbId].tmdb_id;
+            }
+          }
+        }
+      } catch (e) {
+        externalUnavailable = true;
+      }
+    }
+
+    // 3. Resolução dinâmica via Wikidata SPARQL (somente se já temos imdbId real)
+    if (imdbId && !tmdbId) {
+      try {
+        const sparql = `SELECT ?tmdbTv ?tmdbMovie WHERE { ?item wdt:P345 "${imdbId}". OPTIONAL { ?item wdt:P4983 ?tmdbTv. } OPTIONAL { ?item wdt:P4947 ?tmdbMovie. } } LIMIT 1`;
+        const wdUrl = `https://query.wikidata.org/sparql?format=json&query=${encodeURIComponent(sparql)}`;
+        const rWd = await fetch(wdUrl, {
+          headers: { 'User-Agent': 'JarvisOS/1.0 (https://localhost:8080)', 'Accept': 'application/sparql-results+json' }
+        });
+        if (rWd.ok) {
+          const dWd = await rWd.json();
+          const bindings = (dWd && dWd.results && dWd.results.bindings) || [];
+          if (bindings.length > 0) {
+            if (bindings[0].tmdbTv && bindings[0].tmdbTv.value) {
+              tmdbId = String(bindings[0].tmdbTv.value);
+              mediaType = 'tv';
+            } else if (bindings[0].tmdbMovie && bindings[0].tmdbMovie.value) {
+              tmdbId = String(bindings[0].tmdbMovie.value);
+              mediaType = 'movie';
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 4. Sem fallback fictício (PROIBIDO devolver tt0903747 para títulos desconhecidos)
+    if (!imdbId) {
+      if (externalUnavailable) {
+        return res.status(503).json({
+          ok: false,
+          imdb_id: null,
+          error: 'External lookup service unavailable',
+          error_code: 'external_service_unavailable'
+        });
+      }
+      return res.status(404).json({
+        ok: false,
+        imdb_id: null,
+        error: 'Title not found'
+      });
+    }
+
+    const resultPayload = {
+      ok: true,
+      imdb_id: imdbId,
+      tmdb_id: tmdbId || null,
+      tvmaze_id: tvmazeId || null,
+      type: mediaType,
+      title: rawTitle || (_IMDB_TO_TMDB_FAST_MAP[imdbId] ? _IMDB_TO_TMDB_FAST_MAP[imdbId].title : '')
+    };
+    _streamResolveCache.set(cacheKey, resultPayload);
+    return res.json(resultPayload);
+  } catch (err) {
+    console.error('[RESOLVE_STREAM_IDS] Internal error:', err && err.message ? err.message : 'unknown');
+    return res.status(500).json({
+      ok: false,
+      imdb_id: null,
+      error: 'Internal server error',
+      error_code: 'internal_error'
+    });
+  }
 });
 
 const _musicStreamCache = new Map();
+const _musicStreamInFlight = new Map();
+let _mediaToolsCache = null;
+let _mediaToolsCacheTs = 0;
 
-function resolveFullAudioUrlViaYtDlp(queryStr) {
+function normalizeMusicQueryKey(queryStr) {
+  return String(queryStr || '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function getMusicStreamCacheTtlMs() {
+  const raw = parseInt(process.env.MUSIC_STREAM_CACHE_TTL_MS || '', 10);
+  return Number.isFinite(raw) && raw >= 50 ? raw : (20 * 60 * 1000);
+}
+
+function getYtDlpTimeoutMs() {
+  const raw = parseInt(process.env.YTDLP_TIMEOUT_MS || '', 10);
+  if (Number.isFinite(raw) && raw >= 200 && raw <= 60000) return raw;
+  return 15000;
+}
+
+function invalidateMusicStreamCache(queryStr) {
+  const normKey = normalizeMusicQueryKey(queryStr);
+  if (!normKey) return false;
+  return _musicStreamCache.delete(normKey);
+}
+
+function detectMediaTools(timeoutMs = 8000, forceRefresh = false) {
+  if (!forceRefresh && _mediaToolsCache && (Date.now() - _mediaToolsCacheTs) < 5 * 60 * 1000) {
+    return Promise.resolve(_mediaToolsCache);
+  }
   return new Promise((resolve) => {
-    const cached = _musicStreamCache.get(queryStr);
-    if (cached && (Date.now() - cached.ts) < 25 * 60 * 1000) {
-      return resolve(cached);
-    }
     let stdout = '';
+    let settled = false;
+    const allowEnv = {
+      PATH: process.env.PATH || '',
+      SYSTEMROOT: process.env.SYSTEMROOT || '',
+      COMSPEC: process.env.COMSPEC || '',
+      TEMP: process.env.TEMP || '',
+      TMP: process.env.TMP || '',
+      USERPROFILE: process.env.USERPROFILE || '',
+      APPDATA: process.env.APPDATA || '',
+      LOCALAPPDATA: process.env.LOCALAPPDATA || ''
+    };
     const proc = spawn(
       getPythonExecutable(),
-      ['-m', 'yt_dlp', '-f', 'bestaudio[ext=m4a]/bestaudio', '--no-playlist', '--no-warnings', '-g', `ytsearch1:${queryStr} official audio`],
-      { cwd: ROOT_DIR, windowsHide: true, timeout: 14000 }
+      ['-m', 'server.core.media_tools'],
+      { cwd: ROOT_DIR, windowsHide: true, env: allowEnv }
     );
-    proc.stdout.on('data', (d) => { stdout += d.toString('utf8'); });
-    proc.on('close', () => {
-      const streamUrl = (stdout.split(/\r?\n/).find((l) => l.trim().startsWith('http')) || '').trim();
-      if (streamUrl) {
-        const entry = { url: streamUrl, source: 'yt-dlp-full-audio', ts: Date.now() };
-        _musicStreamCache.set(queryStr, entry);
-        resolve(entry);
-      } else {
-        resolve(null);
-      }
+    const finish = (payload) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      _mediaToolsCache = payload;
+      _mediaToolsCacheTs = Date.now();
+      resolve(payload);
+    };
+    const fallbackErr = (reason) => ({
+      ffmpeg_available: false,
+      remux_supported: false,
+      progressive_fallback_mode: true,
+      ffmpeg: { detected: false, usable: false, path: null, version: null, error: reason },
+      ffprobe: { detected: false, usable: false, path: null, version: null, error: reason },
+      imageio_ffmpeg: { installed: false, exe_path: null, usable_binary: false, version: null },
+      recommended_install_command: 'winget install --id Gyan.FFmpeg -e',
+      degradation_note: `Detecção de mídia indisponível (${reason}); operando em modo progressivo.`
     });
-    proc.on('error', () => resolve(null));
+    const timer = setTimeout(() => {
+      try { proc.kill('SIGTERM'); } catch (e) {}
+      finish(fallbackErr('media_tools_timeout'));
+    }, timeoutMs);
+    proc.stdout.on('data', (d) => { stdout += d.toString('utf8'); });
+    proc.on('error', () => finish(fallbackErr('media_tools_spawn_error')));
+    proc.on('close', (code) => {
+      if (code === 0 && stdout.trim()) {
+        try {
+          const parsed = JSON.parse(stdout.trim());
+          return finish(parsed);
+        } catch (e) {}
+      }
+      finish(fallbackErr(`media_tools_exit_${code}`));
+    });
   });
 }
 
-async function resolveFallbackPreviewUrl(queryStr) {
+app.get('/api/media/status', async (req, res) => {
+  const force = String(req.query.refresh || '') === '1';
+  const info = await detectMediaTools(8000, force);
+  return res.json({ ok: true, ...info });
+});
+
+function terminateChildProcessTree(proc) {
+  if (!proc || proc.killed) return;
   try {
-    const itUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(queryStr)}&media=music&entity=song&limit=1&country=BR`;
+    proc.kill('SIGTERM');
+  } catch (e) {}
+  if (process.platform === 'win32' && proc.pid) {
+    try {
+      const killer = spawn('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+      killer.unref();
+    } catch (e) {}
+  }
+}
+
+function resolveFullAudioUrlViaYtDlp(queryStr, options = {}) {
+  const normKey = normalizeMusicQueryKey(queryStr);
+  if (!normKey) {
+    return Promise.resolve({
+      ok: false,
+      url: null,
+      source: 'yt-dlp',
+      is_limited_preview: false,
+      fallback_reason: 'empty_query',
+      cache_hit: false,
+      duration_ms: 0
+    });
+  }
+
+  const ttlMs = getMusicStreamCacheTtlMs();
+  const bypassCache = Boolean(options.bypassCache);
+  if (!bypassCache) {
+    const cached = _musicStreamCache.get(normKey);
+    if (cached) {
+      if ((Date.now() - cached.ts) < ttlMs) {
+        return Promise.resolve({
+          ok: true,
+          url: cached.url,
+          source: 'yt-dlp',
+          is_limited_preview: false,
+          fallback_reason: null,
+          cache_hit: true,
+          duration_ms: 0
+        });
+      }
+      _musicStreamCache.delete(normKey);
+    }
+  }
+
+  // Single-flight deduplication: chamadas simultâneas para a mesma query compartilham 1 único subprocesso
+  if (!bypassCache && _musicStreamInFlight.has(normKey)) {
+    const existing = _musicStreamInFlight.get(normKey);
+    existing.waiters += 1;
+    return existing.promise;
+  }
+
+  const timeoutMs = Number.isFinite(options.timeoutMs) ? options.timeoutMs : getYtDlpTimeoutMs();
+  const startedAt = Date.now();
+  const flightRecord = { waiters: 1, proc: null, promise: null };
+
+  const promise = new Promise((resolve) => {
+    let stdout = '';
+    let settled = false;
+    let timedOut = false;
+
+    const customScript = String(process.env.YTDLP_RESOLVER_SCRIPT || '').trim();
+    const args = customScript
+      ? [customScript, '-f', 'bestaudio[ext=m4a]/bestaudio', '--no-playlist', '--no-warnings', '-g', `ytsearch1:${queryStr} official audio`]
+      : ['-m', 'yt_dlp', '-f', 'bestaudio[ext=m4a]/bestaudio', '--no-playlist', '--no-warnings', '-g', `ytsearch1:${queryStr} official audio`];
+
+    const proc = spawn(
+      getPythonExecutable(),
+      args,
+      { cwd: ROOT_DIR, windowsHide: true }
+    );
+    flightRecord.proc = proc;
+
+    const finish = (resultObj) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (_musicStreamInFlight.get(normKey) === flightRecord) {
+        _musicStreamInFlight.delete(normKey);
+      }
+      resolve(resultObj);
+    };
+
+    const timer = setTimeout(() => {
+      timedOut = true;
+      terminateChildProcessTree(proc);
+      finish({
+        ok: false,
+        url: null,
+        source: 'yt-dlp',
+        is_limited_preview: false,
+        fallback_reason: 'yt_dlp_timeout',
+        cache_hit: false,
+        duration_ms: Date.now() - startedAt
+      });
+    }, timeoutMs);
+
+    proc.stdout.on('data', (d) => { stdout += d.toString('utf8'); });
+    proc.on('error', () => {
+      finish({
+        ok: false,
+        url: null,
+        source: 'yt-dlp',
+        is_limited_preview: false,
+        fallback_reason: 'yt_dlp_spawn_error',
+        cache_hit: false,
+        duration_ms: Date.now() - startedAt
+      });
+    });
+    proc.on('close', (code) => {
+      if (timedOut) return;
+      const durationMs = Date.now() - startedAt;
+      const streamUrl = (stdout.split(/\r?\n/).find((l) => l.trim().startsWith('http')) || '').trim();
+      if (code === 0 && streamUrl) {
+        const entry = { url: streamUrl, source: 'yt-dlp', ts: Date.now() };
+        _musicStreamCache.set(normKey, entry);
+        return finish({
+          ok: true,
+          url: streamUrl,
+          source: 'yt-dlp',
+          is_limited_preview: false,
+          fallback_reason: null,
+          cache_hit: false,
+          duration_ms: durationMs
+        });
+      }
+      finish({
+        ok: false,
+        url: null,
+        source: 'yt-dlp',
+        is_limited_preview: false,
+        fallback_reason: code !== 0 ? `yt_dlp_exit_${code}` : 'yt_dlp_no_url',
+        cache_hit: false,
+        duration_ms: durationMs
+      });
+    });
+  });
+
+  flightRecord.promise = promise;
+  if (!bypassCache) {
+    _musicStreamInFlight.set(normKey, flightRecord);
+  }
+
+  // Cancelamento seguro quando o cliente aborta e não há outros aguardando o mesmo single-flight
+  if (options.signal && typeof options.signal.addEventListener === 'function') {
+    options.signal.addEventListener('abort', () => {
+      flightRecord.waiters = Math.max(0, flightRecord.waiters - 1);
+      if (flightRecord.waiters === 0 && flightRecord.proc) {
+        terminateChildProcessTree(flightRecord.proc);
+        if (_musicStreamInFlight.get(normKey) === flightRecord) {
+          _musicStreamInFlight.delete(normKey);
+        }
+      }
+    }, { once: true });
+  }
+
+  return promise;
+}
+
+async function resolveFallbackPreviewUrl(queryStr, fallbackReason) {
+  const startedAt = Date.now();
+  const base = String(process.env.ITUNES_API_BASE || 'https://itunes.apple.com').replace(/\/+$/, '');
+  try {
+    const itUrl = `${base}/search?term=${encodeURIComponent(queryStr)}&media=music&entity=song&limit=1&country=BR`;
     const r = await fetch(itUrl);
     if (r.ok) {
       const d = await r.json();
       if (d.results && d.results[0] && d.results[0].previewUrl) {
-        return { url: d.results[0].previewUrl, source: 'itunes-audio-stream', ts: Date.now() };
+        return {
+          ok: true,
+          url: d.results[0].previewUrl,
+          source: 'itunes-preview-fallback',
+          is_limited_preview: true,
+          fallback_reason: fallbackReason || 'yt_dlp_unavailable',
+          cache_hit: false,
+          duration_ms: Date.now() - startedAt
+        };
       }
     }
   } catch (e) {}
@@ -483,14 +962,49 @@ async function resolveFallbackPreviewUrl(queryStr) {
 app.get('/api/music_stream_info', async (req, res) => {
   const q = String(req.query.q || '').trim();
   if (!q) return res.status(400).json({ ok: false, error: 'Missing query q' });
-  let resolved = await resolveFullAudioUrlViaYtDlp(q);
-  if (!resolved) {
-    resolved = await resolveFallbackPreviewUrl(q);
+  const t0 = Date.now();
+  const mediaTools = await detectMediaTools();
+  const ytdlpRes = await resolveFullAudioUrlViaYtDlp(q);
+  if (ytdlpRes && ytdlpRes.ok && ytdlpRes.url) {
+    return res.json({
+      ok: true,
+      stream_url: `/api/music_stream?q=${encodeURIComponent(q)}`,
+      direct_url: ytdlpRes.url,
+      source: 'yt-dlp',
+      is_limited_preview: false,
+      fallback_reason: null,
+      cache_hit: Boolean(ytdlpRes.cache_hit),
+      duration_ms: Date.now() - t0,
+      ffmpeg_available: Boolean(mediaTools.ffmpeg_available),
+      remux_supported: Boolean(mediaTools.remux_supported)
+    });
   }
-  if (resolved && resolved.url) {
-    return res.json({ ok: true, stream_url: `/api/music_stream?q=${encodeURIComponent(q)}`, direct_url: resolved.url, source: resolved.source });
+  const fbReason = (ytdlpRes && ytdlpRes.fallback_reason) || 'yt_dlp_unavailable';
+  const fb = await resolveFallbackPreviewUrl(q, fbReason);
+  if (fb && fb.url) {
+    return res.json({
+      ok: true,
+      stream_url: `/api/music_stream?q=${encodeURIComponent(q)}`,
+      direct_url: fb.url,
+      source: 'itunes-preview-fallback',
+      is_limited_preview: true,
+      fallback_reason: fbReason,
+      cache_hit: false,
+      duration_ms: Date.now() - t0,
+      ffmpeg_available: Boolean(mediaTools.ffmpeg_available),
+      remux_supported: Boolean(mediaTools.remux_supported)
+    });
   }
-  return res.status(404).json({ ok: false, error: 'Stream not found' });
+  return res.status(404).json({
+    ok: false,
+    error: 'Stream not found',
+    source: 'none',
+    is_limited_preview: false,
+    fallback_reason: fbReason,
+    duration_ms: Date.now() - t0,
+    ffmpeg_available: Boolean(mediaTools.ffmpeg_available),
+    remux_supported: Boolean(mediaTools.remux_supported)
+  });
 });
 
 app.get('/api/music_stream', async (req, res) => {
@@ -500,68 +1014,136 @@ app.get('/api/music_stream', async (req, res) => {
     return res.status(400).send('Parâmetro q ausente.');
   }
 
-  let targetAudioUrl = '';
-  // Se já está em cache do yt-dlp, usa na hora; senão resolve com timeout rápido de 4.5s para não travar o clique do usuário
+  const t0 = Date.now();
+  const mediaTools = await detectMediaTools();
+  const abortCtrl = new AbortController();
+  req.on('close', () => {
+    if (!res.writableEnded) {
+      abortCtrl.abort();
+    }
+  });
+
+  let resolved = null;
+  let fallbackReason = null;
+  let cacheInvalidated = false;
+
+  // Resolve com timeout configurável unificado (sem corrida prematura de 5.5s) e single-flight
   if (q) {
-    const cached = _musicStreamCache.get(q);
-    if (cached && (Date.now() - cached.ts) < 25 * 60 * 1000) {
-      targetAudioUrl = cached.url;
+    const ytdlpRes = await resolveFullAudioUrlViaYtDlp(q, { signal: abortCtrl.signal });
+    if (ytdlpRes && ytdlpRes.ok && ytdlpRes.url) {
+      resolved = ytdlpRes;
     } else {
-      const fullPromise = resolveFullAudioUrlViaYtDlp(q);
-      const raceRes = await Promise.race([
-        fullPromise,
-        new Promise((r) => setTimeout(() => r(null), 5500))
-      ]);
-      if (raceRes && raceRes.url) {
-        targetAudioUrl = raceRes.url;
-      }
+      fallbackReason = (ytdlpRes && ytdlpRes.fallback_reason) || 'yt_dlp_unavailable';
     }
   }
 
-  if (!targetAudioUrl && fallbackPreview.startsWith('http')) {
-    targetAudioUrl = fallbackPreview;
+  if (!resolved && fallbackPreview.startsWith('http')) {
+    resolved = {
+      ok: true,
+      url: fallbackPreview,
+      source: 'itunes-preview-fallback',
+      is_limited_preview: true,
+      fallback_reason: fallbackReason || 'client_preview_param',
+      cache_hit: false
+    };
   }
-  if (!targetAudioUrl && q) {
-    const fb = await resolveFallbackPreviewUrl(q);
-    if (fb && fb.url) targetAudioUrl = fb.url;
+  if (!resolved && q) {
+    const fb = await resolveFallbackPreviewUrl(q, fallbackReason);
+    if (fb && fb.url) {
+      resolved = fb;
+    }
   }
 
-  if (!targetAudioUrl) {
+  if (!resolved || !resolved.url) {
+    res.setHeader('X-Media-Source', 'none');
+    res.setHeader('X-Media-Fallback-Reason', String(fallbackReason || 'not_found'));
+    res.setHeader('X-FFmpeg-Available', String(Boolean(mediaTools.ffmpeg_available)));
     return res.status(404).send('Áudio não localizado.');
   }
 
-  // Proxy com suporte a Range para <audio> HTML5 tocar sem qualquer bloqueio CORS
-  try {
-    const parsedUrl = new URL(targetAudioUrl);
-    const clientMod = parsedUrl.protocol === 'https:' ? https : http;
-    const reqHeaders = {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-    };
-    if (req.headers.range) {
-      reqHeaders['Range'] = req.headers.range;
+  const streamUpstream = (audioObj, allowCacheRetry) => {
+    try {
+      const parsedUrl = new URL(audioObj.url);
+      const clientMod = parsedUrl.protocol === 'https:' ? https : http;
+      const reqHeaders = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      };
+      if (req.headers.range) {
+        reqHeaders['Range'] = req.headers.range;
+      }
+      const proxyReq = clientMod.get(audioObj.url, { headers: reqHeaders }, async (proxyRes) => {
+        const stCode = proxyRes.statusCode || 200;
+        // Se URL em cache expirou/falhou (403/404/410/5xx), invalida cache imediatamente e tenta 1 re-resolução limpa
+        if (stCode >= 400 && q && audioObj.source === 'yt-dlp') {
+          proxyRes.resume();
+          const wasDeleted = invalidateMusicStreamCache(q);
+          if (wasDeleted) cacheInvalidated = true;
+          if (allowCacheRetry && audioObj.cache_hit) {
+            const refreshed = await resolveFullAudioUrlViaYtDlp(q, { bypassCache: true, signal: abortCtrl.signal });
+            if (refreshed && refreshed.ok && refreshed.url) {
+              return streamUpstream(refreshed, false);
+            }
+          }
+          if (!res.headersSent) {
+            res.setHeader('X-Media-Source', String(audioObj.source));
+            res.setHeader('X-Media-Limited-Preview', String(Boolean(audioObj.is_limited_preview)));
+            res.setHeader('X-Media-Fallback-Reason', String(audioObj.fallback_reason || 'upstream_playback_error'));
+            res.setHeader('X-Media-Cache-Hit', String(Boolean(audioObj.cache_hit)));
+            res.setHeader('X-Media-Cache-Invalidated', String(Boolean(cacheInvalidated)));
+            res.setHeader('X-Media-Duration-Ms', String(Date.now() - t0));
+            res.setHeader('X-FFmpeg-Available', String(Boolean(mediaTools.ffmpeg_available)));
+            return res.status(502).json({
+              ok: false,
+              error: `Upstream media error HTTP ${stCode}`,
+              cache_invalidated: cacheInvalidated,
+              source: audioObj.source
+            });
+          }
+          return;
+        }
+        if (stCode >= 300 && stCode < 400 && proxyRes.headers.location) {
+          proxyRes.resume();
+          return res.redirect(proxyRes.headers.location);
+        }
+        res.status(stCode);
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Accept-Ranges', 'bytes');
+        res.setHeader('Content-Type', proxyRes.headers['content-type'] || 'audio/mp4');
+        res.setHeader('X-Media-Source', String(audioObj.source));
+        res.setHeader('X-Media-Limited-Preview', String(Boolean(audioObj.is_limited_preview)));
+        res.setHeader('X-Media-Fallback-Reason', String(audioObj.fallback_reason || 'none'));
+        res.setHeader('X-Media-Cache-Hit', String(Boolean(audioObj.cache_hit)));
+        res.setHeader('X-Media-Cache-Invalidated', String(Boolean(cacheInvalidated)));
+        res.setHeader('X-Media-Duration-Ms', String(Date.now() - t0));
+        res.setHeader('X-FFmpeg-Available', String(Boolean(mediaTools.ffmpeg_available)));
+        if (proxyRes.headers['content-length']) {
+          res.setHeader('Content-Length', proxyRes.headers['content-length']);
+        }
+        if (proxyRes.headers['content-range']) {
+          res.setHeader('Content-Range', proxyRes.headers['content-range']);
+        }
+        proxyRes.pipe(res);
+      });
+      proxyReq.on('error', () => {
+        if (q && audioObj.source === 'yt-dlp') {
+          if (invalidateMusicStreamCache(q)) cacheInvalidated = true;
+        }
+        if (!res.headersSent) {
+          res.setHeader('X-Media-Source', String(audioObj.source));
+          res.setHeader('X-Media-Cache-Invalidated', String(Boolean(cacheInvalidated)));
+          res.setHeader('X-FFmpeg-Available', String(Boolean(mediaTools.ffmpeg_available)));
+          res.status(502).json({ ok: false, error: 'Upstream media connection error', cache_invalidated: cacheInvalidated });
+        }
+      });
+    } catch (e) {
+      if (q && audioObj.source === 'yt-dlp') invalidateMusicStreamCache(q);
+      if (!res.headersSent) {
+        return res.status(502).json({ ok: false, error: 'Invalid media stream URL' });
+      }
     }
-    const proxyReq = clientMod.get(targetAudioUrl, { headers: reqHeaders }, (proxyRes) => {
-      if (proxyRes.statusCode >= 300 && proxyRes.statusCode < 400 && proxyRes.headers.location) {
-        return res.redirect(proxyRes.headers.location);
-      }
-      res.status(proxyRes.statusCode || 200);
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('Accept-Ranges', 'bytes');
-      res.setHeader('Content-Type', proxyRes.headers['content-type'] || 'audio/mp4');
-      if (proxyRes.headers['content-length']) {
-        res.setHeader('Content-Length', proxyRes.headers['content-length']);
-      }
-      if (proxyRes.headers['content-range']) {
-        res.setHeader('Content-Range', proxyRes.headers['content-range']);
-      }
-      proxyRes.pipe(res);
-    });
-    proxyReq.on('error', () => {
-      if (!res.headersSent) res.redirect(targetAudioUrl);
-    });
-  } catch (e) {
-    return res.redirect(targetAudioUrl);
-  }
+  };
+
+  streamUpstream(resolved, true);
 });
 
 const _lyricsCache = new Map();
@@ -604,6 +1186,336 @@ app.get('/api/mercadolivre', async (req, res) => {
     }
   } catch (e) {}
   return res.json({ results: [] });
+});
+
+// ==========================================================================
+// 0.CLONE_BACKEND — CONECTORES REAIS REUTILIZÁVEIS PARA APPS CLONADOS
+// Fornece catálogo ao vivo, capas/fotos reais, cotações reais e stream real
+// ==========================================================================
+const _cloneBackendCache = new Map();
+function _getBackendCached(key, ttlMs = 10 * 60 * 1000) {
+  const hit = _cloneBackendCache.get(key);
+  if (hit && (Date.now() - hit.ts) < ttlMs) return hit.data;
+  return null;
+}
+function _setBackendCached(key, data) {
+  if (_cloneBackendCache.size > 200) {
+    const firstKey = _cloneBackendCache.keys().next().value;
+    if (firstKey) _cloneBackendCache.delete(firstKey);
+  }
+  _cloneBackendCache.set(key, { data, ts: Date.now() });
+}
+function _fmtDurationSec(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, '0')}`;
+}
+
+async function _fetchMusicFromDeezer(endpointUrl, limit = 16) {
+  try {
+    const r = await fetch(endpointUrl, { headers: { 'User-Agent': 'JarvisOS/2.0' } });
+    if (!r.ok) return [];
+    const d = await r.json();
+    const list = Array.isArray(d && d.data) ? d.data : [];
+    return list.slice(0, limit).map((t, idx) => {
+      const title = String(t.title || t.title_short || `Faixa ${idx + 1}`);
+      const artist = String((t.artist && t.artist.name) || 'Artista');
+      const album = String((t.album && t.album.title) || 'Single');
+      const cover = String((t.album && (t.album.cover_xl || t.album.cover_big || t.album.cover_medium)) || '');
+      const previewUrl = String(t.preview || '');
+      const qStr = `${title} ${artist}`;
+      return {
+        id: `live_dz_${t.id || idx}`,
+        title,
+        artist,
+        album,
+        category: idx < 4 ? 'Em Alta' : (idx < 8 ? 'Pop' : (idx < 12 ? 'Brasil' : 'Energia')),
+        duration: _fmtDurationSec(t.duration || 210),
+        plays: t.rank ? `${Math.max(1, Math.round(t.rank / 1000))}K` : 'Top Chart',
+        badge: idx < 3 ? 'Em Alta' : 'Oficial',
+        year: new Date().getFullYear(),
+        description: `${title} por ${artist} — álbum ${album}.`,
+        cover,
+        previewUrl,
+        audioUrl: `/api/music_stream?q=${encodeURIComponent(qStr)}&preview=${encodeURIComponent(previewUrl)}`
+      };
+    }).filter((x) => x.cover);
+  } catch (e) {
+    return [];
+  }
+}
+
+async function _fetchMusicFromItunes(queryStr, limit = 16) {
+  try {
+    const r = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(queryStr)}&media=music&entity=song&limit=${limit}&country=BR`);
+    if (!r.ok) return [];
+    const d = await r.json();
+    const list = Array.isArray(d && d.results) ? d.results : [];
+    return list.slice(0, limit).map((t, idx) => {
+      const title = String(t.trackName || `Faixa ${idx + 1}`);
+      const artist = String(t.artistName || 'Artista');
+      const album = String(t.collectionName || 'Single');
+      const cover = String(t.artworkUrl100 || '').replace(/100x100bb/i, '600x600bb');
+      const previewUrl = String(t.previewUrl || '');
+      const qStr = `${title} ${artist}`;
+      return {
+        id: `live_it_${t.trackId || idx}`,
+        title,
+        artist,
+        album,
+        category: String(t.primaryGenreName || 'Pop'),
+        duration: _fmtDurationSec((t.trackTimeMillis || 210000) / 1000),
+        plays: 'Oficial',
+        badge: idx < 3 ? 'Destaque' : (t.primaryGenreName || 'HD'),
+        year: t.releaseDate ? Number(String(t.releaseDate).slice(0, 4)) : new Date().getFullYear(),
+        description: `${title} — ${artist} (${album}).`,
+        cover,
+        previewUrl,
+        audioUrl: `/api/music_stream?q=${encodeURIComponent(qStr)}&preview=${encodeURIComponent(previewUrl)}`
+      };
+    }).filter((x) => x.cover);
+  } catch (e) {
+    return [];
+  }
+}
+
+function _authorizeMusicConnector(req) {
+  // Deriva o slug do app a partir de Referer (/apps/<slug>/...) ou app_slug, mas SEMPRE valida
+  // contra metadados confiáveis gravados pelo servidor em vault/outputs/apps/<slug>/ (nunca confia no cliente).
+  let candidateSlug = '';
+  const referer = String(req.headers.referer || req.headers.referrer || '');
+  const refMatch = referer.match(/\/apps\/([a-zA-Z0-9_-]{1,64})(?:\/|$)/);
+  if (refMatch && refMatch[1]) {
+    candidateSlug = refMatch[1];
+  } else {
+    candidateSlug = String(req.query.app_slug || req.headers['x-jarvis-app-slug'] || '').trim();
+  }
+
+  if (!candidateSlug || !/^[a-zA-Z0-9_-]{1,64}$/.test(candidateSlug)) {
+    return { allowed: false, slug: candidateSlug || 'unknown', connector: 'none', reason: 'missing_or_invalid_app_slug' };
+  }
+
+  const appDir = path.resolve(APPS_DIR, candidateSlug);
+  const appsRootResolved = path.resolve(APPS_DIR);
+  if (!appDir.startsWith(appsRootResolved + path.sep) || !fs.existsSync(appDir)) {
+    return { allowed: false, slug: candidateSlug, connector: 'none', reason: 'unregistered_app_staging' };
+  }
+
+  // 1. Fonte autoritativa P0.1: REVERSE_IR.json
+  const irPath = path.join(appDir, 'REVERSE_IR.json');
+  if (fs.existsSync(irPath)) {
+    try {
+      const ir = JSON.parse(fs.readFileSync(irPath, 'utf8'));
+      const tgt = (ir && ir.target) || {};
+      const connector = String(tgt.live_connector || 'none');
+      const domainCat = String(tgt.domain_category || '').toLowerCase();
+      if (connector === 'music_charts' && domainCat === 'music_streaming') {
+        return { allowed: true, slug: candidateSlug, connector: 'music_charts', reason: 'reverse_ir_authorized' };
+      }
+      return { allowed: false, slug: candidateSlug, connector, reason: `domain_not_music_charts(${domainCat || 'unknown'})` };
+    } catch (e) {
+      return { allowed: false, slug: candidateSlug, connector: 'none', reason: 'invalid_reverse_ir_metadata' };
+    }
+  }
+
+  // 2. Fallback para apps legados já registrados em staging (ex.: youtube_music anterior ao ReverseIR)
+  const legacyLogPath = path.join(appDir, 'REVERSE_SWARM_EXECUTION_LOG.json');
+  if (fs.existsSync(legacyLogPath)) {
+    try {
+      const logObj = JSON.parse(fs.readFileSync(legacyLogPath, 'utf8'));
+      const dom = String(logObj.domain || '').toLowerCase();
+      const promptLow = String(logObj.user_prompt || '').toLowerCase();
+      if (dom === 'music_streaming' && !promptLow.includes('podcast')) {
+        return { allowed: true, slug: candidateSlug, connector: 'music_charts', reason: 'legacy_staging_music_authorized' };
+      }
+      return { allowed: false, slug: candidateSlug, connector: 'none', reason: `legacy_domain_rejected(${dom || 'unknown'})` };
+    } catch (e) {
+      return { allowed: false, slug: candidateSlug, connector: 'none', reason: 'invalid_legacy_metadata' };
+    }
+  }
+
+  return { allowed: false, slug: candidateSlug, connector: 'none', reason: 'no_trusted_app_metadata' };
+}
+
+app.get('/api/clone_backend/music/charts', async (req, res) => {
+  const auth = _authorizeMusicConnector(req);
+  if (!auth.allowed) {
+    console.warn(`[CLONE_BACKEND][BLOCKED] /api/clone_backend/music/charts rejected slug=${auth.slug} reason=${auth.reason}`);
+    return res.status(403).json({
+      ok: false,
+      error: 'Music connector is restricted to authorized music_streaming applications',
+      error_code: 'music_connector_forbidden',
+      authorized_live_connector: auth.connector
+    });
+  }
+
+  const limit = Math.min(24, Math.max(4, parseInt(req.query.limit || '16', 10) || 16));
+  const cacheKey = `music_charts_${limit}`;
+  const cached = _getBackendCached(cacheKey);
+  if (cached) return res.json(cached);
+
+  let items = await _fetchMusicFromDeezer(`https://api.deezer.com/chart/0/tracks?limit=${limit}`, limit);
+  let source = 'deezer_live_charts';
+  if (items.length < 4) {
+    items = await _fetchMusicFromItunes('top hits brasil 2025', limit);
+    source = 'itunes_live_charts';
+  }
+  const payload = { ok: items.length > 0, source, count: items.length, items };
+  if (payload.ok) _setBackendCached(cacheKey, payload);
+  return res.json(payload);
+});
+
+app.get('/api/clone_backend/music/search', async (req, res) => {
+  const auth = _authorizeMusicConnector(req);
+  if (!auth.allowed) {
+    console.warn(`[CLONE_BACKEND][BLOCKED] /api/clone_backend/music/search rejected slug=${auth.slug} reason=${auth.reason}`);
+    return res.status(403).json({
+      ok: false,
+      error: 'Music connector is restricted to authorized music_streaming applications',
+      error_code: 'music_connector_forbidden',
+      authorized_live_connector: auth.connector
+    });
+  }
+
+  const q = String(req.query.q || '').trim();
+  const limit = Math.min(24, Math.max(4, parseInt(req.query.limit || '16', 10) || 16));
+  if (!q) {
+    return res.redirect(`/api/clone_backend/music/charts?limit=${limit}&app_slug=${encodeURIComponent(auth.slug)}`);
+  }
+  const cacheKey = `music_search_${q.toLowerCase()}_${limit}`;
+  const cached = _getBackendCached(cacheKey);
+  if (cached) return res.json(cached);
+
+  let items = await _fetchMusicFromDeezer(`https://api.deezer.com/search?q=${encodeURIComponent(q)}&limit=${limit}`, limit);
+  let source = 'deezer_live_search';
+  if (items.length < 2) {
+    items = await _fetchMusicFromItunes(q, limit);
+    source = 'itunes_live_search';
+  }
+  const payload = { ok: items.length > 0, query: q, source, count: items.length, items };
+  if (payload.ok) _setBackendCached(cacheKey, payload);
+  return res.json(payload);
+});
+
+app.get('/api/clone_backend/media/search', async (req, res) => {
+  const q = String(req.query.q || 'trending').trim();
+  const limit = Math.min(24, Math.max(4, parseInt(req.query.limit || '16', 10) || 16));
+  const cacheKey = `media_${q.toLowerCase()}_${limit}`;
+  const cached = _getBackendCached(cacheKey);
+  if (cached) return res.json(cached);
+
+  let items = [];
+  try {
+    const isTrending = !q || q.toLowerCase() === 'trending' || q.toLowerCase() === 'featured';
+    const url = isTrending ? 'https://api.tvmaze.com/shows?page=0' : `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`;
+    const r = await fetch(url);
+    if (r.ok) {
+      const arr = await r.json();
+      const rawShows = isTrending ? arr.slice(0, limit) : arr.map((x) => x.show).filter(Boolean).slice(0, limit);
+      items = rawShows.map((s, idx) => ({
+        id: `live_tv_${s.id || idx}`,
+        title: String(s.name || `Título ${idx + 1}`),
+        artist: (Array.isArray(s.genres) && s.genres.length ? s.genres.slice(0, 2).join(' • ') : 'Série'),
+        album: s.premiered ? String(s.premiered).slice(0, 4) : 'HD',
+        category: (Array.isArray(s.genres) && s.genres[0]) || 'Drama',
+        duration: s.averageRuntime ? `${s.averageRuntime} min` : '45 min',
+        plays: s.rating && s.rating.average ? `★ ${s.rating.average}` : '★ 8.2',
+        badge: s.status === 'Running' ? 'Em Exibição' : 'HD',
+        year: s.premiered ? Number(String(s.premiered).slice(0, 4)) : 2024,
+        description: String(s.summary || '').replace(/<[^>]+>/g, '').slice(0, 220),
+        cover: String((s.image && (s.image.original || s.image.medium)) || ''),
+        imdbId: (s.externals && s.externals.imdb) || '',
+        audioUrl: ''
+      })).filter((x) => x.cover);
+    }
+  } catch (e) {}
+  const payload = { ok: items.length > 0, query: q, source: 'tvmaze_live', count: items.length, items };
+  if (payload.ok) _setBackendCached(cacheKey, payload);
+  return res.json(payload);
+});
+
+app.get('/api/clone_backend/finance/quotes', async (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  const cacheKey = 'finance_quotes_live';
+  let baseItems = _getBackendCached(cacheKey, 2 * 60 * 1000);
+  if (!baseItems) {
+    baseItems = [];
+    try {
+      const rFx = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,GBP-BRL,BTC-BRL,ETH-BRL');
+      if (rFx.ok) {
+        const fx = await rFx.json();
+        Object.entries(fx).forEach(([k, v]) => {
+          const bid = Number(v.bid || 0);
+          const pct = Number(v.pctChange || 0);
+          baseItems.push({
+            id: `live_fx_${k.toLowerCase()}`,
+            title: `${v.code}/${v.codein}`,
+            artist: String(v.name || k),
+            album: `R$ ${bid.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            category: k.startsWith('BTC') || k.startsWith('ETH') ? 'Cripto' : 'Câmbio',
+            duration: `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`,
+            plays: `Máx R$ ${Number(v.high || bid).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            badge: pct >= 0 ? 'Alta' : 'Baixa',
+            year: new Date().getFullYear(),
+            description: `Cotação em tempo real (${v.create_date || 'agora'}).`,
+            cover: '',
+            price: bid,
+            changePct: pct,
+            audioUrl: ''
+          });
+        });
+      }
+    } catch (e) {}
+    try {
+      const rCg = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana,cardano,ripple,chainlink,polkadot,avalanche-2,litecoin&vs_currencies=brl&include_24hr_change=true');
+      if (rCg.ok) {
+        const cg = await rCg.json();
+        Object.entries(cg).forEach(([cid, obj]) => {
+          const price = Number(obj.brl || 0);
+          const pct = Number(obj.brl_24h_change || 0);
+          baseItems.push({
+            id: `live_cg_${cid}`,
+            title: cid.toUpperCase(),
+            artist: `Criptoativo ${cid}`,
+            album: `R$ ${price.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            category: 'Cripto',
+            duration: `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`,
+            plays: '24h Ao Vivo',
+            badge: pct >= 0 ? 'Alta' : 'Baixa',
+            year: new Date().getFullYear(),
+            description: `Cotação real CoinGecko em BRL.`,
+            cover: '',
+            price,
+            changePct: pct,
+            audioUrl: ''
+          });
+        });
+      }
+    } catch (e) {}
+    if (baseItems.length > 0) _setBackendCached(cacheKey, baseItems);
+  }
+  const filtered = q
+    ? baseItems.filter((it) => `${it.title} ${it.artist} ${it.category}`.toLowerCase().includes(q))
+    : baseItems;
+  return res.json({ ok: filtered.length > 0, source: 'awesomeapi_coingecko_live', count: filtered.length, items: filtered });
+});
+
+app.get('/api/clone_backend/catalog/search', async (req, res) => {
+  // P0.2: DummyJSON e TheMealDB removidos como substitutos silenciosos de catálogo real.
+  // Sem conector real autorizado para o domínio, informa ausência do serviço e preserva catálogo próprio do app.
+  const domain = String(req.query.domain || 'general_web').toLowerCase();
+  const q = String(req.query.q || '').trim();
+  console.warn(`[CLONE_BACKEND][NO_CONNECTOR] /api/clone_backend/catalog/search domain=${domain} — DummyJSON/TheMealDB disabled`);
+  return res.status(404).json({
+    ok: false,
+    domain,
+    query: q,
+    source: 'none',
+    count: 0,
+    items: [],
+    error: 'No real external catalog connector configured for this domain; preserve application own catalog.'
+  });
 });
 
 // ==========================================================================
@@ -996,10 +1908,41 @@ app.get('/api/network_info', (req, res) => {
 // CENTRAL DE TRANSFERÊNCIA DE ARQUIVOS PC ⇄ CELULAR (/api/pc_files & /api/download_pc_file)
 // Permite enviar ou baixar qualquer arquivo do PC direto no celular em 1 toque!
 // ============================================================================
+const BLOCKED_DOWNLOAD_REGEX = /(^\.env(\..+)?$|\.(db|sqlite|sqlite3|pem|key|pfx|p12)$|^(id_rsa|id_ed25519|phone_config\.json|mcp_config\.json)$)/i;
+
+function isPathAllowedForMobileDownload(candidatePath) {
+  if (!candidatePath || candidatePath === 'undefined') return { allowed: false, reason: 'Caminho vazio ou inválido.' };
+  const resolved = path.resolve( ROOT_DIR, candidatePath );
+  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+    return { allowed: false, reason: 'Arquivo não encontrado no PC.' };
+  }
+  const baseName = path.basename(resolved);
+  if (BLOCKED_DOWNLOAD_REGEX.test(baseName)) {
+    return { allowed: false, reason: `Download bloqueado por política de segurança: ${baseName}` };
+  }
+  const homeDir = os.homedir();
+  const allowedRoots = [
+    path.resolve(ROOT_DIR),
+    path.resolve(homeDir, 'Downloads'),
+    path.resolve(homeDir, 'Documents'),
+    path.resolve(homeDir, 'Desktop')
+  ];
+  const normResolved = resolved.toLowerCase();
+  const insideAllowed = allowedRoots.some((r) => {
+    const nr = r.toLowerCase();
+    return normResolved === nr || normResolved.startsWith(nr + path.sep);
+  });
+  if (!insideAllowed) {
+    return { allowed: false, reason: 'Diretório fora da allowlist de transferência.' };
+  }
+  return { allowed: true, resolvedPath: resolved };
+}
+
 app.get('/api/pc_files', (req, res) => {
   const q = (req.query.q || '').toLowerCase().trim();
   const homeDir = os.homedir();
   const searchDirs = [
+    { label: 'Inbox Mobile (PC ⇄ Celular)', path: path.join(ROOT_DIR, 'vault', 'mobile_inbox') },
     { label: 'Projeto RAFAEL', path: ROOT_DIR },
     { label: 'Entregas Vault', path: path.join(ROOT_DIR, 'vault', 'outputs') },
     { label: 'Downloads do PC', path: path.join(homeDir, 'Downloads') },
@@ -1012,7 +1955,7 @@ app.get('/api/pc_files', (req, res) => {
       if (!fs.existsSync(d.path)) continue;
       const entries = fs.readdirSync(d.path, { withFileTypes: true });
       for (const ent of entries) {
-        if (ent.isFile() && !ent.name.startsWith('.')) {
+        if (ent.isFile() && !ent.name.startsWith('.') && !BLOCKED_DOWNLOAD_REGEX.test(ent.name)) {
           if (!q || ent.name.toLowerCase().includes(q)) {
             const fullP = path.join(d.path, ent.name);
             try {
@@ -1020,6 +1963,7 @@ app.get('/api/pc_files', (req, res) => {
               found.push({
                 name: ent.name,
                 folder: d.label,
+                path: fullP,
                 fullPath: fullP,
                 sizeKb: Math.max(1, Math.round(st.size / 1024)),
                 mtimeMs: st.mtimeMs,
@@ -1037,12 +1981,14 @@ app.get('/api/pc_files', (req, res) => {
 
 app.get('/api/download_pc_file', (req, res) => {
   const rawP = (req.query.path || '').trim();
-  if (!rawP || !fs.existsSync(rawP)) {
-    return res.status(404).send('Arquivo não encontrado no PC.');
+  const check = isPathAllowedForMobileDownload(rawP);
+  if (!check.allowed) {
+    const code = check.reason.includes('bloqueado') || check.reason.includes('allowlist') ? 403 : 404;
+    return res.status(code).json({ status: 'error', error: check.reason });
   }
-  const filename = path.basename(rawP);
+  const filename = path.basename(check.resolvedPath);
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-  return res.sendFile(path.resolve(rawP));
+  return res.sendFile(check.resolvedPath);
 });
 
 app.post('/api/push_file_to_mobile', express.json(), (req, res) => {
@@ -1090,16 +2036,26 @@ app.get('/api/version_check', (req, res) => {
 // Lista de Sites, Aplicações e Painéis Reais Criados pelo RAFAEL OS (em vault/outputs/apps/)
 app.get('/api/clones_and_functions', (req, res) => {
   const appsRoot = path.join(ROOT_DIR, 'vault', 'outputs', 'apps');
+  const lanIp = getLocalIpAddress();
+  const exportCfgFile = path.join(ROOT_DIR, 'vault', 'outputs', '_export_config.json');
+  let exportBaseDir = process.env.CLONED_APPS_EXPORT_DIR || 'C:\\Users\\LUCAS\\Documents\\Aplicativos Clonados';
+  if (fs.existsSync(exportCfgFile)) {
+    try {
+      const cfg = JSON.parse(fs.readFileSync(exportCfgFile, 'utf-8'));
+      if (cfg.export_dir) exportBaseDir = cfg.export_dir;
+    } catch (e) {}
+  }
+
   const knownMeta = {
     painel_280_agentes: { cat: 'funcoes', badge: '🐝 280 AGENTES // 14 DIVISÕES', title: 'Painel Oficial do Enxame de 280 Agentes de IA', body: '14 Divisões completas com 20 especialistas por divisão (server/agency_agents/).' },
-    segundo_cerebro: { cat: 'karpathy', badge: '🧠 SEGUNDO CÉREBRO // 8 PASTAS', title: 'Segundo Cérebro Empresarial (CLAUDE.md + Beancount)', body: '00_SYSTEM a 08_GERADOS, Fluxos 06h, Briefing de Ligação e Finanças Automáticas.' },
-    spotify: { cat: 'clones', badge: '🎵 MÚSICA AO VIVO', title: 'Spotify Sovereign Pro', body: 'Player musical interativo com busca e reprodução ao vivo.' }
+    segundo_cerebro: { cat: 'karpathy', badge: '🧠 SEGUNDO CÉREBRO // 8 PASTAS', title: 'Segundo Cérebro Empresarial (CLAUDE.md + Beancount)', body: '00_SYSTEM a 08_GERADOS, Fluxos 06h, Briefing de Ligação e Finanças Automáticas.' }
   };
 
   const items = [];
   try {
     if (fs.existsSync(appsRoot)) {
-      const dirs = fs.readdirSync(appsRoot, { withFileTypes: true }).filter(d => d.isDirectory());
+      const dirs = fs.readdirSync(appsRoot, { withFileTypes: true })
+        .filter(d => d.isDirectory() && !d.name.startsWith('.tmp_') && !d.name.startsWith('.prev_'));
       dirs.forEach((d, idx) => {
         const slug = d.name;
         const indexHtmlPath = path.join(appsRoot, slug, 'index.html');
@@ -1114,11 +2070,23 @@ app.get('/api/clones_and_functions', (req, res) => {
           }
         } catch (e) {}
 
+        let stagingStatus = {};
+        const statusPath = path.join(appsRoot, slug, 'STAGING_STATUS.json');
+        if (fs.existsSync(statusPath)) {
+          try {
+            stagingStatus = JSON.parse(fs.readFileSync(statusPath, 'utf-8'));
+          } catch (e) {}
+        }
+
+        const mobileLanUrl = `http://${lanIp}:8080/apps/${slug}/`;
+        const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(mobileLanUrl)}`;
+        const isApproved = Boolean(stagingStatus.approved);
+
         const meta = knownMeta[slug] || {
           cat: slug.startsWith('func_') ? 'funcoes' : 'clones',
-          badge: '🐝 CRIADO PELOS 280 AGENTES + AGY',
+          badge: isApproved ? '✅ APROVADO & EXPORTADO (PC + CELULAR)' : '⏳ STAGING // AGUARDANDO APROVAÇÃO',
           title: extractedTitle,
-          body: `Site profissional completo gerado pelos Agentes de IA em /apps/${slug}/`
+          body: `Aplicativo em /apps/${slug}/ (PWA + PC + Android Capacitor)`
         };
         items.push({
           id: 1000 + idx,
@@ -1127,12 +2095,156 @@ app.get('/api/clones_and_functions', (req, res) => {
           badge: meta.badge,
           title: meta.title,
           body: meta.body,
-          url: `/apps/${slug}/index.html`
+          url: `/apps/${slug}/index.html`,
+          approved: isApproved,
+          staging_status: stagingStatus.status || 'STAGING_PENDING_APPROVAL',
+          exported_dir: stagingStatus.exported_dir || null,
+          mobile_lan_url: mobileLanUrl,
+          qr_code_url: qrCodeUrl,
+          executed_agent_ids: (stagingStatus.swarm_execution && stagingStatus.swarm_execution.executed_agent_ids) || [],
+          total_manifest_bytes_injected: (stagingStatus.swarm_execution && stagingStatus.swarm_execution.total_manifest_bytes_injected) || 0
         });
       });
     }
   } catch (e) {}
-  return res.json({ status: 'ok', items });
+  return res.json({ status: 'ok', lan_ip: lanIp, export_base_dir: exportBaseDir, items });
+});
+
+app.get('/api/clones/export-config', (req, res) => {
+  const exportCfgFile = path.join(ROOT_DIR, 'vault', 'outputs', '_export_config.json');
+  let exportBaseDir = process.env.CLONED_APPS_EXPORT_DIR || 'C:\\Users\\LUCAS\\Documents\\Aplicativos Clonados';
+  if (fs.existsSync(exportCfgFile)) {
+    try {
+      const cfg = JSON.parse(fs.readFileSync(exportCfgFile, 'utf-8'));
+      if (cfg.export_dir) exportBaseDir = cfg.export_dir;
+    } catch (e) {}
+  }
+  return res.json({ ok: true, export_dir: exportBaseDir, lan_ip: getLocalIpAddress() });
+});
+
+app.post('/api/clones/export-config', express.json(), (req, res) => {
+  const newDir = ((req.body && req.body.export_dir) || '').trim();
+  if (!newDir) {
+    return res.status(400).json({ ok: false, error: 'Informe o caminho da pasta de exportação.' });
+  }
+  const pyCode = [
+    "import sys, json",
+    "sys.path.insert(0, '.')",
+    "sys.path.insert(0, 'server')",
+    "from server.core.cloned_app_exporter import ClonedAppExporter",
+    `res = ClonedAppExporter.set_export_base_dir(${JSON.stringify(newDir)})`,
+    "print(json.dumps(res, ensure_ascii=False))"
+  ].join('; ');
+  let out = '';
+  let err = '';
+  const proc = spawn(getPythonExecutable(), ['-c', pyCode], {
+    cwd: ROOT_DIR,
+    env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+    windowsHide: true
+  });
+  proc.stdout.on('data', (d) => { out += d.toString('utf8'); });
+  proc.stderr.on('data', (d) => { err += d.toString('utf8'); });
+  proc.on('close', (code) => {
+    try {
+      return res.json(JSON.parse(out.trim()));
+    } catch (e) {
+      return res.status(500).json({ ok: false, exitCode: code, error: err || out });
+    }
+  });
+});
+
+app.post('/api/clones/:slug/approve-export', express.json(), (req, res) => {
+  const slug = String((req.params && req.params.slug) || '').trim();
+  const customExportDir = String((req.body && req.body.export_dir) || '').trim();
+  const pyCode = [
+    "import sys, json",
+    "sys.path.insert(0, '.')",
+    "sys.path.insert(0, 'server')",
+    "from server.core.cloned_app_exporter import ClonedAppExporter",
+    `res = ClonedAppExporter.approve_and_export_clone(${JSON.stringify(slug)}, ${JSON.stringify(customExportDir)})`,
+    "print(json.dumps(res, ensure_ascii=False))"
+  ].join('; ');
+  let out = '';
+  let err = '';
+  const proc = spawn(getPythonExecutable(), ['-c', pyCode], {
+    cwd: ROOT_DIR,
+    env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+    windowsHide: true
+  });
+  proc.stdout.on('data', (d) => { out += d.toString('utf8'); });
+  proc.stderr.on('data', (d) => { err += d.toString('utf8'); });
+  proc.on('close', (code) => {
+    try {
+      const parsed = JSON.parse(out.trim());
+      if (!parsed.ok) {
+        return res.status(404).json(parsed);
+      }
+      for (const client of connectedClients) {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(JSON.stringify({ type: 'CLONE_APPROVED_EXPORTED', result: parsed }));
+        }
+      }
+      return res.json(parsed);
+    } catch (e) {
+      return res.status(500).json({ ok: false, exitCode: code, error: err || out });
+    }
+  });
+});
+
+app.delete('/api/clones/:slug', (req, res) => {
+  const rawSlug = String((req.params && req.params.slug) || '').trim();
+  const slug = rawSlug.replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!slug || slug !== rawSlug) {
+    return res.status(400).json({ ok: false, error: 'Slug inválido para exclusão.' });
+  }
+  const PROTECTED_SLUGS = new Set(['painel_280_agentes', 'segundo_cerebro']);
+  if (PROTECTED_SLUGS.has(slug)) {
+    return res.status(403).json({ ok: false, error: `Módulo fixo do sistema (${slug}) não pode ser excluído.` });
+  }
+
+  const appsRoot = path.join(ROOT_DIR, 'vault', 'outputs', 'apps');
+  const stagingDir = path.join(appsRoot, slug);
+  const exportCfgFile = path.join(ROOT_DIR, 'vault', 'outputs', '_export_config.json');
+  let exportBaseDir = process.env.CLONED_APPS_EXPORT_DIR || 'C:\\Users\\LUCAS\\Documents\\Aplicativos Clonados';
+  if (fs.existsSync(exportCfgFile)) {
+    try {
+      const cfg = JSON.parse(fs.readFileSync(exportCfgFile, 'utf8'));
+      if (cfg && cfg.export_dir) exportBaseDir = cfg.export_dir;
+    } catch (e) {}
+  }
+  const exportedDir = path.join(exportBaseDir, slug);
+
+  let deletedStaging = false;
+  let deletedExport = false;
+  try {
+    if (fs.existsSync(stagingDir)) {
+      fs.rmSync(stagingDir, { recursive: true, force: true });
+      deletedStaging = true;
+    }
+    if (fs.existsSync(exportedDir)) {
+      fs.rmSync(exportedDir, { recursive: true, force: true });
+      deletedExport = true;
+    }
+  } catch (err) {
+    return res.status(500).json({ ok: false, slug, error: `Erro ao excluir arquivos: ${err.message}` });
+  }
+
+  if (!deletedStaging && !deletedExport) {
+    return res.status(404).json({ ok: false, slug, error: `Clone '${slug}' não encontrado em Staging ou Exportados.` });
+  }
+
+  for (const client of connectedClients) {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(JSON.stringify({ type: 'CLONE_DELETED', slug, deleted_staging: deletedStaging, deleted_export: deletedExport }));
+    }
+  }
+  return res.json({
+    ok: true,
+    slug,
+    deleted_staging: deletedStaging,
+    deleted_export: deletedExport,
+    message: `Clone '${slug}' excluído com sucesso.`
+  });
 });
 
 app.post('/api/build_pro_site', (req, res) => {
@@ -1213,6 +2325,22 @@ app.post('/api/autonomous_coder', express.json(), async (req, res) => {
 app.post('/api/remote_pc_cmd', express.json(), async (req, res) => {
   const cmd = (req.body && req.body.command) ? String(req.body.command).trim() : '';
   if (!cmd) return res.json({ ok: false, reply: 'Comando vazio.' });
+
+  const suppliedPin = (req.headers['x-jarvis-pin'] || (req.body && req.body.pin) || '').toString().trim();
+  const expectedPin = (process.env.JARVIS_MOBILE_PIN || 'N6NTF9').trim();
+  if (suppliedPin && suppliedPin.toUpperCase() !== expectedPin.toUpperCase()) {
+    return res.status(403).json({ ok: false, error: 'PIN da Ponte Mobile inválido.', reply: 'Acesso negado: PIN da Ponte Mobile inválido.' });
+  }
+
+  const destructiveRegex = /\b(rm\s+-rf|del\s+\/f|format\s+[a-z]:|diskpart|shutdown|restart-computer|\.env\b|jarvis_audit\.db|jarvis_permissions\.db)\b/i;
+  if (destructiveRegex.test(cmd)) {
+    return res.status(403).json({
+      ok: false,
+      risk_level: 4,
+      error: 'Comando Nível 4 bloqueado na Ponte Mobile sem confirmação presencial no Cockpit.',
+      reply: 'Comando crítico (Nível 4) bloqueado pela governança da Ponte Mobile.'
+    });
+  }
 
   const hasCerebroConnected = [...connectedClients].some(c => c.isCerebro && c.readyState === WebSocket.OPEN);
   if (hasCerebroConnected) {
@@ -1962,7 +3090,7 @@ app.post('/api/chat', async (req, res) => {
 
   console.log(`[Rafael Brain -> AGY CLI] Consulta de texto recebida: "${prompt}"`);
 
-  // 0. TIER 0 (PRINCIPAL): Antigravity CLI (agy --dangerously-skip-permissions --print)
+  // 0. TIER 0 (PRINCIPAL): Antigravity CLI (agy --print)
   const agyRes = await runAgyCliPrompt(prompt, conversation || []);
   if (agyRes.ok && agyRes.cleanText) {
     console.log(`[Rafael Brain] Resposta via Antigravity CLI (agy): ${agyRes.cleanText.substring(0, 60)}...`);
@@ -1999,7 +3127,7 @@ Responda sempre em português claro, direto e imponente.`;
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          model: 'llama-3.3-70b-versatile',
+          model: process.env.GROQ_MODEL || 'qwen/qwen3.8-27b',
           messages: messages,
           temperature: 0.5,
           max_tokens: 350
@@ -2147,7 +3275,7 @@ wss.on('connection', (ws) => {
                 cards: (agyRes && Array.isArray(agyRes.cards) && agyRes.cards.length > 0) ? agyRes.cards : [{
                   badge: '⚡ ANTIGRAVITY CLI // AGY',
                   title: 'ANTIGRAVITY CLI // EXECUÇÃO DIRETA',
-                  desc: finalReply.length > 420 ? finalReply.substring(0, 420) + '...' : finalReply
+                  desc: finalReply.length > 2400 ? finalReply.substring(0, 2400) + '...' : finalReply
                 }]
               };
               const cleanSpeech = finalReply
@@ -2187,15 +3315,19 @@ wss.on('connection', (ws) => {
 function invokeJarvisCoreBridge(action, payloadObj = {}) {
   return new Promise((resolve) => {
     const scriptPath = path.join(__dirname, 'jarvis_core_api.py');
-    const proc = spawn('python', [scriptPath, action, JSON.stringify(payloadObj)], {
+    const pyBin = getPythonExecutable();
+    const proc = spawn(pyBin, ['-X', 'utf8', scriptPath, action, JSON.stringify(payloadObj)], {
       cwd: path.resolve(__dirname, '..'),
-      windowsHide: true
+      windowsHide: true,
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' }
     });
-    let out = '';
-    let err = '';
-    proc.stdout.on('data', (d) => { out += d.toString('utf8'); });
-    proc.stderr.on('data', (d) => { err += d.toString('utf8'); });
+    const outChunks = [];
+    const errChunks = [];
+    proc.stdout.on('data', (d) => { outChunks.push(Buffer.from(d)); });
+    proc.stderr.on('data', (d) => { errChunks.push(Buffer.from(d)); });
     proc.on('close', () => {
+      const out = Buffer.concat(outChunks).toString('utf8');
+      const err = Buffer.concat(errChunks).toString('utf8');
       try {
         resolve(JSON.parse(out.trim()));
       } catch (e) {
@@ -2251,6 +3383,807 @@ app.post('/api/core/voice/interrupt', async (req, res) => {
   return res.json(result);
 });
 
+// ═══════════════════════════════════════════════════════════════════════════════════════════
+// ROTAS DA FASE 11 (SWARM BUILDER, LEGIÃO 281, GODMODE ARENA, ARCHIFY, PROSPECTOR, QUALITY GATE)
+// ═══════════════════════════════════════════════════════════════════════════════════════════
+app.get('/api/core/legion/audit', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('legion_audit', {});
+  return res.json(result);
+});
+
+app.get('/api/core/swarm/status', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('swarm_status', {});
+  return res.json(result);
+});
+
+app.post('/api/core/swarm/build', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('swarm_build', req.body || {});
+  for (const client of connectedClients) {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(JSON.stringify({ type: 'SWARM_BUILD_COMPLETED', result }));
+    }
+  }
+  return res.json(result);
+});
+
+app.post('/api/core/swarm/cancel', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('swarm_cancel', {});
+  return res.json(result);
+});
+
+app.post('/api/core/godmode/race', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('godmode_race', req.body || {});
+  for (const client of connectedClients) {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(JSON.stringify({ type: 'GODMODE_ARENA_RESULT', result }));
+    }
+  }
+  return res.json(result);
+});
+
+app.get('/api/core/diagrams', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('archify_list', {});
+  return res.json(result);
+});
+
+app.post('/api/core/diagrams/generate', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('archify_generate', req.body || {});
+  return res.json(result);
+});
+
+app.post('/api/core/prospector/package', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('prospector_build', req.body || {});
+  return res.json(result);
+});
+
+app.post('/api/core/quality_gate/verify', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('quality_gate_check', req.body || {});
+  return res.json(result);
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════
+// ROTAS DA FASE 12 (OLHO DE DEUS OSINT/RADAR, TRANSFERÊNCIA BIDIRECIONAL PC <-> CELULAR & MÓDULOS ÓRFÃOS)
+// ═══════════════════════════════════════════════════════════════════════════════════════════
+const registerGodsEyeRoutes = require('./gods_eye_proxy');
+registerGodsEyeRoutes(app);
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════
+// GERENCIADOR DE CICLO DE VIDA SOB DEMANDA ("SÓ RODAR O QUE ESTIVER USANDO")
+// Contratos:
+//   GET  /api/modules/status
+//   POST /api/modules/gods-eye/start | POST /api/modules/gods-eye/stop
+//   POST /api/modules/microphone/toggle | /start | /stop
+//   GET  /api/modules/reverse/health | POST /api/modules/reverse/start | /run | /stop
+// ═══════════════════════════════════════════════════════════════════════════════════════════
+const _micModuleState = {
+  active: false,
+  status: 'STANDBY',
+  mode: 'standby_on_demand',
+  updated_at: new Date().toISOString()
+};
+const _activeReversePids = new Set();
+const _reverseModuleState = {
+  status: 'OFF', // OFF | INITIALIZING | READY | DEGRADED | ERROR
+  ready: false,
+  rea_version: null,
+  mcp_healthy: false,
+  diagnostics: 'Módulo Reverse desligado (aguardando inicialização e validação MCP).',
+  last_error: null,
+  last_target: null,
+  last_health: null,
+  updated_at: new Date().toISOString()
+};
+
+function sanitizeReverseText(val) {
+  if (!val) return '';
+  return String(val)
+    .replace(/gsk_[0-9A-Za-z\-_]{10,}/g, '[REDACTED]')
+    .replace(/AIza[0-9A-Za-z\-_]{20,}/g, '[REDACTED]')
+    .replace(/figd_[0-9A-Za-z\-_]{10,}/g, '[REDACTED]')
+    .replace(/sk-[0-9A-Za-z\-_]{16,}/g, '[REDACTED]')
+    .replace(/Bearer\s+[0-9A-Za-z\-_.]{12,}/gi, 'Bearer [REDACTED]');
+}
+
+function applyReverseHealthResult(healthData, errorMsg = null) {
+  if (!healthData || typeof healthData !== 'object') {
+    _reverseModuleState.status = 'ERROR';
+    _reverseModuleState.ready = false;
+    _reverseModuleState.mcp_healthy = false;
+    _reverseModuleState.last_error = sanitizeReverseText(errorMsg || 'Falha ao validar saúde do motor Reverse.');
+    _reverseModuleState.diagnostics = _reverseModuleState.last_error;
+    _reverseModuleState.updated_at = new Date().toISOString();
+    return;
+  }
+  const tools = healthData.tools || {};
+  const reaOk = Boolean(tools.rea && tools.rea.ready);
+  const mcpOk = Boolean(tools.rea_mcp && tools.rea_mcp.ready);
+  const pwOk = Boolean(tools.playwright && tools.playwright.ready);
+  const reported = String(healthData.status || (healthData.summary && healthData.summary.status) || '').toUpperCase();
+
+  let computed = 'ERROR';
+  if (!reaOk || reported === 'ERROR') {
+    computed = 'ERROR';
+  } else if (!mcpOk || !pwOk || reported === 'DEGRADED') {
+    computed = 'DEGRADED';
+  } else {
+    computed = 'READY';
+  }
+
+  _reverseModuleState.status = computed;
+  _reverseModuleState.ready = computed === 'READY';
+  _reverseModuleState.rea_version = healthData.rea_version || (tools.rea && tools.rea.version) || null;
+  _reverseModuleState.mcp_healthy = mcpOk;
+  _reverseModuleState.last_health = healthData;
+  _reverseModuleState.last_error = errorMsg ? sanitizeReverseText(errorMsg) : null;
+  _reverseModuleState.diagnostics = sanitizeReverseText(
+    healthData.diagnostics ||
+    `REA v${_reverseModuleState.rea_version || '?'} • MCP: ${mcpOk ? 'OK' : 'INDISPONÍVEL'} • Playwright: ${pwOk ? 'OK' : 'AUSENTE'}`
+  );
+  _reverseModuleState.updated_at = new Date().toISOString();
+}
+
+function getReverseStatusSnapshot() {
+  const active = _activeReversePids.size > 0;
+  return {
+    active,
+    ready: _reverseModuleState.status === 'READY',
+    status: _reverseModuleState.status,
+    rea_version: _reverseModuleState.rea_version,
+    mcp_healthy: _reverseModuleState.mcp_healthy,
+    diagnostics: _reverseModuleState.diagnostics,
+    last_error: _reverseModuleState.last_error,
+    active_pids: Array.from(_activeReversePids),
+    last_target: _reverseModuleState.last_target,
+    updated_at: _reverseModuleState.updated_at
+  };
+}
+
+function trackReverseProcess(proc, label = 'reverse_job') {
+  if (!proc || !proc.pid) return;
+  const pid = proc.pid;
+  _activeReversePids.add(pid);
+  _reverseModuleState.last_target = label;
+  _reverseModuleState.updated_at = new Date().toISOString();
+  broadcastModulesStatusUpdate();
+  const cleanup = () => {
+    if (_activeReversePids.delete(pid)) {
+      _reverseModuleState.updated_at = new Date().toISOString();
+      broadcastModulesStatusUpdate();
+    }
+  };
+  proc.once('close', cleanup);
+  proc.once('error', cleanup);
+}
+
+function runReversePythonScript(pyCode, label, timeoutMs = 120000) {
+  return new Promise((resolve) => {
+    let out = '';
+    let err = '';
+    let settled = false;
+    const proc = spawn(getPythonExecutable(), ['-c', pyCode], {
+      cwd: ROOT_DIR,
+      env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
+      windowsHide: true
+    });
+    trackReverseProcess(proc, label);
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try {
+        if (proc.pid) exec(`taskkill /PID ${proc.pid} /T /F`);
+      } catch (e) {}
+      resolve({ ok: false, error: `Timeout após ${Math.round(timeoutMs / 1000)}s em ${label}.` });
+    }, timeoutMs);
+
+    proc.stdout.on('data', (d) => { out += d.toString('utf8'); });
+    proc.stderr.on('data', (d) => { err += d.toString('utf8'); });
+    proc.on('error', (spawnErr) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({ ok: false, error: String(spawnErr) });
+    });
+    proc.on('close', (code) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const trimmed = out.trim();
+      let parsed = null;
+      if (trimmed) {
+        try {
+          parsed = JSON.parse(trimmed);
+        } catch (e) {
+          const lastIdx = trimmed.lastIndexOf('\n{');
+          const firstIdx = lastIdx !== -1 ? lastIdx + 1 : trimmed.indexOf('{');
+          if (firstIdx !== -1) {
+            try { parsed = JSON.parse(trimmed.slice(firstIdx)); } catch (_) {}
+          }
+        }
+      }
+      if (parsed !== null) {
+        resolve({ ok: code === 0 && parsed.ok !== false, exitCode: code, data: parsed, stderr: err.trim() || undefined });
+      } else {
+        resolve({ ok: false, exitCode: code, error: err.trim() || trimmed || `Processo encerrado com código ${code}` });
+      }
+    });
+  });
+}
+
+function broadcastModulesStatusUpdate(extra = {}) {
+  registerGodsEyeRoutes.getGodsEyeStatus().then((geStatus) => {
+    const payload = {
+      type: 'MODULES_STATUS_UPDATE',
+      modules: {
+        gods_eye: geStatus,
+        microphone: { ..._micModuleState },
+        reverse: getReverseStatusSnapshot()
+      },
+      ...extra
+    };
+    for (const client of connectedClients) {
+      if (client.readyState === WebSocket.OPEN) {
+        try { client.send(JSON.stringify(payload)); } catch (e) {}
+      }
+    }
+  }).catch(() => {});
+}
+
+app.get('/api/modules/status', async (req, res) => {
+  const godsEye = await registerGodsEyeRoutes.getGodsEyeStatus();
+  return res.json({
+    ok: true,
+    timestamp: new Date().toISOString(),
+    modules: {
+      gods_eye: godsEye,
+      microphone: { ..._micModuleState },
+      reverse: getReverseStatusSnapshot()
+    }
+  });
+});
+
+function setMicModuleEnabled(enabled) {
+  _micModuleState.active = Boolean(enabled);
+  _micModuleState.status = _micModuleState.active ? 'ACTIVE' : 'STANDBY';
+  _micModuleState.mode = _micModuleState.active ? 'continuous_vad_16khz' : 'standby_on_demand';
+  _micModuleState.updated_at = new Date().toISOString();
+  const wsMsg = JSON.stringify({ type: 'SET_MIC_ENABLED', enabled: _micModuleState.active });
+  for (const client of connectedClients) {
+    if (client.readyState === WebSocket.OPEN) {
+      try { client.send(wsMsg); } catch (e) {}
+    }
+  }
+  broadcastModulesStatusUpdate();
+  return { ok: true, microphone: { ..._micModuleState } };
+}
+
+app.post('/api/modules/microphone/toggle', express.json(), (req, res) => {
+  const desired = (req.body && typeof req.body.enabled === 'boolean') ? req.body.enabled : !_micModuleState.active;
+  return res.json(setMicModuleEnabled(desired));
+});
+
+app.post('/api/modules/microphone/start', (req, res) => {
+  return res.json(setMicModuleEnabled(true));
+});
+
+app.post('/api/modules/microphone/stop', (req, res) => {
+  return res.json(setMicModuleEnabled(false));
+});
+
+app.get('/api/modules/reverse/health', async (req, res) => {
+  const pyCode = [
+    "import sys, json",
+    "sys.path.insert(0, 'server')",
+    "from core.reverse_pipeline import ReversePipelineEngine",
+    "print(json.dumps(ReversePipelineEngine.check_tools_health(include_mcp=True), ensure_ascii=False))"
+  ].join('; ');
+  const result = await runReversePythonScript(pyCode, 'reverse health', 35000);
+  if (result.ok && result.data) {
+    applyReverseHealthResult(result.data, null);
+    broadcastModulesStatusUpdate();
+    return res.json({ ok: true, status: _reverseModuleState.status, health: result.data, reverse: getReverseStatusSnapshot() });
+  }
+  applyReverseHealthResult(null, result.error || 'Falha ao consultar saúde do Reverse.');
+  broadcastModulesStatusUpdate();
+  return res.status(500).json({ ok: false, status: _reverseModuleState.status, error: _reverseModuleState.last_error, reverse: getReverseStatusSnapshot() });
+});
+
+app.post('/api/modules/reverse/start', async (req, res) => {
+  _reverseModuleState.status = 'INITIALIZING';
+  _reverseModuleState.ready = false;
+  _reverseModuleState.last_error = null;
+  _reverseModuleState.diagnostics = 'Inicializando e validando REA CLI, Servidor MCP e Playwright...';
+  _reverseModuleState.updated_at = new Date().toISOString();
+  broadcastModulesStatusUpdate();
+  const pyCode = [
+    "import sys, json",
+    "sys.path.insert(0, 'server')",
+    "from core.reverse_pipeline import ReversePipelineEngine",
+    "print(json.dumps(ReversePipelineEngine.check_tools_health(include_mcp=True), ensure_ascii=False))"
+  ].join('; ');
+  const result = await runReversePythonScript(pyCode, 'reverse start', 35000);
+  if (result.ok && result.data) {
+    applyReverseHealthResult(result.data, null);
+  } else {
+    applyReverseHealthResult(null, result.error || 'Falha na inicialização do Reverse.');
+  }
+  broadcastModulesStatusUpdate();
+  return res.json({
+    ok: _reverseModuleState.status === 'READY' || _reverseModuleState.status === 'DEGRADED',
+    status: _reverseModuleState.status,
+    health: result.data || _reverseModuleState.last_health,
+    error: _reverseModuleState.last_error || undefined,
+    reverse: getReverseStatusSnapshot()
+  });
+});
+
+app.post('/api/modules/reverse/run', express.json(), async (req, res) => {
+  const body = req.body || {};
+  const mode = String(body.mode || 'auto').trim().toLowerCase();
+  const target = String(body.target || '').trim();
+  const slugSafe = target.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'web_target';
+
+  if (mode === 'doctor' || (!target && mode === 'auto') || target.toLowerCase() === 'rea doctor') {
+    const pyCode = [
+      "import sys, json",
+      "sys.path.insert(0, 'server')",
+      "from rea_bridge import ReaReverseEngineeringEngine",
+      "print(json.dumps(ReaReverseEngineeringEngine.run_doctor(), ensure_ascii=False))"
+    ].join('; ');
+    const r = await runReversePythonScript(pyCode, 'rea doctor', 40000);
+    return res.status(r.ok ? 200 : 500).json({
+      ok: r.ok,
+      mode: 'doctor',
+      result: r.data || null,
+      error: r.error,
+      reverse: getReverseStatusSnapshot()
+    });
+  }
+
+  const isUrl = /^https?:\/\//i.test(target);
+  const resolvedLocal = target ? path.resolve(ROOT_DIR, target) : '';
+  const isLocalPath = Boolean(target && !isUrl && (fs.existsSync(target) || fs.existsSync(resolvedLocal)));
+
+  if (mode === 'inspect' || (mode === 'auto' && isLocalPath)) {
+    const inspectTarget = fs.existsSync(target) ? target : (fs.existsSync(resolvedLocal) ? resolvedLocal : target);
+    const pyCode = [
+      "import sys, json",
+      "sys.path.insert(0, 'server')",
+      "from rea_bridge import ReaReverseEngineeringEngine",
+      `print(json.dumps(ReaReverseEngineeringEngine.inspect_target(${JSON.stringify(inspectTarget)}), ensure_ascii=False))`
+    ].join('; ');
+    const r = await runReversePythonScript(pyCode, `inspect:${target}`, 120000);
+    return res.status(r.ok ? 200 : 500).json({
+      ok: r.ok,
+      mode: 'inspect',
+      target: inspectTarget,
+      result: r.data || null,
+      error: r.error,
+      reverse: getReverseStatusSnapshot()
+    });
+  }
+
+  const pyCode = [
+    "import sys, json",
+    "sys.path.insert(0, 'server')",
+    "from core.reverse_pipeline import ReversePipelineEngine",
+    `res = ReversePipelineEngine.execute_reverse_analysis(user_prompt=${JSON.stringify(target)}, clean_entity=${JSON.stringify(target)}, slug=${JSON.stringify(slugSafe)}, domain='general_web')`,
+    "print(json.dumps(res, ensure_ascii=False))"
+  ].join('; ');
+  const r = await runReversePythonScript(pyCode, `pipeline:${target}`, 120000);
+  return res.status(r.ok ? 200 : 500).json({
+    ok: r.ok,
+    mode: 'web_pipeline',
+    target,
+    result: r.data || null,
+    error: r.error,
+    reverse: getReverseStatusSnapshot()
+  });
+});
+
+app.post('/api/modules/reverse/stop', async (req, res) => {
+  const killedPids = [];
+  for (const pid of Array.from(_activeReversePids)) {
+    try {
+      exec(`taskkill /PID ${pid} /T /F`);
+      killedPids.push(pid);
+    } catch (e) {}
+    _activeReversePids.delete(pid);
+  }
+  _reverseModuleState.status = 'OFF';
+  _reverseModuleState.ready = false;
+  _reverseModuleState.mcp_healthy = false;
+  _reverseModuleState.last_error = null;
+  _reverseModuleState.diagnostics = 'Módulo Reverse desligado.';
+  _reverseModuleState.last_target = null;
+  _reverseModuleState.updated_at = new Date().toISOString();
+  try {
+    await invokeJarvisCoreBridge('swarm_cancel', {});
+  } catch (e) {}
+  broadcastModulesStatusUpdate();
+  return res.json({
+    ok: true,
+    active: false,
+    ready: false,
+    status: 'OFF',
+    killed_pids: killedPids,
+    reverse: getReverseStatusSnapshot()
+  });
+});
+
+app.get('/api/core/gods-eye', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('gods_eye', {
+    action: req.query.action || 'radar_lan_wifi',
+    query: req.query.query || req.query.q || '',
+    target_host: req.query.target_host || req.query.target || '127.0.0.1',
+    lat: req.query.lat ? parseFloat(req.query.lat) : -16.3285,
+    lon: req.query.lon ? parseFloat(req.query.lon) : -48.9534
+  });
+  return res.json({ status: result.status || 'ok', result: result.data || result });
+});
+
+app.post('/api/core/gods-eye', express.json(), async (req, res) => {
+  const result = await invokeJarvisCoreBridge('gods_eye', req.body || {});
+  return res.json({ status: result.status || 'ok', result: result.data || result });
+});
+
+async function handleMobileInboxList(req, res) {
+  const result = await invokeJarvisCoreBridge('mobile_hub', { action: 'inbox' });
+  return res.json({ status: result.status || 'ok', ...(result.data || {}) });
+}
+app.get('/api/mobile/inbox', handleMobileInboxList);
+app.get('/api/core/mobile-inbox', handleMobileInboxList);
+
+async function handleMobileUpload(req, res) {
+  const body = req.body || {};
+  const suppliedPin = (req.headers['x-jarvis-pin'] || body.pin || '').toString().trim();
+  const expectedPin = (process.env.JARVIS_MOBILE_PIN || 'N6NTF9').trim();
+  if (suppliedPin && suppliedPin.toUpperCase() !== expectedPin.toUpperCase()) {
+    return res.status(403).json({ status: 'error', error: 'PIN inválido para upload mobile.' });
+  }
+  const result = await invokeJarvisCoreBridge('mobile_hub', {
+    action: body.category === 'screenshot' ? 'upload_screenshot' : 'upload',
+    filename: body.filename || 'mobile_upload.png',
+    content_base64: body.content_base64 || body.base64 || '',
+    category: body.category || 'file'
+  });
+  if (result.status === 'ok' && result.data) {
+    const wsMsg = JSON.stringify({ type: 'MOBILE_FILE_UPLOADED', item: result.data });
+    for (const client of connectedClients) {
+      if (client.readyState === WebSocket.OPEN) client.send(wsMsg);
+    }
+    return res.json({ status: 'ok', item: result.data });
+  }
+  return res.status(400).json({ status: 'error', error: result.error || 'Falha no upload mobile.' });
+}
+app.post('/api/mobile/upload', express.json({ limit: '30mb' }), handleMobileUpload);
+app.post('/api/core/mobile-upload', express.json({ limit: '30mb' }), handleMobileUpload);
+
+async function handleMobileClipboard(req, res) {
+  const body = req.body || {};
+  const result = await invokeJarvisCoreBridge('mobile_hub', {
+    action: 'clipboard',
+    text: body.text || '',
+    direction: body.direction || 'mobile_to_pc'
+  });
+  if (result.status === 'ok' && result.data) {
+    const wsMsg = JSON.stringify({ type: 'MOBILE_CLIPBOARD_SYNC', item: result.data });
+    for (const client of connectedClients) {
+      if (client.readyState === WebSocket.OPEN) client.send(wsMsg);
+    }
+    return res.json({ status: 'ok', item: result.data });
+  }
+  return res.status(400).json({ status: 'error', error: result.error || 'Falha ao sincronizar texto/link.' });
+}
+app.post('/api/mobile/clipboard', express.json(), handleMobileClipboard);
+app.post('/api/core/mobile-clipboard', express.json(), handleMobileClipboard);
+
+app.get('/api/core/orphan-modules', async (req, res) => {
+  const result = await invokeJarvisCoreBridge('orphan_modules', {
+    action: req.query.action || 'status',
+    query: req.query.query || req.query.q || '',
+    target_url: req.query.target_url || 'http://127.0.0.1:8080'
+  });
+  return res.json({ status: result.status || 'ok', result: result.data || result });
+});
+
+app.post('/api/core/orphan-modules', express.json(), async (req, res) => {
+  const result = await invokeJarvisCoreBridge('orphan_modules', req.body || {});
+  return res.json({ status: result.status || 'ok', result: result.data || result });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════════════════════
+// BRIEFING MATINAL HOLOGRÁFICO & PAINEL MONITOR 2 (VÍDEOS 0 & 1 — DADOS 100% REAIS)
+// Endpoints:
+//   GET  /api/briefing/weather  -> Clima ao vivo + previsão horária (Open-Meteo)
+//   GET  /api/briefing/news     -> Notícias reais PT-BR (geral, tecnologia, novos modelos de IA)
+//   GET  /api/briefing/full     -> Pacote completo do Briefing Matinal (Sono, Sistema, Clima, Agenda, E-mails, Notícias, Observações Sensíveis)
+//   POST /api/briefing/state    -> Atualiza sono, agenda e observações sensíveis em vault/user_briefing_state.json
+// ═══════════════════════════════════════════════════════════════════════════════════════════
+const BRIEFING_STATE_PATH = path.join(ROOT_DIR, 'vault', 'user_briefing_state.json');
+const _briefingCache = { weather: null, weatherTs: 0, news: null, newsTs: 0 };
+
+function loadBriefingState() {
+  const defaults = {
+    city: 'Anápolis',
+    state: 'GO',
+    lat: -16.3285,
+    lon: -48.9534,
+    sleep: {
+      duration_label: '6h45',
+      hours: 6,
+      minutes: 45,
+      quality: 'Registrado no Vault',
+      updated_at: new Date().toISOString()
+    },
+    agenda_today: [],
+    sensitive_observations: [
+      {
+        id: 'obs_1',
+        title: 'Revisão de compromissos e finanças pendentes',
+        detail: 'Existem pendências de organização e lembretes pessoais registrados no Vault sob demanda.',
+        category: 'privado',
+        status: 'pending'
+      }
+    ]
+  };
+  try {
+    if (fs.existsSync(BRIEFING_STATE_PATH)) {
+      const parsed = JSON.parse(fs.readFileSync(BRIEFING_STATE_PATH, 'utf8'));
+      return { ...defaults, ...parsed, sleep: { ...defaults.sleep, ...(parsed.sleep || {}) } };
+    }
+  } catch (e) {}
+  return defaults;
+}
+
+function saveBriefingState(nextState) {
+  try {
+    fs.mkdirSync(path.dirname(BRIEFING_STATE_PATH), { recursive: true });
+    fs.writeFileSync(BRIEFING_STATE_PATH, JSON.stringify(nextState, null, 2), 'utf8');
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function decodeXmlEntities(str) {
+  return String(str || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/<[^>]+>/g, '')
+    .trim();
+}
+
+function weatherCodeToPt(code) {
+  const map = {
+    0: 'Céu limpo', 1: 'Predominantemente limpo', 2: 'Parcialmente nublado', 3: 'Nublado',
+    45: 'Neblina', 48: 'Nevoeiro', 51: 'Garoa leve', 53: 'Garoa moderada', 55: 'Garoa forte',
+    61: 'Chuva leve', 63: 'Chuva moderada', 65: 'Chuva forte', 80: 'Pancadas leves',
+    81: 'Pancadas moderadas', 82: 'Pancadas fortes', 95: 'Tempestade'
+  };
+  return map[Number(code)] || 'Tempo estável';
+}
+
+async function fetchLiveWeatherData(city, lat, lon) {
+  const now = Date.now();
+  if (_briefingCache.weather && (now - _briefingCache.weatherTs) < 5 * 60 * 1000 && _briefingCache.weather.city === city) {
+    return _briefingCache.weather;
+  }
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FSao_Paulo&forecast_days=2`;
+  const resp = await fetch(url, { headers: { 'User-Agent': 'JARVIS-OS/2.0' } });
+  const data = await resp.json();
+  const cur = data.current || {};
+  const daily = data.daily || {};
+  const hourly = data.hourly || {};
+  const nowHour = new Date().getHours();
+  const times = Array.isArray(hourly.time) ? hourly.time : [];
+  const temps = Array.isArray(hourly.temperature_2m) ? hourly.temperature_2m : [];
+  const probs = Array.isArray(hourly.precipitation_probability) ? hourly.precipitation_probability : [];
+  const codes = Array.isArray(hourly.weather_code) ? hourly.weather_code : [];
+
+  const nextHours = [];
+  for (let i = 0; i < times.length && nextHours.length < 4; i++) {
+    const hMatch = String(times[i]).match(/T(\d{2}):/);
+    const hr = hMatch ? parseInt(hMatch[1], 10) : -1;
+    if (i >= nowHour && (nextHours.length === 0 || (i - nowHour) % 3 === 0)) {
+      nextHours.push({
+        time: `${String(hr).padStart(2, '0')}:00`,
+        temp: temps[i] != null ? Math.round(temps[i]) : null,
+        rain_prob: probs[i] != null ? Math.round(probs[i]) : 0,
+        condition: weatherCodeToPt(codes[i])
+      });
+    }
+  }
+
+  const out = {
+    ok: true,
+    city,
+    temp: cur.temperature_2m != null ? Number(cur.temperature_2m.toFixed(1)) : 24.0,
+    humidity: cur.relative_humidity_2m != null ? Math.round(cur.relative_humidity_2m) : 60,
+    wind_kmh: cur.wind_speed_10m != null ? Math.round(cur.wind_speed_10m) : 8,
+    min: Array.isArray(daily.temperature_2m_min) && daily.temperature_2m_min[0] != null ? Number(daily.temperature_2m_min[0].toFixed(1)) : 18.0,
+    max: Array.isArray(daily.temperature_2m_max) && daily.temperature_2m_max[0] != null ? Number(daily.temperature_2m_max[0].toFixed(1)) : 29.0,
+    rain_prob: Array.isArray(daily.precipitation_probability_max) && daily.precipitation_probability_max[0] != null ? Math.round(daily.precipitation_probability_max[0]) : 5,
+    condition: weatherCodeToPt(cur.weather_code),
+    hourly: nextHours,
+    updated_at: new Date().toISOString()
+  };
+  _briefingCache.weather = out;
+  _briefingCache.weatherTs = now;
+  return out;
+}
+
+async function fetchRssCategory(rssUrl, category, limit = 4) {
+  try {
+    const resp = await fetch(rssUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) JARVIS-OS/2.0' } });
+    const xml = await resp.text();
+    const items = [];
+    const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
+    let m;
+    while ((m = itemRegex.exec(xml)) !== null && items.length < limit) {
+      const block = m[1];
+      const rawTitle = (block.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '';
+      const rawLink = (block.match(/<link>([\s\S]*?)<\/link>/i) || [])[1] || '';
+      const rawSource = (block.match(/<source[^>]*>([\s\S]*?)<\/source>/i) || [])[1] || '';
+      const rawPub = (block.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1] || '';
+      const imgMatch = block.match(/(?:url|src)=["'](https?:\/\/[^"']+\.(?:jpg|jpeg|png|webp)[^"']*)["']/i);
+      const fullTitle = decodeXmlEntities(rawTitle);
+      const parts = fullTitle.split(' - ');
+      const source = decodeXmlEntities(rawSource) || (parts.length > 1 ? parts.pop().trim() : 'Brasil');
+      const title = parts.join(' - ').trim() || fullTitle;
+      if (title) {
+        items.push({
+          category,
+          title,
+          source,
+          link: decodeXmlEntities(rawLink),
+          image: imgMatch ? imgMatch[1] : null,
+          published_at: decodeXmlEntities(rawPub)
+        });
+      }
+    }
+    return items;
+  } catch (e) {
+    return [];
+  }
+}
+
+async function fetchLiveNewsBundle() {
+  const now = Date.now();
+  if (_briefingCache.news && (now - _briefingCache.newsTs) < 10 * 60 * 1000) {
+    return _briefingCache.news;
+  }
+  const [geral, tecnologia, ia] = await Promise.all([
+    fetchRssCategory('https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419', 'geral', 5),
+    fetchRssCategory('https://news.google.com/rss/search?q=tecnologia+hardware+GPU+software&hl=pt-BR&gl=BR&ceid=BR:pt-419', 'tecnologia', 4),
+    fetchRssCategory('https://news.google.com/rss/search?q=%22intelig%C3%AAncia+artificial%22+OR+%22modelos+de+IA%22&hl=pt-BR&gl=BR&ceid=BR:pt-419', 'novos modelos de IA', 4)
+  ]);
+  const bundle = {
+    ok: true,
+    geral,
+    tecnologia,
+    ia,
+    all: [...tecnologia.slice(0, 2), ...ia.slice(0, 2), ...geral.slice(0, 4)],
+    updated_at: new Date().toISOString()
+  };
+  _briefingCache.news = bundle;
+  _briefingCache.newsTs = now;
+  return bundle;
+}
+
+function getRecentSystemUpdates() {
+  return new Promise((resolve) => {
+    exec('git log -n 3 --pretty=format:"%h|%s|%cr"', { cwd: ROOT_DIR, timeout: 4000 }, (err, stdout) => {
+      if (err || !stdout) {
+        return resolve({
+          count: 1,
+          headline: 'Voz • Olho de Deus • Reverse REA v7.0.0',
+          details: 'Módulo Reverse On-Demand, Pipeline Web CDP e Briefing Holográfico ativos.'
+        });
+      }
+      const lines = stdout.trim().split('\n').filter(Boolean).map((l) => {
+        const [hash, msg, rel] = l.split('|');
+        return { hash, msg: msg || '', when: rel || '' };
+      });
+      resolve({
+        count: lines.length,
+        headline: lines[0] ? lines[0].msg.slice(0, 72) : 'Atualização J.A.R.V.I.S. OS',
+        details: lines.map((l) => `${l.hash}: ${l.msg} (${l.when})`).join(' • '),
+        commits: lines
+      });
+    });
+  });
+}
+
+app.get('/api/briefing/weather', async (req, res) => {
+  try {
+    const st = loadBriefingState();
+    const city = String(req.query.city || st.city || 'Anápolis');
+    const lat = req.query.lat ? parseFloat(req.query.lat) : st.lat;
+    const lon = req.query.lon ? parseFloat(req.query.lon) : st.lon;
+    const weather = await fetchLiveWeatherData(city, lat, lon);
+    return res.json(weather);
+  } catch (e) {
+    return res.json({ ok: false, city: 'Anápolis', temp: 24.0, min: 18.0, max: 29.0, humidity: 60, wind_kmh: 8, rain_prob: 5, condition: 'Tempo estável', hourly: [] });
+  }
+});
+
+app.get('/api/briefing/news', async (req, res) => {
+  try {
+    const news = await fetchLiveNewsBundle();
+    return res.json(news);
+  } catch (e) {
+    return res.json({ ok: false, geral: [], tecnologia: [], ia: [], all: [] });
+  }
+});
+
+app.get('/api/briefing/full', async (req, res) => {
+  const st = loadBriefingState();
+  const [weather, news, sysUpdate, obsRes] = await Promise.all([
+    fetchLiveWeatherData(st.city || 'Anápolis', st.lat || -16.3285, st.lon || -48.9534).catch(() => ({
+      ok: false, city: st.city || 'Anápolis', temp: 24.0, min: 18.0, max: 29.0, humidity: 60, wind_kmh: 8, rain_prob: 5, condition: 'Estável', hourly: []
+    })),
+    fetchLiveNewsBundle().catch(() => ({ ok: false, geral: [], tecnologia: [], ia: [], all: [] })),
+    getRecentSystemUpdates(),
+    invokeJarvisCoreBridge('observability', {}).catch(() => ({ status: 'error' }))
+  ]);
+
+  const inboxData = (obsRes && obsRes.data && obsRes.data.inbox) || {};
+  const actionCount = Number(inboxData.action_pending_count || 0);
+  const unreadCount = Number(inboxData.unread_count || 0);
+  const inboxItems = Array.isArray(inboxData.action_items) ? inboxData.action_items : [];
+  const hour = new Date().getHours();
+  const greeting = hour < 5 ? 'Boa madrugada' : (hour < 12 ? 'Bom dia' : (hour < 18 ? 'Boa tarde' : 'Boa noite'));
+
+  return res.json({
+    ok: true,
+    timestamp: new Date().toISOString(),
+    greeting,
+    sleep: st.sleep,
+    system_update: sysUpdate,
+    weather,
+    agenda: {
+      items: Array.isArray(st.agenda_today) ? st.agenda_today : [],
+      free: !Array.isArray(st.agenda_today) || st.agenda_today.length === 0
+    },
+    emails: {
+      total_received: actionCount + unreadCount,
+      action_required: actionCount,
+      items: inboxItems.slice(0, 5)
+    },
+    news: {
+      tecnologia: (news.tecnologia && news.tecnologia[0]) || (news.all && news.all[0]) || null,
+      ia: (news.ia && news.ia[0]) || (news.all && news.all[1]) || null,
+      geral: (news.geral && news.geral[0]) || null,
+      all: news.all || []
+    },
+    sensitive_observations: {
+      count: Array.isArray(st.sensitive_observations) ? st.sensitive_observations.length : 0,
+      items: Array.isArray(st.sensitive_observations) ? st.sensitive_observations : []
+    }
+  });
+});
+
+app.post('/api/briefing/state', express.json(), (req, res) => {
+  const current = loadBriefingState();
+  const body = req.body || {};
+  if (body.sleep && typeof body.sleep === 'object') {
+    current.sleep = { ...current.sleep, ...body.sleep, updated_at: new Date().toISOString() };
+  }
+  if (Array.isArray(body.agenda_today)) {
+    current.agenda_today = body.agenda_today;
+  }
+  if (Array.isArray(body.sensitive_observations)) {
+    current.sensitive_observations = body.sensitive_observations;
+  }
+  if (body.city) current.city = String(body.city);
+  const saved = saveBriefingState(current);
+  return res.json({ ok: saved, state: current });
+});
+
 function getLocalIpAddress() {
   try {
     const interfaces = os.networkInterfaces();
@@ -2265,8 +4198,9 @@ function getLocalIpAddress() {
   return 'localhost';
 }
 
-// Start Server listening on 0.0.0.0 (Accessible across local Wi-Fi / Smartphone)
-server.listen(PORT, '0.0.0.0', () => {
+// Start Server listening on BIND_HOST (default 0.0.0.0 for LAN/Mobile; set HOST=127.0.0.1 for local-only preview)
+const BIND_HOST = process.env.HOST || '0.0.0.0';
+server.listen(PORT, BIND_HOST, () => {
   const localIp = getLocalIpAddress();
   console.log('================================================================');
   console.log(` RAFAEL OS // DAEMON SERVER ONLINE [PORT ${PORT}]`);

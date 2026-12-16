@@ -1,20 +1,25 @@
-﻿{
+{
   "mcpServers": {
     "playwright": {
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"]
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--browser",
+        "msedge",
+        "--caps",
+        "vision,pdf"
+      ]
     },
-    "figma": {
-      "command": "npx",
-      "args": ["-y", "figma-developer-mcp", "--stdio"]
-    },
-    "octopus": {
-      "command": "npx",
-      "args": ["-y", "claude-octopus@latest"]
+    "figma-remote": {
+      "type": "http",
+      "url": "https://mcp.figma.com/mcp"
     },
     "rea": {
       "command": "rea",
-      "args": ["mcp"]
+      "args": [
+        "mcp"
+      ]
     }
   }
 }

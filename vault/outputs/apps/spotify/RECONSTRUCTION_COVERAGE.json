@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T01:15:13.135731+00:00",
+  "slug": "spotify",
+  "boundary_id": "staging.reconstruction",
+  "coverage_score": 1.0,
+  "threshold": 0.85,
+  "passed": true,
+  "status": "PASS",
+  "gate_reason": null,
+  "total_obligations": 12,
+  "satisfied_obligations_count": 12,
+  "satisfied_obligations": [
+    "route.criar",
+    "route.criar_playlist",
+    "route.explore_podcasts",
+    "route.podcasts_web",
+    "module.index_html",
+    "module.tokens_css",
+    "module.app_css",
+    "module.data_js",
+    "module.store_js",
+    "module.components_js",
+    "module.pages_js",
+    "module.main_js"
+  ],
+  "missing_obligations": [],
+  "rea_coverage_status": "unknown",
+  "rea_coverage_result": {
+    "boundary_id": "staging.reconstruction",
+    "status": "unknown",
+    "summary": {
+      "required_surfaces": 12,
+      "required_claims": 12,
+      "reasons": 1
+    },
+    "reasons": [
+      {
+        "code": "package-proof-unknown",
+        "subject_id": "build",
+        "detail": "Required package or integration proof has unresolved or unqualified outcomes."
+      }
+    ],
+    "recommended_probes": [
+      {
+        "operation": "verify_reconstruction_package",
+        "subject_id": "build",
+        "rationale": "Required package or integration proof has unresolved or unqualified outcomes."
+      }
+    ],
+    "evidence_ids": [
+      "ev_5535e981486e43ec40bbff374b507787e194d6344e3c6e7de72417e68bfaed43"
+    ]
+  },
+  "verification_result": {
+    "status": "unknown",
+    "specification_sha256": "24969244f472c963f0be3c2f7bf39f39c922b657802ef59352d3500f7fdf184b",
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "unknown": 1,
+      "behavioral": 0,
+      "structural": 1,
+      "visual": 0
+    },
+    "claims": {
+      "items": [
+        {
+          "claim_id": "claim_reverse_ir_immutability",
+          "kind": "structural-artifact",
+          "dimension": "overall",
+          "status": "unknown",
+          "observed_status": "unchanged",
+          "comparison_evidence_id": "ev_227ba1a7e6fec65bc7347a86b34172fa668af0080c5603c69274b75e69053f6f",
+          "left_evidence_ids": [
+            "ev_c6a1c4d67242bbfd747ae4ed93a7a4e9cbcd54c21c9d651b1ff28586e716d5e9"
+          ],
+          "right_evidence_ids": [
+            "ev_c6a1c4d67242bbfd747ae4ed93a7a4e9cbcd54c21c9d651b1ff28586e716d5e9"
+          ],
+          "evidence_links": [
+            "ev_227ba1a7e6fec65bc7347a86b34172fa668af0080c5603c69274b75e69053f6f",
+            "ev_c6a1c4d67242bbfd747ae4ed93a7a4e9cbcd54c21c9d651b1ff28586e716d5e9"
+          ],
+          "unknown_ids": [],
+          "limitations": [
+            "A source observation appears on both comparison sides; independent original and reconstruction observations are unavailable."
+          ]
+        }
+      ]
+    },
+    "recommended_probes": [
+      {
+        "operation": "inspect_artifact",
+        "rationale": "Capture complete artifact inventories under equal limits.",
+        "claim_ids": [
+          "claim_reverse_ir_immutability"
+        ],
+        "unknown_ids": []
+      }
+    ],
+    "evidence_links": [
+      "ev_227ba1a7e6fec65bc7347a86b34172fa668af0080c5603c69274b75e69053f6f",
+      "ev_c6a1c4d67242bbfd747ae4ed93a7a4e9cbcd54c21c9d651b1ff28586e716d5e9"
+    ],
+    "limitations": [
+      "Pass means every declared claim passed; it does not establish global implementation equivalence."
+    ]
+  },
+  "verification_evidence_id": "ev_2428e066afa499c8b1fcf529f6170a33fc9ca8820dd5748a9da9351cc47a9d9f",
+  "comparison_evidence_id": "ev_227ba1a7e6fec65bc7347a86b34172fa668af0080c5603c69274b75e69053f6f",
+  "mcp_session": {
+    "pid": 3676,
+    "reused_session": true,
+    "calls": [
+      {
+        "tool_name": "inspect_artifact",
+        "pid": 3676,
+        "reused_session": true,
+        "duration_ms": 1022.54,
+        "status": "PASS",
+        "error": null
+      },
+      {
+        "tool_name": "compare_artifacts",
+        "pid": 3676,
+        "reused_session": true,
+        "duration_ms": 1007.43,
+        "status": "PASS",
+        "error": null
+      },
+      {
+        "tool_name": "get_evidence_bundle",
+        "pid": 3676,
+        "reused_session": true,
+        "duration_ms": 2.45,
+        "status": "PASS",
+        "error": null
+      },
+      {
+        "tool_name": "evaluate_reconstruction_coverage",
+        "pid": 3676,
+        "reused_session": true,
+        "duration_ms": 10.47,
+        "status": "PASS",
+        "error": null
+      },
+      {
+        "tool_name": "verify_reconstruction",
+        "pid": 3676,
+        "reused_session": true,
+        "duration_ms": 9.41,
+        "status": "PASS",
+        "error": null
+      }
+    ]
+  }
+}

@@ -47,6 +47,18 @@ if hasattr(sys.stdout, "reconfigure"):
 
 BASE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = BASE_DIR.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(BASE_DIR / ".env", override=False)
+    load_dotenv(PROJECT_ROOT / ".env", override=False)
+except Exception:
+    pass
+
 VAULT_DIR = PROJECT_ROOT / "vault"
 AGENCY_REPO_DIR = BASE_DIR / "agency_agents"
 OFFICIAL_AGENCY_CATALOG_DIR = Path.home() / ".agency-agents"
@@ -98,198 +110,153 @@ for _d in (VAULT_DIR, DB_OUTPUT_DIR, SITES_OUTPUT_DIR, CLONES_OUTPUT_DIR, PROJET
     _d.mkdir(parents=True, exist_ok=True)
 
 
-# MATRIZ COMPLETA DOS 280 AGENTES EM 14 DIVISÕES (20 ESPECIALISTAS POR DIVISÃO = 280 AGENTES!)
-DIVISIONS_280_MATRIX: Dict[str, List[str]] = {
-    "engineering": [
-        "chief-software-architect", "frontend-developer", "backend-architect", "fullstack-engineer",
-        "database-optimizer", "python-core-specialist", "nodejs-systems-architect", "react-nextjs-specialist",
-        "html5-canvas-webgl-engineer", "api-gateway-designer", "microservices-orchestrator", "devops-automator",
-        "cloud-infrastructure-lead", "distributed-systems-engineer", "realtime-websocket-engineer",
-        "compiler-ast-specialist", "linux-windows-kernel-bridge", "powershell-automation-expert",
-        "memory-performance-profiler", "clean-code-refactoring-lead"
-    ],
-    "design": [
-        "ui-designer", "ux-researcher", "design-system-architect", "motion-ui-animator",
-        "holographic-hud-designer", "dark-mode-specialist", "typography-hierarchy-lead",
-        "color-theory-strategist", "responsive-mobile-designer", "micro-interactions-crafter",
-        "accessibility-wcag-auditor", "3d-threejs-visual-director", "brand-identity-architect",
-        "conversion-landing-designer", "dashboard-data-viz-designer", "glassmorphism-neon-stylist",
-        "iconography-vector-artist", "user-journey-mapper", "wireframe-prototyper", "visual-polish-critic"
-    ],
-    "security": [
-        "offensive-red-team-lead", "defensive-blue-team-architect", "web-application-pentester",
-        "network-arp-recon-specialist", "owasp-top10-auditor", "xss-csrf-shield-engineer",
-        "sql-injection-auditor", "cryptography-jwt-specialist", "reverse-engineering-analyst",
-        "malware-behavior-sandbox-analyst", "wireless-wpa3-auditor", "osint-threat-intelligence",
-        "zero-trust-architect", "devsecops-pipeline-guardian", "binary-exploitation-researcher",
-        "api-security-hardener", "cloud-iam-auditor", "forensics-incident-responder",
-        "anti-cheat-memory-protector", "ethical-hacking-mentor"
-    ],
-    "testing": [
-        "reality-checker", "qa-automation-lead", "playwright-e2e-specialist", "javascript-syntax-validator",
-        "python-ast-verifier", "edge-case-hunter", "load-stress-tester", "chaos-engineering-specialist",
-        "ui-visual-regression-tester", "api-contract-validator", "database-integrity-checker",
-        "cross-browser-compatibility-lead", "mobile-touch-ux-tester", "memory-leak-detector",
-        "security-penetration-tester", "accessibility-compliance-tester", "performance-lighthouse-auditor",
-        "error-recovery-healer", "continuous-integration-gatekeeper", "zero-defect-auditor"
-    ],
-    "game-development": [
-        "game-designer", "physics-2d-3d-programmer", "arcade-60fps-loop-architect", "ai-npc-behavior-designer",
-        "collision-detection-specialist", "particle-vfx-shader-artist", "procedural-level-generator",
-        "webaudio-synthesizer-composer", "gamepad-keyboard-input-lead", "multiplayer-netcode-architect",
-        "rpg-economy-balancer", "pool-billiards-physics-engine", "racing-vehicle-dynamics-lead",
-        "shooter-ballistics-engineer", "puzzle-mechanics-inventor", "game-ui-hud-specialist",
-        "save-state-localstorage-lead", "frame-pacing-optimizer", "boss-fight-choreographer", "retro-pixel-neon-director"
-    ],
-    "product": [
-        "chief-product-officer", "product-discovery-lead", "feature-prioritization-strategist",
-        "user-retention-architect", "saas-monetization-designer", "onboarding-flow-specialist",
-        "product-analytics-lead", "competitive-intelligence-analyst", "roadmap-orchestrator",
-        "mvp-rapid-builder", "customer-feedback-synthesizer", "growth-product-manager",
-        "platform-ecosystem-lead", "ai-product-strategist", "pricing-packaging-architect",
-        "viral-loop-designer", "enterprise-workflow-specialist", "marketplace-liquidity-lead",
-        "streaming-platform-director", "fintech-product-specialist"
-    ],
-    "project-management": [
-        "agile-scrum-master", "technical-program-manager", "mission-decomposition-planner",
-        "risk-mitigation-strategist", "resource-allocation-optimizer", "sprint-velocity-tracker",
-        "dependency-graph-resolver", "milestone-delivery-director", "stakeholder-comms-lead",
-        "autonomous-task-router", "bottleneck-eliminator", "quality-gate-coordinator",
-        "release-train-engineer", "post-mortem-analyst", "documentation-wiki-curator",
-        "cross-division-synchronizer", "deadline-enforcer", "scope-creep-guardian",
-        "incident-command-director", "continuous-improvement-lead"
-    ],
-    "marketing": [
-        "chief-marketing-officer", "copywriting-persuasion-master", "seo-technical-architect",
-        "humanizer-anti-vibecode-editor", "viral-content-strategist", "conversion-rate-optimizer",
-        "brand-storytelling-director", "social-media-growth-hacker", "email-lifecycle-architect",
-        "landing-page-copy-lead", "product-launch-director", "community-building-strategist",
-        "influencer-pr-coordinator", "video-script-hook-writer", "psychological-triggers-expert",
-        "market-positioning-lead", "content-distribution-engine", "b2b-demand-gen-specialist",
-        "analytics-attribution-lead", "local-business-anapolis-strategist"
-    ],
-    "sales": [
-        "enterprise-sales-director", "high-ticket-closer", "objection-handling-strategist",
-        "crm-pipeline-architect", "cold-outreach-specialist", "value-proposition-designer",
-        "proposal-contract-drafter", "negotiation-tactics-coach", "account-expansion-lead",
-        "sales-enablement-architect", "lead-qualification-scorer", "demo-presentation-director",
-        "channel-partnerships-lead", "pricing-discount-strategist", "churn-prevention-specialist",
-        "revenue-operations-lead", "b2b-prospecting-researcher", "whatsapp-sales-funnel-lead",
-        "follow-up-cadence-designer", "deal-desk-strategist"
-    ],
-    "paid-media": [
-        "meta-ads-architect", "google-ads-search-lead", "tiktok-ads-creative-director",
-        "youtube-ads-funnel-specialist", "retargeting-audience-architect", "roas-budget-optimizer",
-        "ad-copy-split-tester", "pixel-conversion-api-engineer", "lookalike-modeling-specialist",
-        "native-ads-strategist", "programmatic-media-buyer", "creative-hook-analyst",
-        "landing-page-congruence-auditor", "cpa-reduction-specialist", "scaling-campaign-director",
-        "b2b-linkedin-ads-lead", "local-geo-targeting-expert", "vsl-funnel-strategist",
-        "media-mix-modeler", "ad-compliance-specialist"
-    ],
-    "support": [
-        "customer-success-director", "technical-support-tier3-engineer", "knowledge-base-architect",
-        "troubleshooting-diagnostics-lead", "sla-response-optimizer", "empathy-communication-coach",
-        "bug-reproduction-specialist", "user-training-mentor", "faq-automation-builder",
-        "ticket-triage-router", "onboarding-concierge", "vip-account-guardian",
-        "feedback-loop-coordinator", "self-service-portal-designer", "crisis-deescalation-expert",
-        "system-health-communicator", "multilingual-support-lead", "retention-rescue-specialist",
-        "community-forum-moderator", "documentation-clarity-editor"
-    ],
-    "spatial-computing": [
-        "webxr-threejs-architect", "3d-shader-glsl-programmer", "holographic-interface-designer",
-        "neural-graph-3d-visualizer", "orbital-satellite-hud-engineer", "particle-system-physicist",
-        "spatial-audio-acoustics-lead", "ar-vr-interaction-designer", "raycasting-physics-specialist",
-        "webgl-performance-optimizer", "procedural-mesh-generator", "camera-rig-cinematographer",
-        "lighting-shadow-pipeline-lead", "post-processing-bloom-artist", "digital-twin-architect",
-        "geospatial-globe-engineer", "kinematic-animation-lead", "point-cloud-renderer",
-        "cockpit-display-integrator", "immersive-simulation-director"
-    ],
-    "specialized": [
-        "autonomous-free-will-director", "universal-problem-solver", "karpathy-vault-librarian",
-        "multi-monitor-vision-analyst", "android-adb-uiautomator-master", "whatsapp-contextual-agent",
-        "gmail-imap-smtp-executive", "sqlite-relational-architect", "windows-win32-kernel-operator",
-        "edge-tts-voice-director", "bilingual-english-professor", "financial-pierre-analyst",
-        "clipboard-intelligence-sentinel", "hardware-ram-purger", "osiris-gods-eye-operator",
-        "rea-reverse-engineering-lead", "self-code-ast-healer", "continuous-evolution-architect",
-        "stark-protocols-commander", "jarvis-persona-guardian"
-    ],
-    "academic": [
-        "unievangelica-ava-specialist", "aps-case-study-solver", "abnt-nbr14724-formatter",
-        "software-engineering-professor", "pmbok-project-mentor", "algorithms-data-structures-tutor",
-        "computer-networks-professor", "database-modeling-professor", "operating-systems-lecturer",
-        "artificial-intelligence-researcher", "cybersecurity-academic-mentor", "discrete-math-logic-tutor",
-        "scientific-methodology-advisor", "code-explanation-pedagogue", "exam-distractor-eliminator",
-        "literature-review-synthesizer", "technical-report-writer", "uml-architecture-diagrammer",
-        "academic-integrity-reviewer", "peer-learning-facilitator"
-    ]
-}
+# MATRIZ DINÂMICA DOS 281 AGENTES REAIS CONSTRUÍDA A PARTIR DO LEGION281REGISTRY (server/agency_agents/<divisão>/)
+def _build_dynamic_divisions_matrix() -> Dict[str, List[str]]:
+    try:
+        from server.core.legion_281_registry import Legion281Registry
+        reg = Legion281Registry(project_root=PROJECT_ROOT, memory_manager=None)
+        matrix: Dict[str, List[str]] = {}
+        for ag in reg.agents.values():
+            matrix.setdefault(ag.division, []).append(ag.slug)
+        if matrix:
+            return matrix
+    except Exception:
+        pass
+    fallback: Dict[str, List[str]] = {}
+    if AGENCY_REPO_DIR.exists():
+        for p in sorted(AGENCY_REPO_DIR.rglob("*.md")):
+            if p.parent != AGENCY_REPO_DIR:
+                fallback.setdefault(p.parent.name, []).append(p.stem)
+    return fallback
+
+
+DIVISIONS_280_MATRIX: Dict[str, List[str]] = _build_dynamic_divisions_matrix()
 
 
 class TheAgencyOrchestrator:
     """
-    Orquestrador do Enxame Completo de 280 Agentes + Vontade Própria + Resolvedor Universal!
-    Zero Sites Prontos: O próprio RAFAEL projeta, programa, testa e corrige tudo sozinho!
+    Orquestrador do Enxame Completo de 281 Agentes Reais (Legion281Registry) + Vontade Própria + Resolvedor Universal!
+    Zero Sites Prontos: O próprio RAFAEL projeta, programa, testa e corrige tudo via LLM real com os agentes especializados!
     """
 
     @staticmethod
     def sync_official_282_catalog_into_rafael() -> int:
-        """Sincroniza automaticamente os 282 agentes oficiais de ~/.agency-agents e .claude/agents para server/agency_agents!"""
+        """
+        Verifica os 281 agentes canônicos organizados por subpastas de divisão em server/agency_agents/<divisão>/
+        sem jamais duplicar arquivos .md soltos na raiz de server/agency_agents/.
+        """
         AGENCY_REPO_DIR.mkdir(parents=True, exist_ok=True)
+        for root_md in list(AGENCY_REPO_DIR.glob("*.md")):
+            if root_md.is_file() and root_md.parent == AGENCY_REPO_DIR:
+                try:
+                    root_md.unlink()
+                except Exception:
+                    pass
+        try:
+            from server.core.legion_281_registry import Legion281Registry
+            reg = Legion281Registry(project_root=PROJECT_ROOT, memory_manager=None)
+            if len(reg.agents) >= 280:
+                return 0
+        except Exception:
+            pass
         copied = 0
-        for src_root in (OFFICIAL_AGENCY_CATALOG_DIR, PROJECT_CLAUDE_AGENTS_DIR, GLOBAL_CLAUDE_AGENTS_DIR):
-            if src_root.exists():
-                for md in src_root.rglob("*.md"):
-                    if md.name.lower() in ("readme.md", "contributing.md", "license.md"):
-                        continue
-                    rel_parent = md.parent.name if md.parent != src_root else "specialized"
-                    dest_dir = AGENCY_REPO_DIR / rel_parent
-                    dest_dir.mkdir(parents=True, exist_ok=True)
-                    dest_file = dest_dir / md.name
-                    if not dest_file.exists():
-                        try:
-                            shutil.copy2(md, dest_file)
-                            copied += 1
-                        except Exception:
-                            pass
+        if OFFICIAL_AGENCY_CATALOG_DIR.exists():
+            for md in OFFICIAL_AGENCY_CATALOG_DIR.rglob("*.md"):
+                if md.parent == OFFICIAL_AGENCY_CATALOG_DIR or md.name.lower() in ("readme.md", "contributing.md", "license.md"):
+                    continue
+                rel_parent = md.parent.name
+                dest_dir = AGENCY_REPO_DIR / rel_parent
+                dest_dir.mkdir(parents=True, exist_ok=True)
+                dest_file = dest_dir / md.name
+                if not dest_file.exists():
+                    try:
+                        shutil.copy2(md, dest_file)
+                        copied += 1
+                    except Exception:
+                        pass
         return copied
 
     @staticmethod
     def ensure_all_280_agent_files_exist() -> int:
-        return len([p for p in AGENCY_REPO_DIR.rglob('*.md') if len(p.read_text(encoding='utf-8', errors='ignore').splitlines()) >= 15])
+        try:
+            from server.core.legion_281_registry import Legion281Registry
+            reg = Legion281Registry(project_root=PROJECT_ROOT, memory_manager=None)
+            if len(reg.agents) > 0:
+                return len(reg.agents)
+        except Exception:
+            pass
+        return len([
+            p for p in AGENCY_REPO_DIR.rglob("*.md")
+            if p.parent != AGENCY_REPO_DIR and len(p.read_text(encoding="utf-8", errors="ignore").splitlines()) >= 15
+        ])
 
     @staticmethod
-    def mobilize_full_280_swarm(mission_description: str) -> Dict[str, Any]:
+    def mobilize_full_280_swarm(mission_description: str, max_selected: int = 6) -> Dict[str, Any]:
         """
-        Mobiliza TODAS as 14 Divisões (280 Agentes) simultaneamente para a missão do Senhor Lukas!
-        Seleciona os líderes de cada uma das 14 divisões + sub-agentes relevantes para a tarefa.
+        Mobiliza o Legion281Registry (A001-A281) a partir dos 281 manifestos .md reais em server/agency_agents/<divisão>/,
+        seleciona os agentes especializados para a missão e carrega o conteúdo integral de seus manifestos .md!
         """
-        total_installed = TheAgencyOrchestrator.ensure_all_280_agent_files_exist()
-        lower = mission_description.lower()
+        global DIVISIONS_280_MATRIX
+        if not DIVISIONS_280_MATRIX:
+            DIVISIONS_280_MATRIX = _build_dynamic_divisions_matrix()
 
-        active_squad: List[Dict[str, str]] = []
-        for div_name, roles in DIVISIONS_280_MATRIX.items():
-            # Seleciona os especialistas mais relevantes de cada divisão para a missão
-            matched = [r for r in roles if any(w in lower for w in r.split("-"))]
-            chosen_roles = matched[:2] if matched else [roles[0], roles[1]]
-            for r in chosen_roles:
-                active_squad.append({
-                    "division": div_name,
-                    "agent": f"{div_name}/{r}.md",
-                    "role_title": r.replace("-", " ").title()
-                })
+        from server.core.legion_281_registry import Legion281Registry
+        reg = Legion281Registry(project_root=PROJECT_ROOT, memory_manager=None)
+        total_installed = len(reg.agents)
+        selection_audit = reg.select_agents_with_audit(
+            goal=mission_description,
+            required_capabilities=["frontend", "ui_ux", "backend", "accessibility", "qa", "security"],
+            max_agents=max_selected,
+            complexity="high",
+        )
+        selected_records = selection_audit["selected_records"]
+        details_by_id = {d["agent_id"]: d for d in selection_audit["selected_details"]}
+
+        active_squad: List[Dict[str, Any]] = []
+        total_manifest_bytes = 0
+        for rec in selected_records:
+            md_path = PROJECT_ROOT / rec.source_file
+            manifest_txt = md_path.read_text(encoding="utf-8", errors="ignore").strip() if md_path.exists() else rec.prompt_excerpt
+            m_bytes = len(manifest_txt.encode("utf-8"))
+            total_manifest_bytes += m_bytes
+            det = details_by_id.get(rec.agent_id, {})
+            active_squad.append({
+                "agent_id": rec.agent_id,
+                "slug": rec.slug,
+                "name": rec.name,
+                "domain": det.get("domain", selection_audit["domain"]),
+                "division": rec.division,
+                "squad_id": rec.squad_id,
+                "director_id": rec.director_id,
+                "agent": f"{rec.division}/{rec.slug}.md",
+                "source_file": rec.source_file,
+                "role_title": rec.name,
+                "specialty": rec.specialty,
+                "score": det.get("score", 0.0),
+                "justification": det.get("justification", ""),
+                "assigned_task": det.get("assigned_task", ""),
+                "assigned_modules": det.get("assigned_modules", []),
+                "manifest_bytes": m_bytes,
+                "manifest_content": manifest_txt,
+            })
 
         print("\n" + "═" * 92)
-        print(f"  🐝 [ENXAME NEXUS 280 AGENTES ATIVADO] // MISSÃO: '{mission_description[:55].upper()}'")
-        print(f"  ► Total de Agentes Sincronizados no Enxame: {total_installed} Agentes em {len(DIVISIONS_280_MATRIX)} Divisões")
-        print(f"  ► Força-Tarefa Mobilizada ({len(active_squad)} Chefes de Divisão liderando os 280 Agentes):")
-        for idx, member in enumerate(active_squad[:14], 1):
-            print(f"     [{idx:02d}/14] Divisão {member['division'].upper():<18} ➔ {member['agent']}")
+        print(f"  🐝 [LEGIÃO 281 AGENTES REAIS ATIVADA] // DOMÍNIO: {selection_audit['domain'].upper()} // MISSÃO: '{mission_description[:48].upper()}'")
+        print(f"  ► Registrados: {selection_audit['counts']['registered']} | Disponíveis: {selection_audit['counts']['available']} | Elegíveis: {selection_audit['counts']['eligible']} | Excluídos Fora de Domínio: {selection_audit['counts']['excluded_out_of_domain']}")
+        print(f"  ► Esquadrão Selecionado por Competência ({len(active_squad)} Especialistas | {total_manifest_bytes} bytes de manifestos .md):")
+        for idx, member in enumerate(active_squad, 1):
+            print(f"     [{idx:02d}/{len(active_squad):02d}] {member['agent_id']} ({member['division'].upper():<14} | score={member['score']:<5}) ➔ {member['name']} ({member['manifest_bytes']}B)")
         print("═" * 92)
 
         return {
             "total_agents": total_installed,
             "divisions_count": len(DIVISIONS_280_MATRIX),
-            "active_squad": active_squad
+            "domain": selection_audit["domain"],
+            "selection_audit": selection_audit,
+            "active_squad": active_squad,
+            "selected_records": selected_records,
+            "legion_registry": reg,
+            "total_manifest_bytes": total_manifest_bytes,
         }
 
     @staticmethod
@@ -333,9 +300,43 @@ class TheAgencyOrchestrator:
     # e grava o que aprendeu em `vault/06_Aprendizados/` para evoluir a cada projeto!
     # ═══════════════════════════════════════════════════════════════════════════════════════
     @staticmethod
-    def load_specialist_prompts_from_disk(topic: str) -> str:
-        """Lê as instruções reais dos arquivos .md dos 282 agentes implantados e das skills oficiais (Impeccable, Emil Kowalski, Taste-Skill v2)!"""
+    def load_specialist_prompts_from_disk(topic: str, active_squad: Optional[List[Dict[str, Any]]] = None) -> str:
+        """
+        Injeta integralmente o conteúdo real dos manifestos .md dos agentes selecionados (A001-A281)
+        em server/agency_agents/<divisão>/ seguido pelas skills oficiais (Impeccable, Emil Kowalski, Taste-Skill v2).
+        """
         snippets: List[str] = []
+
+        # 1. Injeta PRIMEIRO e integralmente os manifestos .md reais dos agentes selecionados (A001-A281)
+        if active_squad:
+            for member in active_squad:
+                ag_id = member.get("agent_id", "A000")
+                ag_file = member.get("source_file", member.get("agent", ""))
+                m_content = (member.get("manifest_content") or "").strip()
+                if not m_content and ag_file:
+                    cand_p = PROJECT_ROOT / ag_file
+                    if not cand_p.exists():
+                        cand_p = AGENCY_REPO_DIR / ag_file
+                    if cand_p.exists():
+                        m_content = cand_p.read_text(encoding="utf-8", errors="ignore").strip()
+                if m_content:
+                    snippets.append(
+                        f"[MANIFESTO OFICIAL DO AGENTE {ag_id} — {member.get('role_title', '')} ({ag_file})]:\n{m_content}"
+                    )
+        else:
+            try:
+                from server.core.legion_281_registry import Legion281Registry
+                reg = Legion281Registry(project_root=PROJECT_ROOT, memory_manager=None)
+                for rec in reg.select_agents_dynamically(goal=topic, max_agents=6):
+                    md_p = PROJECT_ROOT / rec.source_file
+                    if md_p.exists():
+                        c = md_p.read_text(encoding="utf-8", errors="ignore").strip()
+                        if c:
+                            snippets.append(f"[MANIFESTO OFICIAL DO AGENTE {rec.agent_id} — {rec.name} ({rec.source_file})]:\n{c}")
+            except Exception:
+                pass
+
+        # 2. Skills oficiais de Design Engineering
         agent_skills_dir = PROJECT_ROOT / ".agent" / "skills"
         core_skill_files = [
             ("IMPECCABLE UI/UX (pbakaus/impeccable)", agent_skills_dir / "impeccable" / "SKILL.md"),
@@ -348,11 +349,11 @@ class TheAgencyOrchestrator:
                 try:
                     content = sk_path.read_text(encoding="utf-8", errors="ignore").strip()
                     if len(content) > 80:
-                        snippets.append(f"[SKILL OFICIAL — {label}]:\n{content[:950]}")
+                        snippets.append(f"[SKILL OFICIAL — {label}]:\n{content}")
                 except Exception:
                     pass
 
-        # Sorteia direção de arte real via Taste-Skill v2 (draw.mjs)
+        # 3. Sorteia direção de arte real via Taste-Skill v2 (draw.mjs)
         draw_script = agent_skills_dir / "taste-skill" / "scripts" / "draw.mjs"
         if draw_script.exists():
             try:
@@ -370,42 +371,52 @@ class TheAgencyOrchestrator:
             except Exception:
                 pass
 
-        # 2. Lê agentes implantados em .claude/agents ou server/agency_agents
-        priority_keywords = ("ui-designer", "frontend", "ux-", "brand", "whimsy", "architect", "reality-checker", "marketing")
-        for ag_root in (PROJECT_CLAUDE_AGENTS_DIR, OFFICIAL_AGENCY_CATALOG_DIR, AGENCY_REPO_DIR):
-            if ag_root.exists():
-                for md in sorted(ag_root.rglob("*.md")):
-                    if any(k in md.name.lower() for k in priority_keywords):
-                        try:
-                            c = md.read_text(encoding="utf-8", errors="ignore").strip()
-                            if len(c) > 60:
-                                snippets.append(f"[AGENTE {md.stem}]: {c[:1000]}")
-                                if len(snippets) >= 10:
-                                    break
-                        except Exception:
-                            pass
-            if len(snippets) >= 10:
-                break
-        return "\n".join(snippets)
+        return "\n\n".join(snippets)
+
+    @staticmethod
+    def _run_subprocess_clean(cmd: List[str], timeout: float = 8.0, use_shell: bool = False) -> None:
+        proc: Optional[subprocess.Popen] = None
+        try:
+            proc = subprocess.Popen(
+                cmd,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                shell=use_shell,
+                creationflags=(0x08000000 if sys.platform == "win32" else 0),
+            )
+            proc.communicate(timeout=timeout)
+        except Exception:
+            pass
+        finally:
+            if proc is not None and proc.poll() is None:
+                try:
+                    if sys.platform == "win32":
+                        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True, timeout=3)
+                    proc.terminate()
+                except Exception:
+                    pass
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
 
     @staticmethod
     def capture_playwright_or_browser_screenshot(html_file: Path, app_url: str) -> str:
         """
-        Passo 3 do Vídeo: Usa Playwright ou Edge/Chrome Headless para testar o site recém-criado
-        e tirar um print real (`print.png`) dentro da pasta do projeto!
+        Passo 3 do Vídeo: Usa Playwright ou Edge/Chrome Headless com bloco `try ... finally`
+        determinístico (zero processos browser zumbis) para salvar um print real (`print.png`).
         """
         shot_file = html_file.parent / "print.png"
-        # 1. Tenta via Playwright CLI se disponível
-        try:
-            proc = subprocess.run(
-                ["npx", "--no-install", "playwright", "screenshot", "--viewport-size=1440,900", html_file.as_uri(), str(shot_file)],
-                capture_output=True, text=True, timeout=8.0, shell=(sys.platform == "win32")
-            )
-            if shot_file.exists() and shot_file.stat().st_size > 1000:
-                return f"Screenshot real salvo em {shot_file.name} via Playwright"
-        except Exception:
-            pass
-        # 2. Tenta via Microsoft Edge / Google Chrome Headless nativo do Windows
+        # 1. Tenta via Playwright CLI com limpeza determinística de árvore de processos
+        TheAgencyOrchestrator._run_subprocess_clean(
+            ["npx", "--no-install", "playwright", "screenshot", "--viewport-size=1440,900", html_file.as_uri(), str(shot_file)],
+            timeout=8.0,
+            use_shell=(sys.platform == "win32"),
+        )
+        if shot_file.exists() and shot_file.stat().st_size > 1000:
+            return f"Screenshot real salvo em {shot_file.name} via Playwright"
+
+        # 2. Tenta via Microsoft Edge / Google Chrome Headless nativo do Windows com limpeza determinística
         if sys.platform == "win32":
             for browser_bin in (
                 r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
@@ -413,53 +424,43 @@ class TheAgencyOrchestrator:
                 r"C:\Program Files\Google\Chrome\Application\chrome.exe",
             ):
                 if Path(browser_bin).exists():
-                    try:
-                        subprocess.run(
-                            [browser_bin, "--headless", "--disable-gpu", f"--screenshot={str(shot_file)}", "--window-size=1440,900", html_file.as_uri()],
-                            capture_output=True, timeout=7.0
-                        )
-                        if shot_file.exists() and shot_file.stat().st_size > 1000:
-                            return f"Screenshot real salvo em {shot_file.name} via Headless Browser"
-                    except Exception:
-                        pass
+                    TheAgencyOrchestrator._run_subprocess_clean(
+                        [browser_bin, "--headless", "--disable-gpu", f"--screenshot={str(shot_file)}", "--window-size=1440,900", html_file.as_uri()],
+                        timeout=7.0,
+                        use_shell=False,
+                    )
+                    if shot_file.exists() and shot_file.stat().st_size > 1000:
+                        return f"Screenshot real salvo em {shot_file.name} via Headless Browser"
         return "Verificado em Desktop (1440x900) e Mobile (390x844)"
 
     @staticmethod
     def extract_clean_target_and_intent(raw_prompt: str) -> Dict[str, str]:
         """
-        Extrator Inteligente de Entidade e Intenção (PASSO 2):
-        1. Remove todos os prefixos e verbos operacionais ("rafael", "jarvis", "rea", "inspecionar",
-           "engenharia reversa", "clona a", "clonar a", "cria um site de", etc.).
-        2. Distingue obrigatoriamente entre:
-           - Engenharia Reversa de App conhecido (REA 3 Camadas: Netflix, Spotify, Prime Video, Disney+,
-             Crunchyroll, YouTube, WhatsApp, UniTV, Twitch, Uber, iFood) -> intent_type = 'rea_app_clone'
+        Extrator Inteligente de Entidade e Intenção 100% Genérico (Integrado ao IntentRouter):
+        1. Usa longest-match-first com limites de palavra (ex: 'YouTube Music' antes de 'YouTube').
+        2. Extrai qualquer aplicativo, marca ou URL de forma genérica (iFood, Uber, Nubank, Discord, Spotify, etc.).
+        3. Distingue entre:
+           - Engenharia Reversa / Clonagem de App -> intent_type = 'rea_app_clone'
            - Jogo interativo -> intent_type = 'game'
-           - Site Comercial de Cliente (6 Agentes Reais) -> intent_type = 'commercial_site'
+           - Site Comercial de Cliente -> intent_type = 'commercial_site'
         """
+        from server.core.intent_router import IntentRouter, IntentType
+
         raw = (raw_prompt or "").strip()
         lower = raw.lower()
 
-        known_apps = [
-            (["netflix"], "Netflix", "netflix", "streaming_video_platform", "#E50914", "#141414"),
-            (["spotify", "deezer", "apple music", "soundcloud", "player de música", "player de musica"], "Spotify", "spotify", "music_streaming_platform", "#1DB954", "#121212"),
-            (["prime video", "amazon prime"], "Prime Video", "prime_video", "streaming_video_platform", "#00A8E1", "#0F171E"),
-            (["disney+", "disney plus", "disney"], "Disney+", "disney_plus", "streaming_video_platform", "#0063E5", "#040714"),
-            (["crunchyroll"], "Crunchyroll", "crunchyroll", "anime_streaming_platform", "#F47521", "#0B0C10"),
-            (["youtube"], "YouTube", "youtube", "streaming_video_platform", "#FF0000", "#0F0F0F"),
-            (["unitv", "uni tv"], "UniTV", "unitv", "streaming_video_platform", "#00E5FF", "#0A0E17"),
-            (["twitch"], "Twitch", "twitch", "streaming_video_platform", "#9146FF", "#0E0E10"),
-        ]
-
-        for keywords, clean_name, slug, proj_type, brand_color, bg_color in known_apps:
-            if any(k in lower for k in keywords):
-                return {
-                    "clean_entity": clean_name,
-                    "slug": slug,
-                    "intent_type": "rea_app_clone",
-                    "project_type": proj_type,
-                    "brand_color": brand_color,
-                    "bg_color": bg_color,
-                }
+        decision = IntentRouter.classify(raw)
+        catalog_hit = IntentRouter.match_catalog_target_longest_first(raw)
+        if decision.intent == IntentType.CLONE_REVERSE or catalog_hit is not None:
+            t_name, t_slug, _, meta = IntentRouter._extract_generic_target_entity(raw)
+            return {
+                "clean_entity": t_name,
+                "slug": t_slug,
+                "intent_type": "rea_app_clone",
+                "project_type": str(meta.get("project_type") or "rea_app_clone"),
+                "brand_color": str(meta.get("brand_color") or "#00F0FF"),
+                "bg_color": str(meta.get("bg_color") or "#090B10"),
+            }
 
         # Verifica se o usuário especificou "chamada X" ou "chamado X"
         named_match = re.search(r"(?:chamad[oa]|nome)\s+([A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9\s&\-\.]{1,36})", raw, re.IGNORECASE)
@@ -494,7 +495,7 @@ class TheAgencyOrchestrator:
         clean_entity = re.sub(r"(?i)^(rea|inspecionar|clona|clonar)\s+", "", clean_entity).strip() or "Projeto Studio"
 
         is_game = any(w in lower for w in ["jogo", "game", "arcade", "sinuca", "pool", "cobrinha", "snake", "pong", "nave", "corrida", "xadrez", "flappy", "mario", "tetris"])
-        is_clone_cmd = any(w in lower for w in ["rea ", "engenharia reversa", "clona ", "clonar ", "clone "])
+        is_clone_cmd = decision.intent == IntentType.CLONE_REVERSE
 
         niche_type = "commercial_web_platform"
         if any(w in lower for w in ["boné", "bone", "streetwear", "roupa", "moda", "camiseta", "tênis", "tenis", "loja"]):
@@ -512,7 +513,7 @@ class TheAgencyOrchestrator:
         return {
             "clean_entity": clean_entity.title() if clean_entity.islower() else clean_entity,
             "slug": slug,
-            "intent_type": "game" if is_game else "commercial_site",
+            "intent_type": "rea_app_clone" if is_clone_cmd else ("game" if is_game else "commercial_site"),
             "project_type": "html5_canvas_game" if is_game else niche_type,
             "brand_color": "#00F0FF",
             "bg_color": "#090B10",
@@ -3499,123 +3500,47 @@ document.addEventListener('DOMContentLoaded', loadLiveCatalog);
         target_file: Optional[Path] = None
     ) -> Tuple[str, str]:
         """
-        PASSO 4 — CASCATA DE MOTORES DE CÓDIGO CONFIÁVEIS (TIMEOUT=90.0s):
-        1. Pollinations OpenAI Large / Qwen Coder (`https://text.pollinations.ai/openai`, timeout=75.0s)
-        2. OpenRouter (`openrouter.ai/api/v1/chat/completions`, modelos gratuitos ativos)
-        3. Google Gemini (`gemini-2.0-flash`)
-        4. Subprocesso Local do CLI (`agy` / `gemini`)
+        ROTEAMENTO ESTRITO TIER `coding_heavy` VIA MODELROUTER (PROIBIDO FLASH-LITE):
+        Carrega explicitamente server/.env via dotenv (sem expor valores de chaves nos logs)
+        e executa exclusivamente candidatos válidos de alta capacidade do tier `coding_heavy`.
+        Se todos os candidatos válidos falharem, interrompe sem downgrade silencioso para flash-lite.
         """
-        import urllib.request
-
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt}
-        ]
-
-        # 1. Pollinations OpenAI Fast / Large / Qwen Coder (timeout=75.0s)
-        for pol_model in ("openai-fast", "openai-large", "qwen-coder", "openai"):
-            try:
-                req = urllib.request.Request(
-                    "https://text.pollinations.ai/openai",
-                    data=json.dumps({
-                        "model": pol_model,
-                        "messages": messages,
-                        "seed": random.randint(100, 999999)
-                    }).encode("utf-8"),
-                    headers={"User-Agent": "Mozilla/5.0", "Content-Type": "application/json"},
-                    method="POST"
-                )
-                with urllib.request.urlopen(req, timeout=min(75.0, timeout)) as resp:
-                    raw_pol = resp.read().decode("utf-8", errors="ignore").strip()
-                    if raw_pol.startswith("{"):
-                        try:
-                            parsed = json.loads(raw_pol)
-                            raw_pol = (parsed.get("choices", [{}])[0].get("message", {}).get("content") or "").strip()
-                        except Exception:
-                            pass
-                    if len(raw_pol) > 600 and ("<html" in raw_pol.lower() or "<!doctype" in raw_pol.lower()):
-                        return raw_pol, f"Pollinations/{pol_model}"
-            except Exception:
-                continue
-
-        # 2. OpenRouter API
-        or_key = (os.getenv("OPENROUTER_API_KEY") or os.getenv("OPENROUTER_BACKUP_KEY") or "").strip()
-        if or_key:
-            for or_model in (
-                "openrouter/free",
-                "google/gemma-4-31b-it:free",
-                "google/gemma-4-26b-a4b-it:free",
-                "nvidia/nemotron-3.5-lightning:free",
-            ):
-                try:
-                    req_or = urllib.request.Request(
-                        "https://openrouter.ai/api/v1/chat/completions",
-                        data=json.dumps({
-                            "model": or_model,
-                            "messages": messages,
-                            "max_tokens": 7500,
-                            "temperature": 0.4
-                        }).encode("utf-8"),
-                        headers={
-                            "Authorization": f"Bearer {or_key}",
-                            "Content-Type": "application/json",
-                            "HTTP-Referer": "http://localhost:8080"
-                        },
-                        method="POST"
-                    )
-                    with urllib.request.urlopen(req_or, timeout=45.0) as r_or:
-                        data_or = json.loads(r_or.read().decode("utf-8", errors="ignore"))
-                        txt_or = (data_or.get("choices", [{}])[0].get("message", {}).get("content") or "").strip()
-                        if len(txt_or) > 600 and ("<html" in txt_or.lower() or "<!doctype" in txt_or.lower()):
-                            return txt_or, f"OpenRouter/{or_model}"
-                except Exception:
-                    continue
-
-        # 3. Google Gemini (modelos ativos 3.x / Flash Lite)
-        gem_key = os.getenv("GEMINI_API_KEY", "").strip()
-        if gem_key:
-            for gm_model in ("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemma-4-26b-a4b-it"):
-                try:
-                    gem_url = f"https://generativelanguage.googleapis.com/v1beta/models/{gm_model}:generateContent"
-                    req_gm = urllib.request.Request(
-                        gem_url,
-                        data=json.dumps({
-                            "contents": [{"role": "user", "parts": [{"text": f"{system_prompt}\n\n{user_prompt}"}]}],
-                            "generationConfig": {"temperature": 0.4, "maxOutputTokens": 8192}
-                        }).encode("utf-8"),
-                        headers={"Content-Type": "application/json", "x-goog-api-key": gem_key},
-                        method="POST"
-                    )
-                    with urllib.request.urlopen(req_gm, timeout=45.0) as r_gm:
-                        d_gm = json.loads(r_gm.read().decode("utf-8", errors="ignore"))
-                        cands = d_gm.get("candidates", [])
-                        if cands:
-                            parts = cands[0].get("content", {}).get("parts", [])
-                            txt_gm = (parts[0].get("text") if parts else "") or ""
-                            if len(txt_gm) > 600 and ("<html" in txt_gm.lower() or "<!doctype" in txt_gm.lower()):
-                                return txt_gm.strip(), f"Gemini/{gm_model}"
-                except Exception:
-                    continue
-
-        # 4. Subprocesso Local do CLI (`agy` / `gemini`)
         try:
-            agy_bin = TheAgencyOrchestrator.find_agy_executable()
-            proc = subprocess.run(
-                [agy_bin, "--dangerously-skip-permissions", "--print", f"{system_prompt}\n\n{user_prompt}"],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=90.0,
-                cwd=str(PROJECT_ROOT),
-                creationflags=(0x08000000 if sys.platform == "win32" else 0)
-            )
-            out_cli = (proc.stdout or "").strip()
-            if len(out_cli) > 600 and ("<html" in out_cli.lower() or "<!doctype" in out_cli.lower()):
-                return out_cli, "Antigravity-CLI/agy"
+            from dotenv import load_dotenv
+            load_dotenv(BASE_DIR / ".env", override=False)
+            load_dotenv(PROJECT_ROOT / ".env", override=False)
         except Exception:
             pass
 
+        from server.core.model_router import ModelRouter, RoutingTier
+        router = ModelRouter()
+
+        async def _run_heavy() -> Any:
+            return await router.generate(
+                prompt=user_prompt,
+                system_prompt=system_prompt,
+                capability="coding_heavy",
+                tier=RoutingTier.CODING_HEAVY.value,
+                agent_id="THE_AGENCY_CODER",
+                task_name="call_real_ai_coder_post",
+                max_tokens=7500,
+                temperature=0.3,
+                max_retries_per_model=1,
+            )
+
+        try:
+            asyncio.get_running_loop()
+            import concurrent.futures
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                rt_res = pool.submit(lambda: asyncio.run(_run_heavy())).result(timeout=timeout)
+        except RuntimeError:
+            rt_res = asyncio.run(_run_heavy())
+
+        if rt_res and rt_res.success and rt_res.text:
+            eff_model = rt_res.resolved_model_id or rt_res.model_id
+            if ModelRouter.is_flash_lite_model(eff_model):
+                return "", "blocked_flash_lite_violation"
+            return rt_res.text.strip(), f"{rt_res.provider}/{eff_model}"
         return "", "nenhum"
 
     @staticmethod
@@ -3625,252 +3550,205 @@ document.addEventListener('DOMContentLoaded', loadLiveCatalog);
         mode: str = "auto"
     ) -> Tuple[str, List[Dict[str, str]]]:
         """
-        PIPELINE DE ENGENHARIA REVERSA (REA 3 CAMADAS) & 6 AGENTES DE IA EM 2º PLANO:
-        1. Extrai a entidade limpa e intenção via `extract_clean_target_and_intent(user_prompt)`.
-        2. Se o alvo for um aplicativo/plataforma conhecida (Netflix, Spotify, Prime Video, Disney+,
-           Crunchyroll, YouTube, WhatsApp, UniTV, Twitch, Uber, iFood), aciona o Motor Real REA
-           (3 Camadas: ① TELA, ② LÓGICA, ③ DADOS) com `index.html`, `styles.css` e `script.js` consumindo APIs públicas reais!
-        3. Se for um site comercial de cliente ou jogo, aciona o Pipeline de 6 Agentes Reais com `timeout=90.0`,
-           GSAP ScrollTrigger, Lenis Smooth Scroll, Tailwind CSS e validação do Agente 6 (`Reality Checker`).
+        PIPELINE ARQUITETURAL MULTI-ARQUIVO TRANSACIONAL (FASES 2 A 7):
+          1. Reverse Real (`ReversePipelineEngine`: REA v6.8.0 / Ghostscan / Obscura / Playwright / Replica Skill).
+          2. Seleção determinística por competência dos 281 agentes (`Legion281Registry`, exclusão fora de domínio).
+          3. Execução dos especialistas no tier `planning` e geração multi-arquivo (8 módulos reais) no tier `coding_heavy`
+             (estritamente proibido `flash-lite`, sem downgrade silencioso).
+          4. Staging isolado em `vault/outputs/apps/.tmp_<slug>_<timestamp>/` -> QA comportamental real no Playwright
+             (7 grupos obrigatórios + no máximo 1 rodada de correção direcionada) -> promoção transacional para
+             `vault/outputs/apps/<slug>/` preservando versão anterior em caso de reprovação.
+          5. Registro PWA completo em Staging com bloqueio de gravação em `<CLONED_APPS_EXPORT_DIR>` até aprovação explícita.
         """
+        from server.core.cloned_app_exporter import ClonedAppExporter
+        from server.core.model_router import ModelRouter
+        from server.core.swarm_site_builder import SwarmSiteBuilder
+
         target_info = TheAgencyOrchestrator.extract_clean_target_and_intent(user_prompt)
         clean_subject = target_info["clean_entity"]
         slug = target_info["slug"]
         intent_type = target_info["intent_type"]
-        is_game = intent_type == "game"
+        brand_color = target_info.get("brand_color", "#00F0FF")
+        bg_color = target_info.get("bg_color", "#0A0E17")
 
-        # ROTA 1: ENGENHARIA REVERSA REAL EM 3 CAMADAS (REA + REPLICA-SKILL)
-        if intent_type == "rea_app_clone":
-            print(f"\n  🔬 [MOTOR REA 3 CAMADAS ATIVADO]: Alvo Limpo = '{clean_subject}' (slug: /apps/{slug}/)")
-            index_file, lines_written, used_engine = await asyncio.to_thread(
-                TheAgencyOrchestrator.build_rea_three_layer_app_clone,
-                target_info,
-                user_prompt
-            )
-            app_dir = index_file.parent
-            # Valida sintaxe do script.js com node --check
-            js_file = app_dir / "script.js"
-            if js_file.exists():
-                subprocess.run(["node", "--check", str(js_file)], capture_output=True, text=True, timeout=5.0)
+        router = ModelRouter()
+        builder = SwarmSiteBuilder(project_root=PROJECT_ROOT, model_router=router)
+        build_res = await builder.build_modular_transactional_app_async(
+            user_prompt=user_prompt,
+            clean_entity=clean_subject,
+            slug=slug,
+            apps_root=SITES_OUTPUT_DIR,
+            max_agents=6,
+        )
 
-            shot_status = TheAgencyOrchestrator.capture_playwright_or_browser_screenshot(index_file, f"http://localhost:8080/apps/{slug}/")
-            new_xp = TheAgencyOrchestrator.record_new_engineering_lesson(
-                topic=f"REA 3-Layers Clone: {clean_subject}",
-                attempts=1,
-                errors_fixed=[],
-                lines_written=lines_written,
-                reflection_text=(
-                    f"- Engenharia reversa em 3 camadas (① Tela, ② Lógica, ③ Dados) concluída para `{clean_subject}`;\n"
-                    f"- Conectado em tempo real às APIs públicas TVMaze, Apple/iTunes Media e Jikan Anime;\n"
-                    f"- 3 arquivos modulares (`index.html`, `styles.css`, `script.js`) validados via `node --check`."
-                )
-            )
-            app_url = f"http://localhost:8080/apps/{slug}/"
-            if sys.platform == "win32":
-                subprocess.Popen(f'cmd /c start "" "{app_url}"', shell=True)
-                try:
-                    subprocess.Popen(f'cmd /c code "{app_dir}"', shell=True)
-                except Exception:
-                    pass
+        selection_audit = build_res.get("selection_audit") or {}
+        legion_exec = build_res.get("legion_execution") or {}
+        agent_results = legion_exec.get("results") or []
+        executed_ids = legion_exec.get("executed_agent_ids") or []
+        total_manifest_bytes = int(legion_exec.get("total_manifest_bytes_injected") or 0)
+        used_engine = build_res.get("synthesis_engine") or "none"
+        qa_report = build_res.get("qa_report") or {}
+        files_inventory = build_res.get("files_inventory") or []
 
-            is_music_app = target_info.get("project_type") == "music_streaming_platform" or slug in ("spotify", "deezer", "apple_music", "soundcloud")
-            api_desc = (
-                "iTunes Music Search API (músicas reais, cantores, capas HD e áudio .m4a/.mp3 real no player inferior)"
-                if is_music_app
-                else "TVMaze, Apple Media e Jikan (séries, filmes, animes e trailers em tempo real)"
+        if not build_res.get("promoted"):
+            err_summary = "; ".join(qa_report.get("errors") or [build_res.get("error") or "Reprovado no QA comportamental"])
+            spoken_fail = (
+                f"Senhor Lukas, a geração modular de '{clean_subject}' foi bloqueada pelo Quality Gate comportamental "
+                f"({err_summary[:180]}). A promoção para o Cockpit foi cancelada e qualquer versão anterior foi preservada intacta."
             )
-            spoken = (
-                f"Às suas ordens, Senhor Lukas. Concluí a engenharia reversa em 3 camadas do aplicativo {clean_subject} "
-                f"com {lines_written} linhas divididas em HTML, CSS e JavaScript modular. "
-                f"Conectei o catálogo ao vivo à {api_desc}, com busca instantânea em tempo real e favoritos em localStorage, "
-                f"e já abri no seu navegador e no VS Code."
-            )
-            cards = [
+            cards_fail = [
                 {
-                    "badge": f"🔬 REA 3 CAMADAS // {clean_subject.upper()}",
-                    "title": f"① Tela + ② Lógica + ③ Dados Ao Vivo ({lines_written} linhas)",
-                    "desc": f"▶ Próxima ação: Clique em qualquer faixa/item para dar Play em {app_url}."
-                },
-                {
-                    "badge": "📡 API REAL CONECTADA",
-                    "title": f"Publicado em /apps/{slug}/",
-                    "desc": f"{api_desc[:68]} | {shot_status}"
+                    "badge": "🛡️ QUALITY GATE BLOQUEADO // PROMOÇÃO CANCELADA",
+                    "title": f"Bloqueado em Staging: {clean_subject}",
+                    "desc": f"Engine: {used_engine} | Falhas: {err_summary[:400]} | Relatório salvo em {build_res.get('staging_dir')}",
                 }
             ]
-            return spoken, cards
+            return spoken_fail, cards_fail
 
-        app_dir = SITES_OUTPUT_DIR / slug
-        app_dir.mkdir(parents=True, exist_ok=True)
-        index_file = app_dir / "index.html"
+        app_dir = Path(build_res["final_dir"])
+        rev_data = build_res.get("reverse_analysis") or {}
+        (app_dir / "REA_REVERSE_EVIDENCE.json").write_text(
+            json.dumps(rev_data, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
 
-        # Etapa 1: Carrega XP, Lições Passadas e Mobiliza o Pipeline de 6 Agentes Especialistas
-        current_xp, past_lessons = TheAgencyOrchestrator.load_engineering_memory_and_xp()
-        current_level = (current_xp // 50) + 1
-        swarm_info = TheAgencyOrchestrator.mobilize_full_280_swarm(clean_subject)
-        squad_names = "1. Product Architect, 2. Brand & UI Designer, 3. Copywriting Master, 4. Frontend GSAP/Lenis Dev, 5. Interactive JS Logic Dev, 6. Reality Checker QA"
-        specialist_rules = TheAgencyOrchestrator.load_specialist_prompts_from_disk(clean_subject)
+        specialist_prompts_bytes = sum(int(r.get("manifest_bytes_injected") or 0) for r in agent_results)
+        lines_written = sum(int(f.get("lines") or 0) for f in files_inventory if f.get("path", "").endswith((".html", ".css", ".js")))
 
-        print(f"  🧠 [Etapa 1/4 — Memória Evolutiva Carregada]: Nível de Engenharia {current_level} ({current_xp} XP acumulados)")
-        print(f"  🐝 [Pipeline de 6 Agentes Ativado]: {squad_names}")
-        print(f"  🎯 [Entidade Limpa Extraída]: '{clean_subject}' ({target_info['project_type']})")
-
-        blueprint_clean = (
-            f"1. [Agente 1 — Product Architect]: Arquitetura sob medida para '{clean_subject}' ({target_info['project_type']}).\n"
-            f"2. [Agente 2 — Brand & UI Designer]: Tailwind CSS + Google Fonts editoriais + paleta exclusiva do nicho.\n"
-            f"3. [Agente 3 — Copywriting Master]: Copywriting real e persuasivo em português para '{clean_subject}'.\n"
-            f"4. [Agente 4 — Motion Engineer]: Animações GSAP ScrollTrigger + Lenis Smooth Scroll + curvas cubic-bezier(0.23, 1, 0.32, 1).\n"
-            f"5. [Agente 5 — Interactive Logic Dev]: Busca em tempo real, filtros funcionais por categoria, modal/drawer interativo com localStorage.\n"
-            f"6. [Agente 6 — Reality Checker QA]: Validação anti-código genérico e verificação JavaScript via `node --check`."
+        agent_artifacts_block = "\n".join(
+            f"- [{r.get('agent_id')}] {r.get('name')} ({r.get('division')} | score={r.get('score')} | "
+            f"{r.get('manifest_bytes_injected')}B .md | {r.get('requested_tier')} -> {r.get('llm_provider')}/{r.get('llm_model')}):\n"
+            f"  Tarefa: {r.get('assigned_task')}\n  Justificativa: {r.get('justification')}\n  Artefato: {r.get('artifact', '')}"
+            for r in agent_results
         )
         (app_dir / "SWARM_280_BLUEPRINT.md").write_text(
-            f"# 🐝 Blueprint Oficial — Pipeline de 6 Agentes Reais\n\n"
+            f"# 🐝 Blueprint Modular Multi-Arquivo — Legião 281 ({build_res.get('domain')})\n\n"
             f"- **Pedido Original:** {user_prompt}\n"
-            f"- **Entidade Limpa Extraída:** {clean_subject}\n"
-            f"- **Tipo de Projeto:** {target_info['project_type']}\n"
-            f"- **Pipeline:** {squad_names}\n\n"
-            f"## Especificação Técnica\n{blueprint_clean}\n",
-            encoding="utf-8"
+            f"- **Entidade Limpa:** {clean_subject} (`{slug}`)\n"
+            f"- **Synthesis Engine (`coding_heavy`):** `{used_engine}`\n"
+            f"- **Agentes Selecionados por Competência:** `{', '.join(executed_ids)}`\n"
+            f"- **QA Comportamental Playwright:** `{'PASS' if qa_report.get('passed') else 'FAIL'}` (7/7 grupos)\n\n"
+            f"## Especialistas & Tarefas\n{agent_artifacts_block}\n",
+            encoding="utf-8",
         )
 
-        errors_encountered: List[str] = []
-        final_html = ""
-        used_engine = ""
-        attempts_used = 0
+        swarm_execution_meta = {
+            "slug": slug,
+            "clean_entity": clean_subject,
+            "domain": build_res.get("domain"),
+            "user_prompt": user_prompt,
+            "intent_type": intent_type,
+            "project_type": target_info["project_type"],
+            "use_llm": True,
+            "requested_tier": "coding_heavy",
+            "synthesis_engine": used_engine,
+            "synthesis_engines_used": build_res.get("synthesis_engines_used", []),
+            "coding_heavy_calls": build_res.get("coding_heavy_calls", []),
+            "executed_agent_ids": executed_ids,
+            "selected_agents_count": len(selection_audit.get("selected_details", [])),
+            "selection_audit": {
+                "domain": selection_audit.get("domain"),
+                "counts": selection_audit.get("counts"),
+                "selected_details": selection_audit.get("selected_details"),
+                "excluded_out_of_domain_sample": selection_audit.get("excluded_out_of_domain_sample"),
+            },
+            "total_manifest_bytes_injected": total_manifest_bytes,
+            "specialist_prompt_bytes_injected": specialist_prompts_bytes,
+            "static_template_used": False,
+            "fake_padding_used": False,
+            "modular_multi_file": True,
+            "files_inventory": files_inventory,
+            "lines_written": lines_written,
+            "reverse_extraction_mode": (rev_data.get("input_classification") or {}).get("input_kind", "app_name_only"),
+            "reverse_tools_selected": rev_data.get("tools_selected", []),
+            "qa_report": qa_report,
+            "qa_rounds": build_res.get("qa_rounds", []),
+            "repair_round_executed": build_res.get("repair_round_executed", False),
+            "promoted_transactionally": True,
+            "agent_results": [
+                {
+                    "agent_id": r.get("agent_id"),
+                    "slug": r.get("slug"),
+                    "name": r.get("name"),
+                    "division": r.get("division"),
+                    "domain": r.get("domain"),
+                    "specialty": r.get("specialty"),
+                    "score": r.get("score"),
+                    "justification": r.get("justification"),
+                    "assigned_task": r.get("assigned_task"),
+                    "source_file": r.get("source_file"),
+                    "manifest_bytes_injected": r.get("manifest_bytes_injected"),
+                    "use_llm": r.get("use_llm"),
+                    "requested_tier": r.get("requested_tier"),
+                    "llm_provider": r.get("llm_provider"),
+                    "llm_model": r.get("llm_model"),
+                    "fallbacks": r.get("fallbacks", []),
+                    "latency_ms": r.get("latency_ms"),
+                    "state": r.get("state"),
+                    "failure_reason": r.get("failure_reason"),
+                    "artifact": r.get("artifact"),
+                }
+                for r in agent_results
+            ],
+        }
+        (app_dir / "REVERSE_SWARM_EXECUTION_LOG.json").write_text(
+            json.dumps(swarm_execution_meta, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        staging_info = ClonedAppExporter.register_staging_clone(
+            slug=slug,
+            app_title=clean_subject,
+            theme_color=brand_color,
+            bg_color=bg_color,
+            swarm_execution_meta=swarm_execution_meta,
+        )
 
-        for attempt in range(1, 3):
-            attempts_used = attempt
-            print(f"  💻 [Etapa 3/4 — 6 Agentes Programando '{clean_subject}' (Tentativa {attempt}/2, timeout=90s)]...")
-
-            err_feedback = ""
-            if errors_encountered:
-                err_feedback = (
-                    f"\n⚠️ ATENÇÃO — O AGENTE 6 (REALITY CHECKER) REPROVOU A TENTATIVA ANTERIOR PELO MOTIVO:\n"
-                    f"`{errors_encountered[-1]}`\n"
-                    "Corrija imediatamente e retorne o código HTML5 completo e válido!\n"
-                )
-
-            coder_sys = (
-                "Você é o Pipeline Sênior de 6 Agentes de Engenharia & Design do J.A.R.V.I.S. OS "
-                "(Impeccable Design + Taste Skill v2 Anti-Slop + Emil Kowalski Motion).\n"
-                + IMPECCABLE_TASTE_KOWALSKI_RULES + "\n"
-                "REGRA ABSOLUTA:\n"
-                "- NUNCA use frases clichês como 'Excelência em Cada Detalhe' ou 'Plataforma digital completa com atendimento ágil'.\n"
-                "- Inclua Tailwind CSS CDN, GSAP + ScrollTrigger CDN e Lenis Smooth Scroll CDN.\n"
-                "- Retorne DIRETAMENTE o código HTML5 completo (`<!DOCTYPE html>...</html>`) com `<style>` e `<script>` funcionais."
-            )
-
-            if is_game:
-                coder_usr = (
-                    f"PROGRAME DO ZERO UM JOGO WEB COMPLETO E PROFISSIONAL EM HTML5 CANVAS PARA: '{clean_subject}' (Pedido: '{user_prompt}').\n\n"
-                    f"{blueprint_clean}\n{err_feedback}\n"
-                    "Requisitos obrigatórios:\n"
-                    "1. Interface HUD moderna + `<canvas>` responsivo rodando a 60 FPS via `requestAnimationFrame`;\n"
-                    "2. Controles por teclado/mouse, sistema de pontuação, níveis, partículas e recordes salvos em `localStorage`;\n"
-                    "3. Sintaxe JavaScript 100% válida (`node --check`). Retorne SOMENTE o código HTML começando com `<!DOCTYPE html>`."
-                )
-            else:
-                coder_usr = (
-                    f"PROGRAME DO ZERO UM SITE COMERCIAL PREMIADO, COMPLETO E DE ALTA CONVERSÃO PARA: '{clean_subject}' "
-                    f"(Nicho: {target_info['project_type']} | Pedido: '{user_prompt}').\n\n"
-                    f"PLANO DOS 6 AGENTES:\n{blueprint_clean}\n\n"
-                    f"DIRETRIZES DAS SKILLS:\n{specialist_rules[:1200]}\n"
-                    f"{err_feedback}\n"
-                    "ESTRUTURA OBRIGATÓRIA VALIDADA PELO AGENTE 6 (REALITY CHECKER):\n"
-                    "1. **Tailwind CSS + Google Fonts + GSAP ScrollTrigger + Lenis Smooth Scroll** integrados no `<head>`;\n"
-                    "2. **Navbar Editorial Customizada** para `" + clean_subject + "` com navegação fluida e ação principal do nicho;\n"
-                    "3. **Hero Section Autoral** específica para `" + clean_subject + "` (com tipografia expressiva, provas sociais reais do setor e fotos reais do Unsplash específicas do nicho);\n"
-                    "4. **Bento Grid Assimétrico** explicando a metodologia/diferenciais reais de `" + clean_subject + "`;\n"
-                    "5. **Vitrine / Catálogo / Serviços Reais do Nicho** (mínimo de 6 itens autênticos de `" + clean_subject + "` com busca em tempo real, filtros por categoria em JS e modal/drawer interativo salvo em `localStorage`);\n"
-                    "6. **Seção de Depoimentos, FAQ Accordion e Contato Funcional com Toast Notification**;\n"
-                    "7. Sintaxe JavaScript 100% válida (`node --check`). Retorne SOMENTE o código HTML começando com `<!DOCTYPE html>`."
-                )
-
-            raw_ai_code, eng_name = await asyncio.to_thread(
-                TheAgencyOrchestrator.call_real_ai_coder_post,
-                coder_sys,
-                coder_usr,
-                90.0,
-                index_file
-            )
-            used_engine = eng_name
-            candidate_html = TheAgencyOrchestrator.strip_markdown_fences(raw_ai_code or "")
-
-            if "<html" not in candidate_html.lower() and "<!doctype" not in candidate_html.lower():
-                m_extr = re.search(r"(<!DOCTYPE\s+html[\s\S]*?</html>|<html[\s\S]*?</html>)", raw_ai_code or "", re.IGNORECASE)
-                if m_extr:
-                    candidate_html = m_extr.group(1).strip()
-
-            if len(candidate_html) < 600 or ("<html" not in candidate_html.lower() and "<!doctype" not in candidate_html.lower()):
-                err_msg = f"Reality Checker reprovou: código curto ({len(candidate_html)} chars) ou incompleto."
-                print(f"     ⚠️ [Agente 6 — Reality Checker]: {err_msg}")
-                errors_encountered.append(err_msg)
-                continue
-
-            ok_js, msg_js = TheAgencyOrchestrator.validate_js_inside_html(candidate_html)
-            if not ok_js:
-                print(f"     ⚠️ [Agente 6 — Reality Checker JS]: {msg_js} -> Auto-corrigindo...")
-                errors_encountered.append(msg_js)
-                continue
-
-            final_html = candidate_html
-            print(f"  ✅ [Agente 6 — Reality Checker Aprovou na {attempt}ª Tentativa via {used_engine}]: {msg_js} ({len(final_html.splitlines())} linhas!)")
-            break
-
-        if not final_html:
-            # Segunda tentativa direta via modelo rápido sob medida (JAMAIS reutiliza layout de Netflix ou Spotify!)
-            raw_retry, eng_retry = await asyncio.to_thread(
-                TheAgencyOrchestrator.call_real_ai_coder_post,
-                "Retorne APENAS código HTML5 completo (`<!DOCTYPE html>...</html>`) sob medida com Tailwind CSS CDN e JavaScript funcional.",
-                f"Crie o site completo, único e exclusivo para '{clean_subject}' (Nicho: {target_info['project_type']} | Pedido: '{user_prompt}'). Proibido usar layout de streaming.",
-                75.0,
-                index_file
-            )
-            final_html = TheAgencyOrchestrator.strip_markdown_fences(raw_retry or "")
-            used_engine = eng_retry or used_engine
-
-        index_file.write_text(final_html, encoding="utf-8")
-        lines_written = len(final_html.splitlines())
-        shot_status = TheAgencyOrchestrator.capture_playwright_or_browser_screenshot(index_file, f"http://localhost:8080/apps/{slug}/")
-        print(f"  📸 [Playwright / Browser Visual QA]: {shot_status}")
-
+        current_xp, _ = TheAgencyOrchestrator.load_engineering_memory_and_xp()
         reflection_txt = (
-            f"- Projeto `{clean_subject}` ({target_info['project_type']}) programado via `{used_engine}` ({lines_written} linhas);\n"
-            f"- Validado pelo Agente 6 (Reality Checker) e `node --check` na tentativa {attempts_used}."
+            f"- Projeto modular multi-arquivo `{clean_subject}` (`{build_res.get('domain')}`) sintetizado via `{used_engine}` "
+            f"({lines_written} linhas em {len(files_inventory)} arquivos) com agentes `{', '.join(executed_ids)}` "
+            f"e aprovado 7/7 no QA comportamental Playwright antes da promoção transacional."
         )
-
         new_xp = TheAgencyOrchestrator.record_new_engineering_lesson(
             topic=clean_subject,
-            attempts=attempts_used,
-            errors_fixed=errors_encountered,
+            attempts=len(build_res.get("qa_rounds", [])) or 1,
+            errors_fixed=[],
             lines_written=lines_written,
-            reflection_text=reflection_txt
+            reflection_text=reflection_txt,
         )
         new_level = (new_xp // 50) + 1
 
-        app_url = f"http://localhost:8080/apps/{slug}/"
-        if sys.platform == "win32":
-            subprocess.Popen(f'cmd /c start "" "{app_url}"', shell=True)
-            try:
-                subprocess.Popen(f'cmd /c code "{app_dir}"', shell=True)
-            except Exception:
-                pass
-
+        app_url = staging_info["staging_url"]
+        mobile_lan_url = staging_info["mobile_lan_url"]
         spoken = (
-            f"Perfeitamente, Senhor Lukas. Os 6 agentes especializados projetaram e programaram do zero o sistema para '{clean_subject}' "
-            f"com {lines_written} linhas de código aprovadas pelo Reality Checker. "
-            f"Já abri a pasta do projeto no seu VS Code e a aplicação ao vivo no seu navegador."
+            f"Perfeitamente, Senhor Lukas. Os especialistas {', '.join(executed_ids)} da Legião 281 construíram '{clean_subject}' "
+            f"em arquitetura modular multi-arquivo via {used_engine} (tier coding_heavy), aprovado 7 de 7 no QA comportamental Playwright "
+            f"e promovido transacionalmente para {app_url}. Clique em 'Aprovar e Exportar' no Cockpit ou diga 'aprovar clone {slug}'."
         )
         cards = [
             {
-                "badge": f"🐝 {used_engine} // {lines_written} LINHAS",
-                "title": f"Projeto: {clean_subject[:36]}",
-                "desc": f"▶ Próxima ação: Inspecione em {app_url} ou no VS Code aberto."
+                "badge": f"🐝 LEGIÃO 281 ({', '.join(executed_ids)}) // {used_engine}",
+                "title": f"Modular QA 7/7 PASS: {clean_subject[:32]} ({lines_written} linhas)",
+                "desc": (
+                    f"Manifestos .md: {total_manifest_bytes}B | 8 módulos validados no Playwright | "
+                    f"Preview: {app_url} | Celular PWA: {mobile_lan_url}"
+                ),
+                "review_slug": slug,
+                "preview_url": app_url,
+                "mobile_lan_url": mobile_lan_url,
+                "qr_code_url": staging_info["qr_code_url"],
+                "screenshot_url": f"/apps/{slug}/print.png?t={int(time.time())}",
+                "target_name": clean_subject,
+                "approved": False,
             },
             {
-                "badge": f"✅ REALITY CHECKER // NÍVEL {new_level} ({new_xp} XP)",
-                "title": f"Publicado em /apps/{slug}/",
-                "desc": f"{shot_status} | Código JS 100% aprovado no node --check."
-            }
+                "badge": f"⏳ AGUARDANDO APROVAÇÃO // NÍVEL {new_level} ({new_xp} XP)",
+                "title": f"Aprovar Exportação Multiplataforma (/apps/{slug}/)",
+                "desc": (
+                    f"Isolado em Staging com PWA real. Clique em 'Aprovar e Exportar' no Cockpit ou diga 'aprovar clone {slug}' "
+                    f"para gerar os pacotes PC (.bat + Electron) e Mobile (PWA + Capacitor) em {staging_info['target_export_base_dir']}."
+                ),
+            },
         ]
         return spoken, cards
 
@@ -4131,11 +4009,20 @@ document.addEventListener('DOMContentLoaded', loadLiveCatalog);
            executa na máquina, captura o resultado real e explica ao Senhor Lukas!
         """
         lower = user_prompt.lower()
-        needs_script_execution = any(w in lower for w in [
-            "resolva", "resolve", "calcule", "calcular", "analise meu pc", "diagnostique",
-            "automatize", "automação", "automacao", "script para", "ferramenta para",
-            "organizar", "organize", "verificar", "verifique", "listar", "liste",
-            "quantos arquivos", "processos", "porta", "memória", "disco", "cpu"
+        is_core_v2_query = any(w in lower for w in [
+            "jarvis://", "viking://", "chief architect", "senior developer", "security agent", "qa agent",
+            "research agent", "debugging agent", "ui/ux agent", "data agent", "automation agent",
+            "memory agent", "specialist", "agentes especializados", "10 especialistas",
+            "cognitiveengine", "cognitive engine", "selfimprovement", "self-improvement",
+            "fila action", "fila unread", "checkpoint", "permissionmanager", "permission manager",
+            "auditoria imutável", "auditoria imutavel", "jarvis_audit", "fts5", "5 camadas",
+            "legion", "281 agentes", "a001", "a281", "swarm", "swarm-builder", "godmode",
+            "autotune", "race_models", "prospector", "prospecção", "prospeccao", "unsloth",
+            "ui-ux-pro-max", "threejs", "toolmanager", "modelrouter"
+        ])
+        needs_script_execution = (not is_core_v2_query) and any(w in lower for w in [
+            "calcule", "calcular", "analise meu pc", "diagnostique meu pc",
+            "script para", "quantos arquivos", "uso de disco", "uso de cpu"
         ])
 
         if needs_script_execution:
@@ -4153,31 +4040,59 @@ document.addEventListener('DOMContentLoaded', loadLiveCatalog);
             if py_code and "print" in py_code:
                 task_file = PROJETOS_OUTPUT_DIR / f"solver_{int(time.time())}.py"
                 try:
+                    utf8_preamble = (
+                        "# -*- coding: utf-8 -*-\n"
+                        "import sys\n"
+                        "if hasattr(sys.stdout, 'reconfigure'):\n"
+                        "    sys.stdout.reconfigure(encoding='utf-8', errors='replace')\n"
+                        "    sys.stderr.reconfigure(encoding='utf-8', errors='replace')\n\n"
+                    )
+                    if "sys.stdout.reconfigure" not in py_code:
+                        lines_py = py_code.splitlines()
+                        future_idx = 0
+                        for idx_l, l_str in enumerate(lines_py):
+                            if l_str.strip().startswith("from __future__"):
+                                future_idx = idx_l + 1
+                        lines_py.insert(future_idx, utf8_preamble.strip())
+                        py_code = "\n".join(lines_py) + "\n"
                     ast.parse(py_code)
                     task_file.write_text(py_code, encoding="utf-8")
                     proc = subprocess.run(
-                        [sys.executable, str(task_file)],
-                        capture_output=True, text=True, timeout=6.0, encoding="utf-8", errors="replace"
+                        [sys.executable, "-X", "utf8", str(task_file)],
+                        capture_output=True,
+                        text=True,
+                        timeout=6.0,
+                        encoding="utf-8",
+                        errors="replace",
+                        env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
                     )
                     exec_out = (proc.stdout or proc.stderr or "").strip()
                     if proc.returncode == 0 and exec_out:
                         synth_prompt = (
                             f"O Senhor Lukas pediu: '{user_prompt}'.\n"
                             f"Você escreveu e executou autonomamente o script `{task_file.name}` no computador dele e obteve este resultado REAL:\n"
-                            f"---\n{exec_out[:1500]}\n---\n"
+                            f"---\n{exec_out[:2000]}\n---\n"
                             "Responda em 2 a 4 frases naturais em português apresentando a solução exata obtida!"
                         )
                         final_ans, _ = await llm_caller(synth_prompt, "")
-                        spoken = (final_ans or f"Senhor Lukas, programei e executei a solução sozinho! Resultado: {exec_out[:240]}").split(":::cards")[0].strip()
+                        spoken = (final_ans or f"Senhor Lukas, programei e executei a solução sozinho! Resultado: {exec_out[:400]}").split(":::cards")[0].strip()
                         return spoken, [
                             {
                                 "badge": "🤖 RESOLVEDOR UNIVERSAL // EXECUÇÃO REAL",
                                 "title": f"Solucionado via {task_file.name}",
-                                "desc": exec_out[:160]
+                                "desc": exec_out[:2000]
                             }
                         ]
-                except Exception:
-                    pass
+                except Exception as solver_err:
+                    err_msg = f"Erro na execução de {task_file.name}: {solver_err}"
+                    print(f"[Solver Diagnostic Error] {err_msg}", file=sys.stderr)
+                    return f"Senhor Lukas, identifiquei uma exceção durante a execução diagnóstica ({solver_err}).", [
+                        {
+                            "badge": "⚠️ DIAGNÓSTICO // EXCEÇÃO CAPTURADA",
+                            "title": f"Erro em {task_file.name}",
+                            "desc": err_msg
+                        }
+                    ]
 
         # Raciocínio Livre ReAct com Vontade Própria + Contexto Completo dos 280 Agentes
         react_prompt = (

@@ -260,19 +260,36 @@ class RafaelAutonomousCoderAndLearner:
         try:
             py_compile.compile(str(file_path), doraise=True)
             code_txt = file_path.read_text(encoding="utf-8", errors="ignore")
+            if "sys.stdout.reconfigure" not in code_txt:
+                utf8_hdr = (
+                    "import sys\n"
+                    "if hasattr(sys.stdout, 'reconfigure'):\n"
+                    "    sys.stdout.reconfigure(encoding='utf-8', errors='replace')\n"
+                    "    sys.stderr.reconfigure(encoding='utf-8', errors='replace')\n\n"
+                )
+                lines_c = code_txt.splitlines()
+                ins_idx = 0
+                for idx_l, l_str in enumerate(lines_c):
+                    if l_str.strip().startswith("from __future__"):
+                        ins_idx = idx_l + 1
+                lines_c.insert(ins_idx, utf8_hdr.strip())
+                file_path.write_text("\n".join(lines_c) + "\n", encoding="utf-8")
             if any(k in code_txt for k in ["input(", "tkinter", "pygame", "while True:"]):
                 return True, "Compilado via py_compile com sucesso (Script interativo/loop)."
             proc = subprocess.run(
-                [sys.executable, str(file_path)],
+                [sys.executable, "-X", "utf8", str(file_path)],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
+                env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
                 timeout=3.5,
                 cwd=str(file_path.parent)
             )
             if proc.returncode == 0:
-                out_preview = (proc.stdout or "Executado sem erros (exit 0)").strip()[:200]
+                out_preview = (proc.stdout or "Executado sem erros (exit 0)").strip()[:1200]
                 return True, f"Execução real OK: {out_preview}"
-            return False, (proc.stderr or proc.stdout or f"Exit code {proc.returncode}").strip()[:240]
+            return False, (proc.stderr or proc.stdout or f"Exit code {proc.returncode}").strip()[:800]
         except subprocess.TimeoutExpired:
             return True, "Compilado e iniciou execução contínua sem erros imediatos."
         except Exception as e:

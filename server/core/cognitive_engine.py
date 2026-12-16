@@ -63,6 +63,10 @@ class CognitiveExecutionTrace:
     model_used: str = "none"
     total_duration_ms: float = 0.0
     memory_conflicts: List[Dict[str, Any]] = field(default_factory=list)
+    superpowers_brainstorm: Optional[Dict[str, Any]] = None
+    superpowers_plan: Optional[Dict[str, Any]] = None
+    superpowers_execution: Optional[Dict[str, Any]] = None
+    truncation_detected: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -83,6 +87,10 @@ class CognitiveExecutionTrace:
             "model_used": self.model_used,
             "total_duration_ms": self.total_duration_ms,
             "memory_conflicts": self.memory_conflicts,
+            "superpowers_brainstorm": self.superpowers_brainstorm,
+            "superpowers_plan": self.superpowers_plan,
+            "superpowers_execution": self.superpowers_execution,
+            "truncation_detected": self.truncation_detected,
         }
 
 
@@ -359,18 +367,26 @@ class CognitiveEngine:
             details={"context_chars": len(retrieved_ctx), "tools_count": len(available_tools)},
         )
 
-        # ETAPA 4 — PLANEJAR
+        # ETAPA 4 — PLANEJAR (com integração Superpowers /brainstorming e /writing-plans para tarefas grandes)
+        from .quality_gates_and_superpowers import SuperpowersPlannerEngine
+        if SuperpowersPlannerEngine.is_large_or_architectural_task(user_input):
+            trace.superpowers_brainstorm = SuperpowersPlannerEngine.run_brainstorming(user_input, context=retrieved_ctx)
+            if trace.superpowers_brainstorm.get("approved_for_planning"):
+                trace.superpowers_plan = SuperpowersPlannerEngine.run_writing_plans(user_input, brainstorm=trace.superpowers_brainstorm)
+
         decision_mode, plan, planned_tools = self._build_plan_and_tool_calls(
             user_input=user_input,
             interpretation=interp,
             explicit_tool_calls=explicit_tool_calls,
         )
-        trace.plan = plan
+        if trace.superpowers_brainstorm and not trace.superpowers_brainstorm.get("approved_for_planning"):
+            decision_mode = "ask_clarification"
+        trace.plan = trace.superpowers_plan["steps"] if (trace.superpowers_plan and not planned_tools) else plan
         self._emit_step(
             trace,
             CognitiveStep.PLAN,
-            f"Plano estruturado em {len(plan)} etapa(s) verificáveis.",
-            details={"plan": plan},
+            f"Plano estruturado em {len(trace.plan)} etapa(s) verificáveis (Superpowers={'ATIVO' if trace.superpowers_plan else 'DIRETO'}).",
+            details={"plan": trace.plan, "superpowers_active": bool(trace.superpowers_plan)},
         )
 
         # ETAPA 5 — DECIDIR
@@ -559,3 +575,40 @@ class CognitiveEngine:
             details={"provider": trace.provider_used, "model": trace.model_used, "pending_checkpoints": pending_checkpoints},
         )
         return trace
+
+    def brainstorm(self, goal: str, context: str = "", provided_requirements: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        from .quality_gates_and_superpowers import SuperpowersPlannerEngine
+        return SuperpowersPlannerEngine.run_brainstorming(goal=goal, context=context, provided_requirements=provided_requirements)
+
+    def write_plan(self, goal: str, brainstorm: Optional[Dict[str, Any]] = None, target_files: Optional[List[str]] = None) -> Dict[str, Any]:
+        from .quality_gates_and_superpowers import SuperpowersPlannerEngine
+        return SuperpowersPlannerEngine.run_writing_plans(goal=goal, brainstorm=brainstorm, target_files=target_files)
+
+    async def execute_superpowers_workflow(
+        self,
+        goal: str,
+        legion_registry: Optional[Any] = None,
+        target_files: Optional[List[str]] = None,
+        provided_requirements: Optional[Dict[str, Any]] = None,
+        step_output_generator: Optional[Callable[[Dict[str, Any], List[Any]], Any]] = None,
+    ) -> Dict[str, Any]:
+        from .legion_281_registry import Legion281Registry
+        from .quality_gates_and_superpowers import ModularQualityGate, SuperpowersPlannerEngine
+
+        bs = self.brainstorm(goal=goal, provided_requirements=provided_requirements)
+        if not bs.get("approved_for_planning"):
+            return {"status": "CLARIFICATION_REQUIRED", "brainstorm": bs, "plan": None, "execution": None}
+        plan = self.write_plan(goal=goal, brainstorm=bs, target_files=target_files)
+        reg = legion_registry or Legion281Registry(memory_manager=self.memory, tool_manager=self.tools, model_router=self.router)
+        exec_res = await SuperpowersPlannerEngine.execute_plan_in_small_steps(
+            plan=plan,
+            legion_registry=reg,
+            quality_gate=ModularQualityGate(project_root=self.tools.workspace_root),
+            step_output_generator=step_output_generator,
+        )
+        return {
+            "status": exec_res["status"],
+            "brainstorm": bs,
+            "plan": plan,
+            "execution": exec_res,
+        }

@@ -32,11 +32,11 @@ def test_1_zero_hardcoded_secrets_in_source_code():
         ("Vertex/AQ API Key", re.compile(r"AQ\.[0-9A-Za-z\-_]{20,}")),
         ("OpenRouter API Key", re.compile(r"sk-or-v1-[0-9a-fA-F]{40,}")),
         ("Groq API Key", re.compile(r"gsk_[0-9A-Za-z]{25,}")),
-        ("Pierre Generic sk Key", re.compile(r"[REDACTED_PIERRE_API_KEY]")),
-        ("Gmail App Password", re.compile(r"\b[REDACTED_GMAIL_APP_PASSWORD]\b")),
+        ("Pierre Generic sk Key", re.compile(r"\[REDACTED_PIERRE_API_KEY\]")),
+        ("Gmail App Password", re.compile(r"\[REDACTED_GMAIL_APP_PASSWORD\]")),
         ("Hardcoded Email Address", re.compile(r"lukas12062019@gmail\.com")),
-        ("Hardcoded UniEVANGELICA Creds", re.compile(r"\b(2520880|[REDACTED_UNIEVANGELICA_PASS])\b")),
-        ("Hardcoded Phone PIN", re.compile(r"\b[REDACTED_PHONE_PIN]\b")),
+        ("Hardcoded UniEVANGELICA Creds", re.compile(r"\b2520880\b|\[REDACTED_UNIEVANGELICA_PASS\]")),
+        ("Hardcoded Phone PIN", re.compile(r"\[REDACTED_PHONE_PIN\]")),
     ]
 
     source_files = [

@@ -19,15 +19,16 @@
   <!-- Deep Cosmic Dark Background -->
   <div class="mira-background" id="miraBackground"></div>
 
-  <!-- Painel Superior Esquerdo: OVERVIEW & CONSCIÊNCIA -->
-  <div class="mira-top-left-panel">
-    <div class="panel-section-title" style="color:#00f0ff;text-shadow:0 0 15px rgba(0,240,255,0.75);">J.A.R.V.I.S. OS // ENXAME 280 AGENTES, ANTIGRAVITY CLI &amp; SEGUNDO CÉREBRO</div>
-    <div class="panel-on-this-day">
-      <span class="day-label">SISTEMAS ATIVOS:</span>
-      <span id="onThisDayText" class="day-text">Enxame 280 Agentes (14 Divisões) • Antigravity CLI (agy) • Segundo Cérebro CLAUDE.md • Gerador de Sites Profissionais</span>
+  <!-- Painel Superior Esquerdo (Estética Original Roxo + Dourado) -->
+  <div class="mira-top-left-panel" style="pointer-events:auto;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button type="button" id="btnToggleHudDrawer" class="hud-clean-menu-btn" onclick="toggleJarvisHudDrawer()" title="Abrir/Fechar Menu de Funções" aria-expanded="false">☰</button>
+      <div style="display:flex;flex-direction:column;">
+        <div class="panel-section-title" style="color:#ba68c8;font-size:13px;letter-spacing:0.28em;text-shadow:0 0 12px rgba(186,104,200,0.55);">J.A.R.V.I.S.</div>
+        <div id="topAlertLine" style="font-size:10px;color:rgba(210,190,235,0.78);letter-spacing:0.08em;">SOBERANO • ONLINE</div>
+      </div>
     </div>
-    <div class="panel-meta-line">KARPATHY VAULT + 8 PASTAS CLAUDE.MD • 280 ESPECIALISTAS ATIVOS • VOZ ANTONIO NEURAL</div>
-    <div class="panel-alert-line" id="topAlertLine">⚡ PRONTO PARA OPERAÇÃO: Clique em "🏗️ CRIAR SITE PROFISSIONAL", "🐝 280 AGENTES" ou digite seu pedido abaixo!</div>
+    <span id="onThisDayText" class="hidden"></span>
   </div>
 
   <!-- Widget Superior Direito: RELÓGIO + TEMPERATURA + CÂMERA -->
@@ -88,11 +89,53 @@
   <!-- Fullscreen Canvas do Reator Quântico -->
   <canvas id="centerOrbCanvas" class="mira-orb-canvas"></canvas>
 
-  <!-- Mini-Dock Tático Esquerdo 1.0.7 -->
-  <div class="karpathy-vault-dock" id="karpathyVaultDock">
-    <div class="vault-dock-header" id="btnToggleVaultModal" title="Clique para abrir o Grafo de Memória Karpathy">
-      <span class="vault-pulse-dot"></span>
-      <span class="vault-dock-title">J.A.R.V.I.S. 1.0.7 // CENTRAL</span>
+  <!-- Vídeo 1: Status Superior Espaçado (F A L A N D O / O U V I N D O) -->
+  <div id="jarvisTopSpacedStatus" class="jarvis-top-spaced-status hidden">F A L A N D O</div>
+
+  <!-- Vídeo 0: Waveforms Laterais Animadas ao redor da Orbe -->
+  <div id="jarvisSideWaveLeft" class="jarvis-side-wave left" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div id="jarvisSideWaveRight" class="jarvis-side-wave right" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- Vídeo 1: Scanner Biométrico Circular na Orbe -->
+  <div id="jarvisBiometricScanner" class="jarvis-biometric-scanner hidden">
+    <div class="bio-ring"></div>
+    <div class="bio-ring inner"></div>
+    <div class="bio-avatar-wrap">
+      <video id="jarvisBioVideo" class="hidden" autoplay playsinline muted></video>
+      <svg class="bio-reticle-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="32" cy="24" r="10"></circle>
+        <path d="M16 52c2-9 9-14 16-14s14 5 16 14"></path>
+        <path d="M8 18V8h10M46 8h10v10M56 46v10H46M18 56H8V46"></path>
+      </svg>
+    </div>
+    <div id="jarvisBioStatus" class="bio-status-label">ESCANEANDO BIOMETRIA FACIAL...</div>
+  </div>
+
+  <!-- Vídeo 1: Overlay Interativo de Briefing Matinal Holográfico (Cards Empilháveis) -->
+  <div id="morningBriefingOverlay" class="morning-briefing-overlay hidden">
+    <div class="brf-toolbar">
+      <button type="button" class="brf-tool-btn" onclick="window.nextMorningBriefingStepNow()">Avançar ⏭</button>
+      <button type="button" class="brf-tool-btn danger" onclick="window.closeMorningBriefingNow()">✕ Fechar</button>
+    </div>
+    <div id="jarvisBriefingActiveCard" class="brf-active-card"></div>
+    <div id="jarvisBriefingDockRow" class="brf-dock-row"></div>
+  </div>
+
+  <!-- Vídeo 1: Legendas Sincronizadas em Tempo Real -->
+  <div id="jarvisLiveSubtitle" class="jarvis-live-subtitle hidden"></div>
+
+  <!-- Gaveta Recolhível de Funções (OCULTA por padrão para tela 100% limpa!) -->
+  <div class="karpathy-vault-dock drawer-closed" id="karpathyVaultDock">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <div class="vault-dock-header" id="btnToggleVaultModal" style="margin-bottom:0;" title="Clique para abrir o Grafo de Memória Karpathy">
+        <span class="vault-pulse-dot"></span>
+        <span class="vault-dock-title">J.A.R.V.I.S. // MENU</span>
+      </div>
+      <button type="button" onclick="toggleJarvisHudDrawer(false)" title="Fechar menu" style="background:transparent;border:1px solid rgba(255,183,77,0.35);color:#ffd54f;border-radius:5px;padding:1px 7px;font-size:11px;cursor:pointer;">✕</button>
     </div>
     <canvas id="miniVaultGraphCanvas" width="220" height="86" class="mini-vault-canvas"></canvas>
     <div class="vault-stats-row" id="vaultStatsRow">
@@ -102,12 +145,43 @@
       <span>DB: <b id="statMem">21</b></span>
     </div>
     <button class="main-functions-trigger-btn" id="btnOpenFunctionsHub">⚡ CENTRAL DE FUNÇÕES J.A.R.V.I.S.</button>
-    <button class="main-functions-trigger-btn" onclick="triggerBuildProSiteNow()" style="margin-top:4px;background:linear-gradient(90deg, rgba(99,102,241,0.34), rgba(236,72,153,0.28));border-color:#818cf8;color:#e0e7ff;">🏗️ CRIAR SITE PROFISSIONAL (280 AGENTES)</button>
+    <button class="main-functions-trigger-btn" id="btnStartMorningBriefingHud" onclick="if(window.startMorningBriefingSequence){window.startMorningBriefingSequence();}" style="margin-top:4px;background:linear-gradient(90deg, rgba(14,165,233,0.34), rgba(56,189,248,0.24));border-color:#38bdf8;color:#e0f2fe;">☀️ BOM DIA // BRIEFING HOLOGRÁFICO</button>
+    <button class="main-functions-trigger-btn" onclick="window.open('/swarm-builder', '_blank')" style="margin-top:4px;background:linear-gradient(90deg, rgba(56,189,248,0.34), rgba(16,185,129,0.28));border-color:#38bdf8;color:#e0f2fe;">🐝 SWARM SITE BUILDER (HUD 281)</button>
+    <button class="main-functions-trigger-btn" onclick="triggerGodmodeArenaRaceNow()" style="margin-top:4px;background:linear-gradient(90deg, rgba(245,158,11,0.34), rgba(239,68,68,0.28));border-color:#f59e0b;color:#fef3c7;">⚡ GODMODE ARENA &amp; AUTOTUNE</button>
+    <button class="main-functions-trigger-btn" onclick="triggerArchifyMapNow()" style="margin-top:4px;background:linear-gradient(90deg, rgba(16,185,129,0.30), rgba(56,189,248,0.26));border-color:#10b981;color:#d1fae5;">🗺️ ARCHIFY: MAPA INTERATIVO</button>
+    <button class="main-functions-trigger-btn" onclick="openGodsEyeOnDemandNow('http://localhost:4173')" style="margin-top:4px;background:linear-gradient(90deg, rgba(0,229,255,0.32), rgba(0,255,157,0.26));border-color:#00e5ff;color:#e0f7fa;">👁️ OLHO DE DEUS (OSINT &amp; RADAR 3D)</button>
+    <button class="main-functions-trigger-btn" onclick="triggerBuildProSiteNow()" style="margin-top:4px;background:linear-gradient(90deg, rgba(99,102,241,0.34), rgba(236,72,153,0.28));border-color:#818cf8;color:#e0e7ff;">🏗️ CRIAR SITE PROFISSIONAL (281 AGENTES)</button>
     <button class="main-functions-trigger-btn" onclick="window.open('/apps/painel_280_agentes/index.html', '_blank')" style="margin-top:4px;background:linear-gradient(90deg, rgba(245,158,11,0.32), rgba(16,185,129,0.28));border-color:#fbbf24;color:#fef08a;">🐝 ENXAME 280 AGENTES (14 DIVS)</button>
     <button class="main-functions-trigger-btn" onclick="window.open('/apps/segundo_cerebro/index.html', '_blank')" style="margin-top:4px;background:linear-gradient(90deg, rgba(16,185,129,0.30), rgba(0,240,255,0.26));border-color:#10b981;color:#a7f3d0;">🧠 SEGUNDO CÉREBRO (CLAUDE.MD)</button>
     <button class="main-functions-trigger-btn" onclick="openClonesAndCategoriesModal('all')" style="margin-top:4px;background:linear-gradient(90deg, rgba(249,115,22,0.25), rgba(236,72,153,0.25));border-color:#f97316;color:#fed7aa;">📂 SITES &amp; PROJETOS CRIADOS</button>
     <button class="main-functions-trigger-btn" onclick="triggerReaInspectionNow()" style="margin-top:4px;background:linear-gradient(90deg, rgba(6,182,212,0.30), rgba(168,85,247,0.28));border-color:#22d3ee;color:#cffafe;">🔬 REA: ENGENHARIA REVERSA (MCP)</button>
     <button class="main-functions-trigger-btn" id="btnOpenPhoneModal" style="margin-top:4px;background:linear-gradient(90deg, rgba(0,255,136,0.22), rgba(0,180,255,0.22));border-color:#00ff88;color:#00ff88;">📱 CONTROLE REMOTO QR &amp; CELULAR</button>
+
+    <!-- MINI PAINEL DE MÓDULOS ATIVOS ("SÓ RODAR O QUE ESTIVER USANDO") -->
+    <div id="activeModulesMiniPanel" style="margin-top:8px;padding:7px 8px;background:rgba(10,3,22,0.92);border:1px solid rgba(255,183,77,0.28);border-radius:8px;font-family:var(--font-data);font-size:10px;display:flex;flex-direction:column;gap:5px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;color:#ffd54f;font-weight:800;letter-spacing:0.06em;">
+        <span>⚡ MÓDULOS SOB DEMANDA</span>
+        <span id="modStatusSummaryDot" style="color:#10b981;">● LEVE</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <span>👁️ Olho 3D: <b id="modBadgeGodsEye" style="color:#94a3b8;">OFF</b></span>
+        <div style="display:flex;gap:3px;">
+          <button type="button" onclick="openGodsEyeOnDemandNow('http://localhost:4173')" style="background:rgba(255,179,0,0.16);color:#ffd54f;border:1px solid rgba(255,183,77,0.42);border-radius:4px;padding:1px 6px;font-size:9.5px;cursor:pointer;font-weight:800;">Abrir</button>
+          <button type="button" id="btnStopGodsEyeMod" onclick="stopGodsEyeOnDemandNow()" style="background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);border-radius:4px;padding:1px 6px;font-size:9.5px;cursor:pointer;font-weight:800;">Desligar</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <span>🎤 Voz 16k: <b id="modBadgeMic" style="color:#94a3b8;">STANDBY</b></span>
+        <button type="button" id="btnToggleMicMod" onclick="toggleMicrophoneOnDemandNow()" style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.45);border-radius:4px;padding:1px 7px;font-size:9.5px;cursor:pointer;font-weight:800;">Ligar Voz</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+        <span>🔬 Reverse: <b id="modBadgeReverse" style="color:#94a3b8;">OFF</b></span>
+        <div style="display:flex;gap:3px;">
+          <button type="button" id="btnOpenReverseMod" class="clone-action-btn" onclick="openReverseOnDemandNow()" style="background:rgba(255,179,0,0.16);color:#ffd54f;border:1px solid rgba(255,183,77,0.42);border-radius:4px;padding:1px 6px;font-size:9.5px;cursor:pointer;font-weight:800;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;">Abrir</button>
+          <button type="button" id="btnStopReverseMod" class="clone-action-btn" onclick="stopReverseOnDemandNow()" style="background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.45);border-radius:4px;padding:1px 6px;font-size:9.5px;cursor:pointer;font-weight:800;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;">Desligar</button>
+        </div>
+      </div>
+    </div>
     <div class="vault-actions-row">
       <button class="vault-action-btn" id="btnPurgeRamNow" title="Liberar Cache da Memória RAM">🧹 Limpar RAM</button>
       <button class="vault-action-btn hacker-btn" id="btnOpenPentestSwarm" title="Abrir Academia Hacker 100% Real">🛡 SecOps</button>
@@ -351,6 +425,13 @@
           <input type="text" id="phoneWhatsMessage" placeholder="Mensagem..." style="flex:1;background:#05070e;border:1px solid rgba(0,255,136,0.35);color:#fff;padding:8px 10px;border-radius:6px;font-size:12px;">
           <button id="btnPhoneSendWhats" style="background:#00ff88;color:#000;border:none;border-radius:6px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:12px;">📤 Enviar</button>
         </div>
+        <div style="display:flex;gap:8px;align-items:center;border-top:1px solid rgba(0,229,255,0.18);padding-top:12px;margin-top:12px;flex-wrap:wrap;">
+          <span style="color:#00e5ff;font-weight:800;font-size:12px;">📂 PONTE PC ⇄ CELULAR (INBOX):</span>
+          <input type="text" id="pcToMobileClipInput" placeholder="Enviar texto ou link para o celular..." style="flex:1;min-width:200px;background:#05070e;border:1px solid rgba(0,229,255,0.35);color:#fff;padding:8px 10px;border-radius:6px;font-size:12px;">
+          <button type="button" onclick="sendPcClipToMobileNow()" style="background:#00e5ff;color:#000;border:none;border-radius:6px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:12px;">⚡ Enviar Texto/Link</button>
+          <button type="button" onclick="refreshMobileInboxOnPc()" style="background:rgba(0,255,136,0.18);color:#00ff88;border:1px solid #00ff88;border-radius:6px;padding:8px 14px;font-weight:800;cursor:pointer;font-size:12px;">🔄 Ver Arquivos/Prints Recebidos</button>
+        </div>
+        <div id="pcMobileInboxPreview" style="margin-top:8px;font-family:monospace;font-size:11.5px;color:#a5f3fc;max-height:110px;overflow-y:auto;"></div>
       </div>
     </div>
   </div>
@@ -366,14 +447,21 @@
         <button class="vault-modal-close" onclick="document.getElementById('clonesCategoryModalBackdrop').classList.add('hidden')">✕</button>
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <button class="hacker-chip-btn" onclick="renderClonesModalCat('all')" style="background:#7c3aed;color:#fff;">🌟 Todos os Projetos</button>
         <button class="hacker-chip-btn" onclick="window.open('/apps/painel_280_agentes/index.html', '_blank')" style="border-color:#fbbf24;color:#fef08a;">🐝 Painel dos 280 Agentes</button>
         <button class="hacker-chip-btn" onclick="window.open('/apps/segundo_cerebro/index.html', '_blank')" style="border-color:#10b981;color:#a7f3d0;">🧠 Segundo Cérebro (8 Pastas)</button>
         <button class="hacker-chip-btn" onclick="renderClonesModalCat('clones')" style="border-color:#f97316;color:#fed7aa;">🌐 Sites &amp; Apps Criados</button>
       </div>
 
-      <div id="clonesCategoryGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));gap:12px;max-height:420px;overflow-y:auto;padding:4px;"></div>
+      <div style="display:flex;gap:8px;align-items:center;background:rgba(8,12,24,0.92);border:1px solid rgba(0,240,255,0.3);border-radius:10px;padding:10px 12px;margin-bottom:12px;flex-wrap:wrap;">
+        <span style="font-size:11.5px;font-weight:900;color:#00f0ff;">📁 PASTA DE EXPORTAÇÃO (PC &amp; CELULAR):</span>
+        <input type="text" id="clonedAppsExportDirInput" value="C:\Users\LUCAS\Documents\Aplicativos Clonados" style="flex:1;min-width:260px;background:#05070e;border:1px solid rgba(0,240,255,0.4);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;font-family:monospace;">
+        <button type="button" onclick="saveClonedAppsExportDirNow()" style="background:#00f0ff;color:#000;border:none;border-radius:6px;padding:6px 12px;font-weight:900;cursor:pointer;font-size:11.5px;">💾 Salvar Pasta</button>
+        <span id="clonedAppsExportDirFeedback" style="font-size:11px;color:#10b981;font-weight:800;"></span>
+      </div>
+
+      <div id="clonesCategoryGrid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));gap:12px;max-height:420px;overflow-y:auto;padding:4px;"></div>
 
       <div class="vault-modal-footer" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
         <span>✨ <b>280 Agentes + Antigravity CLI:</b> Todos os sites criados em <code>vault/outputs/apps/</code> aparecem automaticamente aqui!</span>
@@ -382,11 +470,43 @@
     </div>
   </div>
 
+  <!-- MODAL 5: MOTOR REVERSE ON-DEMAND (REA v7.0.0 + MCP + PIPELINE WEB/LOCAL) -->
+  <div class="vault-modal-backdrop hidden" id="reverseModuleModalBackdrop">
+    <div class="vault-modal-card" style="max-width:860px;width:94vw;border-color:rgba(255,183,77,0.48);">
+      <div class="vault-modal-top">
+        <div>
+          <div class="vault-modal-badge" id="reverseModalVersionBadge" style="color:#ffd54f;">🔬 REVERSE ENGINE // REA v7.0.0 + MCP + PLAYWRIGHT CDP</div>
+          <h2 class="vault-modal-title">Central de Engenharia Reversa Sob Demanda</h2>
+        </div>
+        <button type="button" class="vault-modal-close" id="btnCloseReverseModal" onclick="closeReverseModalNow()">✕</button>
+      </div>
+
+      <div id="reverseToolsHealthBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:11px;font-family:monospace;">
+        <span style="padding:3px 8px;border-radius:6px;background:rgba(16,6,34,0.9);border:1px solid rgba(186,104,200,0.35);color:#e1bee7;">Carregando status das ferramentas Reverse e MCP...</span>
+      </div>
+      <div id="reverseDiagnosticsBanner" style="font-size:11px;color:#d1c4e9;font-family:monospace;margin-bottom:10px;padding:6px 9px;border-radius:6px;background:rgba(16,6,34,0.72);border:1px solid rgba(186,104,200,0.28);">Diagnóstico: aguardando validação real do REA CLI, servidor MCP e Playwright...</div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <input type="text" id="reverseTargetInput" value="display1_core" placeholder="Caminho local (ex: display1_core, app.exe, banco.sqlite) ou URL (https://...) ou app (youtube_music)" style="flex:1;min-width:260px;background:#090314;border:1px solid rgba(255,183,77,0.42);color:#f8fafc;padding:8px 11px;border-radius:7px;font-size:12px;font-family:monospace;" onkeydown="if(event.key==='Enter'){runReverseAnalysisFromModal('auto');}">
+        <button type="button" id="btnRunReverseExec" class="clone-action-btn" onclick="runReverseAnalysisFromModal('auto')" style="background:linear-gradient(90deg,#ffd54f,#ffb300);color:#090314;border:none;border-radius:7px;padding:8px 14px;font-weight:900;font-size:11.5px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),opacity 160ms ease;">🔬 Analisar Alvo</button>
+        <button type="button" id="btnCloneTargetFromReverse" class="clone-action-btn" onclick="cloneTargetFromReverseModal()" style="background:linear-gradient(90deg,#a855f7,#7b1fa2);color:#ffffff;border:none;border-radius:7px;padding:8px 14px;font-weight:900;font-size:11.5px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),opacity 160ms ease;">🧬 Clonar App</button>
+        <button type="button" id="btnRunReverseDoctor" class="clone-action-btn" onclick="runReverseAnalysisFromModal('doctor')" style="background:rgba(16,185,129,0.16);color:#34d399;border:1px solid rgba(16,185,129,0.5);border-radius:7px;padding:8px 12px;font-weight:800;font-size:11.5px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;">🩺 REA Doctor</button>
+        <button type="button" class="clone-action-btn" onclick="stopReverseOnDemandNow()" style="background:rgba(239,68,68,0.18);color:#fca5a5;border:1px solid rgba(239,68,68,0.5);border-radius:7px;padding:8px 12px;font-weight:800;font-size:11.5px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;">🛑 Desligar</button>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#b39ddb;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+        <span id="reverseRunStatusLabel">Status: <b style="color:#94a3b8;">OFF</b></span>
+        <span id="reverseEvidencePathLabel" style="font-family:monospace;color:#34d399;"></span>
+      </div>
+
+      <pre id="reverseOutputTerminal" style="margin:0;background:#070210;border:1px solid rgba(186,104,200,0.32);border-radius:8px;padding:12px;color:#ede7f6;font-size:11.5px;line-height:1.45;max-height:330px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:Consolas,monospace;">Motor Reverse em estado OFF. Clique em Abrir para validar REA v7.0.0, servidor MCP e Playwright CDP.</pre>
+    </div>
+  </div>
+
   <script>
     const BUILTIN_APPS_ITEMS = [
       { cat: 'funcoes', badge: '🐝 280 AGENTES // 14 DIVISÕES', title: 'Painel Oficial do Enxame de 280 Agentes', body: '14 Divisões completas com 20 especialistas por divisão (server/agency_agents/).', url: '/apps/painel_280_agentes/index.html' },
-      { cat: 'karpathy', badge: '🧠 SEGUNDO CÉREBRO // 8 PASTAS', title: 'Segundo Cérebro Empresarial (CLAUDE.md)', body: '00_SYSTEM a 08_GERADOS, Fluxos das 06h, Briefing de Ligação e Finanças.', url: '/apps/segundo_cerebro/index.html' },
-      { cat: 'clones', badge: '🎵 MÚSICA COMPLETA', title: 'Spotify Sovereign Pro', body: 'Player musical interativo com busca e reprodução.', url: '/apps/spotify/index.html' }
+      { cat: 'karpathy', badge: '🧠 SEGUNDO CÉREBRO // 8 PASTAS', title: 'Segundo Cérebro Empresarial (CLAUDE.md)', body: '00_SYSTEM a 08_GERADOS, Fluxos das 06h, Briefing de Ligação e Finanças.', url: '/apps/segundo_cerebro/index.html' }
     ];
     let ALL_DYNAMIC_CLONES = [...BUILTIN_APPS_ITEMS];
 
@@ -396,6 +516,10 @@
         const r = await fetch('/api/clones_and_functions');
         if (r.ok) {
           const d = await r.json();
+          if (d.export_base_dir) {
+            const dirInp = document.getElementById('clonedAppsExportDirInput');
+            if (dirInp) dirInp.value = d.export_base_dir;
+          }
           if (d.items && d.items.length) {
             ALL_DYNAMIC_CLONES = d.items;
           }
@@ -404,17 +528,164 @@
       renderClonesModalCat(defaultCat || 'all');
     }
 
+    async function saveClonedAppsExportDirNow() {
+      const inp = document.getElementById('clonedAppsExportDirInput');
+      const fb = document.getElementById('clonedAppsExportDirFeedback');
+      if (!inp || !inp.value.trim()) return;
+      try {
+        const r = await fetch('/api/clones/export-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ export_dir: inp.value.trim() })
+        });
+        const d = await r.json();
+        if (d.ok && fb) {
+          fb.textContent = '✓ Pasta atualizada!';
+          setTimeout(() => { fb.textContent = ''; }, 3000);
+        }
+      } catch (e) {}
+    }
+
+    async function approveAndExportCloneNow(slug, ev) {
+      if (ev) ev.stopPropagation();
+      const inp = document.getElementById('clonedAppsExportDirInput');
+      const exportDir = inp ? inp.value.trim() : '';
+      const btn = ev && ev.currentTarget ? ev.currentTarget : null;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Empacotando PC + Celular...';
+      }
+      try {
+        const r = await fetch(`/api/clones/${encodeURIComponent(slug)}/approve-export`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ export_dir: exportDir })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '✅ Exportado!';
+          }
+          await openClonesAndCategoriesModal('all');
+          alert(`✅ Aplicativo "${d.title}" aprovado e exportado com sucesso!\n\nPasta Exportada:\n${d.exported_dir}\n\nInclui:\n• PWA Mobile (manifest.webmanifest + sw.js + icons 192/512)\n• PC Windows (pc\\Instalar_no_PC.bat + pc\\electron\\build-exe.bat)\n• Android Capacitor (mobile\\build-apk.bat)`);
+        } else {
+          alert(`Erro ao exportar: ${d.error || 'Falha desconhecida'}`);
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '✅ Aprovar e Exportar';
+          }
+        }
+      } catch (e) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '✅ Aprovar e Exportar';
+        }
+      }
+    }
+    window.approveAndExportCloneNow = approveAndExportCloneNow;
+
+    function refactorStagingCloneNow(slug, targetName, ev) {
+      if (ev) ev.stopPropagation();
+      const label = targetName || slug;
+      const adjustment = prompt(
+        `🔄 Refazer / Ajustar Clone em Staging (${label}):\nInforme o que deseja ajustar ou melhorar antes de aprovar (nada será exportado para Aplicativos Clonados até sua aprovação):`,
+        'Refinar interface, cores e interatividade dos componentes'
+      );
+      if (!adjustment) return;
+      document.getElementById('clonesCategoryModalBackdrop')?.classList.add('hidden');
+      const inp = document.getElementById('cmdInput');
+      if (inp) {
+        inp.value = `refazer clone ${label} com ajuste: ${adjustment}`;
+        const keyEv = new KeyboardEvent('keydown', { key: 'Enter' });
+        inp.dispatchEvent(keyEv);
+      }
+    }
+    window.refactorStagingCloneNow = refactorStagingCloneNow;
+
+    async function deleteStagingCloneNow(slug, targetName, ev) {
+      if (ev) ev.stopPropagation();
+      const label = targetName || slug;
+      if (!confirm(`🗑️ Excluir definitivamente o aplicativo "${label}" (${slug})?\n\nEle será removido do Staging e da pasta Aplicativos Clonados.`)) {
+        return;
+      }
+      const btn = ev && ev.currentTarget ? ev.currentTarget : null;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Excluindo...';
+      }
+      try {
+        const r = await fetch(`/api/clones/${encodeURIComponent(slug)}`, { method: 'DELETE' });
+        const d = await r.json();
+        if (d.ok) {
+          if (btn) {
+            const holoCard = btn.closest('.holo-card');
+            if (holoCard) holoCard.remove();
+          }
+          ALL_DYNAMIC_CLONES = ALL_DYNAMIC_CLONES.filter(it => (it.slug || '') !== slug);
+          const backdrop = document.getElementById('clonesCategoryModalBackdrop');
+          if (backdrop && !backdrop.classList.contains('hidden')) {
+            await openClonesAndCategoriesModal('all');
+          }
+        } else {
+          alert(`Não foi possível excluir "${label}": ${d.error || 'Erro desconhecido'}`);
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = '🗑️ Excluir';
+          }
+        }
+      } catch (e) {
+        alert(`Erro de rede ao excluir "${label}": ${e.message}`);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '🗑️ Excluir';
+        }
+      }
+    }
+    window.deleteStagingCloneNow = deleteStagingCloneNow;
+
     function renderClonesModalCat(cat) {
       const grid = document.getElementById('clonesCategoryGrid');
       const filtered = ALL_DYNAMIC_CLONES.filter(it => cat === 'all' || it.cat === cat);
-      grid.innerHTML = filtered.map(it => `
-        <div onclick="window.open('${it.url}', '_blank')" style="background:rgba(14,19,36,0.95);border:1px solid rgba(0,240,255,0.4);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:transform 0.15s;">
-          <span style="font-size:10px;font-weight:900;color:#fbbf24;">${it.badge}</span>
-          <b style="font-size:14px;color:#fff;">${it.title}</b>
-          <span style="font-size:12px;color:#94a3b8;line-height:1.4;">${it.body}</span>
-          <span style="font-size:11px;font-weight:900;color:#00ff88;margin-top:4px;">🚀 Clique para abrir (${it.url.split('?')[0]}) ↗</span>
+      const protectedModules = new Set(['painel_280_agentes', 'segundo_cerebro']);
+      grid.innerHTML = filtered.map(it => {
+        const slug = it.slug || (it.url ? it.url.split('/')[2] : 'app');
+        const mobileUrl = it.mobile_lan_url || `${window.location.origin}/apps/${slug}/`;
+        const qrUrl = it.qr_code_url || `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(mobileUrl)}`;
+        const isApproved = Boolean(it.approved);
+        const isProtected = protectedModules.has(slug);
+        const approveBtnLabel = isApproved ? '🔄 Re-Exportar (PC & Celular)' : '✅ Aprovar e Exportar';
+        const approveBtnBg = isApproved ? 'rgba(16,185,129,0.22)' : 'linear-gradient(90deg,#10b981,#059669)';
+        const approveBtnColor = isApproved ? '#34d399' : '#000';
+        const exportedHint = it.exported_dir ? `<div style="font-size:10.5px;color:#34d399;font-family:monospace;word-break:break-all;">📁 Exportado: ${it.exported_dir}</div>` : `<div style="font-size:10.5px;color:#fbbf24;">🔒 Isolado em Staging até aprovação</div>`;
+        const safeTitle = (it.title || slug).replace(/'/g, '');
+        const deleteBtnHtml = isProtected ? '' : `<button type="button" class="clone-action-btn clone-delete-btn" onclick="deleteStagingCloneNow('${slug}', '${safeTitle}', event)" style="background:rgba(239,68,68,0.16);color:#f87171;border:1px solid rgba(239,68,68,0.55);border-radius:7px;padding:7px 9px;font-weight:800;font-size:11px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;">🗑️ Excluir</button>`;
+        return `
+        <div onclick="window.open('${it.url}', '_blank')" style="background:rgba(14,19,36,0.95);border:1px solid ${isApproved ? '#10b981' : 'rgba(0,240,255,0.4)'};border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:transform 200ms cubic-bezier(0.23,1,0.32,1);">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:4px;flex:1;">
+              <span style="font-size:10px;font-weight:900;color:${isApproved ? '#34d399' : '#fbbf24'};">${it.badge}</span>
+              <b style="font-size:14px;color:#fff;">${it.title}</b>
+              <span style="font-size:11.5px;color:#94a3b8;line-height:1.35;">${it.body}</span>
+            </div>
+            <div onclick="event.stopPropagation(); window.open('${mobileUrl}', '_blank')" title="Escaneie com a câmera do celular para instalar o PWA (${mobileUrl})" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:#05070e;border:1px solid rgba(0,240,255,0.35);border-radius:8px;padding:4px;">
+              <img src="${qrUrl}" alt="QR Mobile PWA" style="width:68px;height:68px;border-radius:4px;background:#fff;padding:2px;" />
+              <span style="font-size:8.5px;color:#00f0ff;font-weight:800;">📱 QR CELULAR</span>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+            <img src="/apps/${slug}/print.png" alt="Preview ${slug}" onerror="this.style.display='none'" style="width:78px;height:48px;object-fit:cover;border-radius:6px;border:1px solid rgba(0,240,255,0.35);background:#05070e;flex-shrink:0;" />
+            ${exportedHint}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:auto;padding-top:4px;">
+            <button type="button" class="clone-action-btn" onclick="event.stopPropagation(); window.open('${it.url}', '_blank')" style="background:rgba(0,240,255,0.14);color:#00f0ff;border:1px solid rgba(0,240,255,0.4);border-radius:7px;padding:7px 9px;font-weight:800;font-size:11px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;">🚀 Abrir Preview</button>
+            <button type="button" class="clone-action-btn" onclick="approveAndExportCloneNow('${slug}', event)" style="flex:1;background:${approveBtnBg};color:${approveBtnColor};border:1px solid #10b981;border-radius:7px;padding:7px 9px;font-weight:900;font-size:11px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),opacity 160ms ease;">${approveBtnLabel}</button>
+            <button type="button" class="clone-action-btn" onclick="refactorStagingCloneNow('${slug}', '${safeTitle}', event)" style="background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.5);border-radius:7px;padding:7px 9px;font-weight:800;font-size:11px;cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1),background-color 160ms ease;">🔄 Refazer / Ajustar</button>
+            ${deleteBtnHtml}
+          </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function triggerBuildProSiteNow() {
@@ -435,14 +706,78 @@
     }
 
     function triggerReaInspectionNow() {
-      const target = prompt("🔬 REA (morluto/rea) — Digite o comando ou caminho para inspecionar (ex: 'rea doctor', 'rea setup', 'rea inspecionar display1_core'):", "rea doctor");
-      if (!target) return;
       document.getElementById('functionsHubModalBackdrop')?.classList.add('hidden');
-      const inp = document.getElementById('cmdInput');
-      if (inp) {
-        inp.value = target.toLowerCase().startsWith('rea') ? target : `rea inspecionar ${target}`;
-        const ev = new KeyboardEvent('keydown', { key: 'Enter' });
-        inp.dispatchEvent(ev);
+      openReverseOnDemandNow();
+    }
+
+    async function triggerGodmodeArenaRaceNow() {
+      const promptTxt = prompt("⚡ GODMODE CLASSIC + AUTOTUNE — Digite o prompt para corrida paralela entre modelos:", "Explique em 2 frases a arquitetura modular J.A.R.V.I.S. OS.");
+      if (!promptTxt) return;
+      try {
+        const res = await fetch('/api/core/godmode/race', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: promptTxt, max_models: 4, free_only: true })
+        });
+        const payload = await res.json();
+        if (payload && payload.data && payload.data.cockpit_card) {
+          const cardData = payload.data.cockpit_card;
+          const container = document.getElementById('holographicCardsContainer');
+          if (container) {
+            container.innerHTML = `<div class="holo-card"><div class="holo-badge">${cardData.badge}</div><div class="holo-title">${cardData.title}</div><div class="holo-desc">${payload.data.winner_response || ''}</div></div>`;
+          }
+        }
+      } catch (err) {}
+    }
+
+    async function triggerArchifyMapNow() {
+      const target = prompt("🗺️ ARCHIFY DIAGRAM — Digite o diretório da codebase ou plano para gerar o mapa interativo HTML:", "server/core");
+      if (!target) return;
+      try {
+        const res = await fetch('/api/core/diagrams/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target, target_type: 'auto', title: `Mapa Archify — ${target}` })
+        });
+        const payload = await res.json();
+        if (payload && payload.data && payload.data.cockpit_url) {
+          window.open(payload.data.cockpit_url, '_blank');
+        }
+      } catch (e) {
+        window.open('/diagrams/codebase_core.html', '_blank');
+      }
+    }
+
+    async function sendPcClipToMobileNow() {
+      const inp = document.getElementById('pcToMobileClipInput');
+      const txt = (inp && inp.value || '').trim();
+      if (!txt) return;
+      try {
+        const r = await fetch('/api/mobile/clipboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: txt, direction: 'pc_to_mobile' })
+        });
+        const d = await r.json();
+        if (r.ok && d.status === 'ok') {
+          inp.value = '';
+          refreshMobileInboxOnPc();
+        }
+      } catch (e) {}
+    }
+
+    async function refreshMobileInboxOnPc() {
+      const box = document.getElementById('pcMobileInboxPreview');
+      if (!box) return;
+      box.textContent = '⏳ Carregando vault/mobile_inbox/...';
+      try {
+        const r = await fetch('/api/mobile/inbox');
+        const d = await r.json();
+        const files = (d.files || []).slice(0, 5).map(f => `📎 [ARQUIVO] ${f.filename} (${f.size_kb} KB) — SHA256: ${f.id}`);
+        const clips = (d.clipboard || []).slice(0, 5).map(c => `📋 [${c.direction}] ${c.text}`);
+        box.innerHTML = [...files, ...clips].join('<br>') || 'Inbox vazia em vault/mobile_inbox/.';
+      } catch (e) {
+        box.textContent = 'Erro ao consultar inbox mobile: ' + e.message;
       }
     }
   </script>
@@ -462,20 +797,299 @@
       </div>
     </div>
     <div class="mira-state-label" id="statusText">STANDBY</div>
-    <div class="mira-subtext-hints">
-      "CRIE UM SITE PROFISSIONAL DE..." • "MOSTRAR 280 AGENTES" • "SEGUNDO CÉREBRO" • "ANALISA MEUS MONITORES"
-    </div>
+    <div class="jarvis-stage-subtitle" id="jarvisStageSubtitle">Estou ouvindo.</div>
   </div>
 
   <!-- Entrada Rápida para Comandos e Conversa Livre -->
   <div class="mira-hidden-controls">
-    <input type="text" id="cmdInput" class="command-text-field" placeholder="Peça ao J.A.R.V.I.S. (ex: 'Jarvis, mostra seu poder real', 'Crie um site profissional para uma clínica odontológica')..." autocomplete="off">
+    <input type="text" id="cmdInput" class="command-text-field" placeholder="Peça ao J.A.R.V.I.S. (ex: 'Jarvis, bom dia', 'clonar spotify', 'Crie um site profissional')..." autocomplete="off">
   </div>
 
-  <!-- Scripts com Cache-Buster 1.0.7 -->
-  <script src="js/orb_engine.js?v=1.0.7"></script>
-  <script src="js/app.js?v=1.0.7"></script>
+  <!-- Scripts com Cache-Buster 1.0.8 -->
+  <script src="js/orb_engine.js?v=1.0.8"></script>
+  <script src="js/morning_briefing.js?v=1.0.8"></script>
+  <script src="js/app.js?v=1.0.8"></script>
 <script>
+  let _telemetryPollingTimer = null;
+
+  function applyModulesStatusPayload(d) {
+    const mods = (d && d.modules) || {};
+    const ge = mods.gods_eye || {};
+    const mic = mods.microphone || {};
+    const rev = mods.reverse || {};
+
+    const geEl = document.getElementById('modBadgeGodsEye');
+    if (geEl) {
+      geEl.textContent = ge.active ? `ON (PID ${ge.pid || '4173'})` : 'OFF (0 MB)';
+      geEl.style.color = ge.active ? '#00ff88' : '#94a3b8';
+    }
+
+    const micEl = document.getElementById('modBadgeMic');
+    const micBtn = document.getElementById('btnToggleMicMod');
+    if (micEl) {
+      micEl.textContent = mic.active ? 'ESCUTANDO' : 'STANDBY';
+      micEl.style.color = mic.active ? '#00ff88' : '#94a3b8';
+    }
+    if (micBtn) {
+      micBtn.textContent = mic.active ? 'Desligar' : 'Ligar Voz';
+      micBtn.style.color = mic.active ? '#fca5a5' : '#34d399';
+      micBtn.style.borderColor = mic.active ? 'rgba(239,68,68,0.45)' : 'rgba(16,185,129,0.45)';
+    }
+
+    const REVERSE_STATE_STYLE = {
+      OFF: { label: 'OFF', color: '#94a3b8' },
+      INITIALIZING: { label: 'INITIALIZING', color: '#fbbf24' },
+      READY: { label: 'READY', color: '#00ff88' },
+      DEGRADED: { label: 'DEGRADED', color: '#f59e0b' },
+      ERROR: { label: 'ERROR', color: '#f87171' }
+    };
+
+    const revEl = document.getElementById('modBadgeReverse');
+    if (revEl) {
+      const rawStatus = String(rev.status || (rev.ready ? 'READY' : 'OFF')).toUpperCase();
+      const normStatus = REVERSE_STATE_STYLE[rawStatus] ? rawStatus : (rev.ready ? 'READY' : 'OFF');
+      const st = REVERSE_STATE_STYLE[normStatus];
+      const execSuffix = rev.active ? ` (${(rev.active_pids || []).length || 1} proc)` : '';
+      revEl.textContent = `${st.label}${execSuffix}`;
+      revEl.style.color = st.color;
+      revEl.title = rev.diagnostics || st.label;
+    }
+    const diagEl = document.getElementById('reverseDiagnosticsBanner');
+    if (diagEl && rev.diagnostics) {
+      diagEl.textContent = `Diagnóstico [${String(rev.status || 'OFF').toUpperCase()}]: ${rev.diagnostics}`;
+    }
+  }
+  window.applyModulesStatusPayload = applyModulesStatusPayload;
+
+  async function refreshModulesStatusNow() {
+    if (document.hidden) return;
+    try {
+      const r = await fetch('/api/modules/status');
+      if (!r.ok) return;
+      const d = await r.json();
+      applyModulesStatusPayload(d);
+    } catch (e) {}
+  }
+  window.refreshModulesStatusNow = refreshModulesStatusNow;
+
+  function renderReverseHealthBadges(health) {
+    const bar = document.getElementById('reverseToolsHealthBar');
+    if (!bar) return;
+    const tools = (health && health.tools) || {};
+    const reaVer = (health && health.rea_version) || (tools.rea && tools.rea.version) || '7.0.0';
+    const verBadge = document.getElementById('reverseModalVersionBadge');
+    if (verBadge) {
+      verBadge.textContent = `🔬 REVERSE ENGINE // REA v${reaVer} + MCP + PLAYWRIGHT CDP`;
+    }
+    const mcpToolsCount = (tools.rea_mcp && tools.rea_mcp.tools_observed) ? ` (${tools.rea_mcp.tools_observed} tools)` : '';
+    const names = [
+      ['rea', `REA v${reaVer}`],
+      ['rea_mcp', `MCP${mcpToolsCount}`],
+      ['playwright', 'Playwright CDP'],
+      ['ghostscan', 'Ghostscan'],
+      ['replica_skill', 'Replica Skill'],
+      ['agency_agents', '281 Agentes'],
+      ['native_ghidra', 'Ghidra (.exe/.dll)'],
+      ['native_jadx', 'JADX (.apk)'],
+      ['obscura', 'Obscura']
+    ];
+    bar.innerHTML = names.map(([k, label]) => {
+      const t = tools[k] || {};
+      const ok = Boolean(t.ready);
+      const optional = Boolean(t.optional);
+      const fallback = !ok && t.fallback_engine;
+      const color = ok ? '#34d399' : (fallback || optional ? '#fbbf24' : '#f87171');
+      const state = ok ? 'OK' : (fallback ? 'FALLBACK' : (optional ? 'OPCIONAL' : 'OFF'));
+      const tip = String(t.note || t.error || t.capability || '').replace(/"/g, '&quot;');
+      return `<span title="${tip}" style="padding:3px 8px;border-radius:6px;background:rgba(15,23,42,0.92);border:1px solid ${color}66;color:${color};font-weight:700;">● ${label}: ${state}</span>`;
+    }).join('');
+    const diagEl = document.getElementById('reverseDiagnosticsBanner');
+    if (diagEl && health && health.diagnostics) {
+      diagEl.textContent = `Diagnóstico [${String(health.status || 'OFF').toUpperCase()}]: ${health.diagnostics}`;
+    }
+  }
+
+  function toggleJarvisHudDrawer(forceState) {
+    const dock = document.getElementById('karpathyVaultDock');
+    const btn = document.getElementById('btnToggleHudDrawer');
+    if (!dock) return;
+    const willOpen = typeof forceState === 'boolean' ? forceState : dock.classList.contains('drawer-closed');
+    dock.classList.toggle('drawer-closed', !willOpen);
+    if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  }
+  window.toggleJarvisHudDrawer = toggleJarvisHudDrawer;
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggleJarvisHudDrawer(false);
+  });
+
+  document.getElementById('karpathyVaultDock')?.addEventListener('click', (ev) => {
+    if (ev.target && ev.target.closest('button.main-functions-trigger-btn')) {
+      toggleJarvisHudDrawer(false);
+    }
+  });
+
+  function cloneTargetFromReverseModal() {
+    const inp = document.getElementById('reverseTargetInput');
+    const target = (inp ? inp.value : '').trim();
+    if (!target) return;
+    closeReverseModalNow();
+    const cmdInp = document.getElementById('cmdInput');
+    if (cmdInp) {
+      cmdInp.value = `clonar ${target}`;
+      cmdInp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    }
+  }
+  window.cloneTargetFromReverseModal = cloneTargetFromReverseModal;
+
+  function closeReverseModalNow() {
+    document.getElementById('reverseModuleModalBackdrop')?.classList.add('hidden');
+  }
+
+  async function openReverseOnDemandNow() {
+    const modal = document.getElementById('reverseModuleModalBackdrop');
+    if (modal) modal.classList.remove('hidden');
+    const revEl = document.getElementById('modBadgeReverse');
+    if (revEl) {
+      revEl.textContent = 'INITIALIZING';
+      revEl.style.color = '#fbbf24';
+    }
+    const statusLbl = document.getElementById('reverseRunStatusLabel');
+    if (statusLbl) statusLbl.innerHTML = 'Status: <b style="color:#fbbf24;">INITIALIZING (VALIDANDO REA + MCP + PLAYWRIGHT)...</b>';
+    try {
+      const r = await fetch('/api/modules/reverse/start', { method: 'POST' });
+      const d = await r.json();
+      if (d && d.health) renderReverseHealthBadges(d.health);
+      const st = String(d?.status || d?.reverse?.status || d?.health?.status || 'ERROR').toUpperCase();
+      const colorMap = { READY: '#00ff88', DEGRADED: '#f59e0b', ERROR: '#f87171', INITIALIZING: '#fbbf24', OFF: '#94a3b8' };
+      const stColor = colorMap[st] || '#f87171';
+      if (statusLbl) {
+        const readyCount = d?.health?.summary?.ready_count ?? 0;
+        const totalTools = d?.health?.summary?.total_tools ?? 7;
+        const errInfo = d?.error ? ` — ${d.error}` : '';
+        statusLbl.innerHTML = `Status: <b style="color:${stColor};">${st} (${readyCount}/${totalTools} essenciais)${errInfo}</b>`;
+      }
+      await refreshModulesStatusNow();
+    } catch (e) {
+      if (revEl) {
+        revEl.textContent = 'ERROR';
+        revEl.style.color = '#f87171';
+      }
+      if (statusLbl) statusLbl.innerHTML = 'Status: <b style="color:#f87171;">ERROR (CONEXÃO INDISPONÍVEL EM :8080)</b>';
+    }
+  }
+  window.openReverseOnDemandNow = openReverseOnDemandNow;
+
+  async function runReverseAnalysisFromModal(mode = 'auto') {
+    const inp = document.getElementById('reverseTargetInput');
+    const term = document.getElementById('reverseOutputTerminal');
+    const statusLbl = document.getElementById('reverseRunStatusLabel');
+    const evLbl = document.getElementById('reverseEvidencePathLabel');
+    const target = (inp ? inp.value : '').trim();
+    if (mode !== 'doctor' && !target) {
+      if (term) term.textContent = 'Informe um caminho local (ex: display1_core), URL (https://...) ou nome de app.';
+      return;
+    }
+    if (statusLbl) statusLbl.innerHTML = `Status: <b style="color:#fbbf24;">EXECUTANDO ${mode.toUpperCase()}...</b>`;
+    if (evLbl) evLbl.textContent = '';
+    if (term) term.textContent = `[+] Iniciando motor Reverse (${mode}) para: ${target || 'rea doctor'}...\n`;
+    refreshModulesStatusNow();
+    try {
+      const r = await fetch('/api/modules/reverse/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode, target })
+      });
+      const d = await r.json();
+      await refreshModulesStatusNow();
+      if (d && d.ok) {
+        if (statusLbl) statusLbl.innerHTML = `Status: <b style="color:#00ff88;">CONCLUÍDO (${d.mode || mode})</b>`;
+        const evPath = d?.result?.saved_evidence_path || d?.result?.saved_dossier_path || d?.result?.captured_from_reference?.rea_evidence_bundle_path || '';
+        if (evLbl && evPath) evLbl.textContent = `Evidence: ${evPath}`;
+        if (term) term.textContent = JSON.stringify(d.result, null, 2).slice(0, 14000);
+      } else {
+        if (statusLbl) statusLbl.innerHTML = 'Status: <b style="color:#f87171;">FALHA NA EXECUÇÃO</b>';
+        if (term) term.textContent = JSON.stringify(d, null, 2);
+      }
+    } catch (e) {
+      if (statusLbl) statusLbl.innerHTML = 'Status: <b style="color:#f87171;">ERRO HTTP</b>';
+      if (term) term.textContent = `Erro ao chamar /api/modules/reverse/run: ${e.message || e}`;
+    }
+  }
+  window.runReverseAnalysisFromModal = runReverseAnalysisFromModal;
+
+  async function openGodsEyeOnDemandNow(targetUrl = 'http://localhost:4173') {
+    const geEl = document.getElementById('modBadgeGodsEye');
+    if (geEl) {
+      geEl.textContent = 'INICIANDO...';
+      geEl.style.color = '#fbbf24';
+    }
+    try {
+      const r = await fetch('/api/modules/gods-eye/start', { method: 'POST' });
+      const d = await r.json();
+      await refreshModulesStatusNow();
+      if (d && d.ok) {
+        window.open(d.url || targetUrl, '_blank');
+        return;
+      }
+    } catch (e) {}
+    window.open('/olho-de-deus', '_blank');
+  }
+
+  async function stopGodsEyeOnDemandNow() {
+    try {
+      await fetch('/api/modules/gods-eye/stop', { method: 'POST' });
+      await refreshModulesStatusNow();
+    } catch (e) {}
+  }
+
+  async function toggleMicrophoneOnDemandNow() {
+    try {
+      await fetch('/api/modules/microphone/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      await refreshModulesStatusNow();
+    } catch (e) {}
+  }
+
+  async function stopReverseOnDemandNow() {
+    try {
+      await fetch('/api/modules/reverse/stop', { method: 'POST' });
+      const statusLbl = document.getElementById('reverseRunStatusLabel');
+      if (statusLbl) statusLbl.innerHTML = 'Status: <b style="color:#94a3b8;">OFF (ENCERRADO)</b>';
+      const diagEl = document.getElementById('reverseDiagnosticsBanner');
+      if (diagEl) diagEl.textContent = 'Diagnóstico [OFF]: Módulo Reverse desligado.';
+      await refreshModulesStatusNow();
+    } catch (e) {}
+  }
+
+  function toggleCanvasAndCssAnimations(enabled) {
+    if (typeof window.__jarvisSetOrbPaused === 'function') {
+      window.__jarvisSetOrbPaused(!enabled);
+    }
+    document.body.classList.toggle('animations-paused', !enabled);
+  }
+
+  function toggleTelemetryPolling(enabled) {
+    if (_telemetryPollingTimer) {
+      clearInterval(_telemetryPollingTimer);
+      _telemetryPollingTimer = null;
+    }
+    if (enabled && !document.hidden) {
+      refreshModulesStatusNow();
+      _telemetryPollingTimer = setInterval(refreshModulesStatusNow, 10000); // >= 5000ms (10s)
+    }
+  }
+
+  // Padrão obrigatório no display1_core para suspensão em background
+  document.addEventListener('visibilitychange', () => {
+    const isHidden = document.hidden;
+    toggleCanvasAndCssAnimations(!isHidden);
+    toggleTelemetryPolling(!isHidden); // polling ativo apenas com aba visível e intervalo >= 5000ms
+  });
+
   async function syncRealLanIpForMobileQr() {
     try {
       const r = await fetch('/api/network_info');
@@ -491,6 +1105,7 @@
     } catch (e) {}
   }
   syncRealLanIpForMobileQr();
+  toggleTelemetryPolling(!document.hidden);
 </script>
 </body>
 </html>

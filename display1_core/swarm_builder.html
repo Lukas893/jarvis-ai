@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J.A.R.V.I.S. // SWARM SITE BUILDER &amp; HUD REAL DA LEGIÃO 281</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050811;
+      --surface: rgba(12, 18, 32, 0.92);
+      --border: rgba(56, 189, 248, 0.24);
+      --primary: #38bdf8;
+      --accent: #10b981;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    #bezierSwarmCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .topbar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
+      background: rgba(7, 11, 22, 0.95);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+    }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hud-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out), opacity 200ms ease;
+    }
+    .hud-btn:hover { border-color: var(--primary); }
+    .hud-btn:active { transform: scale(0.97); }
+    .hud-btn.primary { background: var(--primary); color: #04070f; border-color: var(--primary); font-weight: 800; }
+    .hud-btn.success { background: var(--accent); color: #04070f; border-color: var(--accent); font-weight: 800; }
+    .hud-btn.danger { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border-color: var(--danger); }
+
+    .metrics-strip {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+      padding: 12px 22px;
+      background: rgba(9, 14, 26, 0.88);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .metric-label { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+    .metric-val { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+    .progress-bar-wrap { width: 100%; height: 6px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: transform 200ms var(--ease-out); }
+
+    .workspace-grid {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 360px 1fr 370px;
+      gap: 14px;
+      padding: 14px 22px;
+      min-height: calc(100vh - 150px);
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 170px);
+      overflow-y: auto;
+    }
+    .panel-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .form-field input, .form-field select, .form-field textarea {
+      background: #060a14;
+      border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .agent-window-card {
+      background: rgba(6, 10, 20, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .state-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .state-AVAILABLE, .state-COMPLETED { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .state-SELECTED, .state-RUNNING { background: rgba(245, 158, 11, 0.25); color: #fcd34d; }
+    .state-FAILED, .state-DISABLED { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+    .preview-frame-wrap {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+    }
+    #sitePreviewIframe { width: 100%; flex: 1; border: none; background: #0b0f19; }
+    pre.code-log-box {
+      background: #04070e;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+      max-height: 180px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    body.clean-site-mode .metrics-strip,
+    body.clean-site-mode .hud-side-panel,
+    body.clean-site-mode #bezierSwarmCanvas {
+      display: none !important;
+    }
+    body.clean-site-mode .workspace-grid {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 1150px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+      .panel { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bezierSwarmCanvas"></canvas>
+
+  <header class="topbar">
+    <div>
+      <div class="brand-title">🐝 J.A.R.V.I.S. // SWARM SITE BUILDER &amp; HUD REAL DA LEGIÃO 281</div>
+      <div style="font-size:11.5px;color:var(--muted);" id="pipelineStageBanner">Estágio: STANDBY • Zero Simulação (Eventos Reais do Backend)</div>
+    </div>
+    <div class="toolbar-actions">
+      <a href="/display1" class="hud-btn">⬅ Voltar ao Cockpit</a>
+      <button type="button" class="hud-btn" id="btnToggleCleanHud">👁 Ocultar HUD (Ver Site Limpo)</button>
+      <a href="#" class="hud-btn success" id="btnDownloadReadyHtml" download>⬇ Baixar HTML Pronto para Vender</a>
+      <button type="button" class="hud-btn danger" id="btnCancelExecution">⏹ Cancelar execução</button>
+      <button type="button" class="hud-btn" id="btnViewLogs">📋 Ver logs</button>
+      <button type="button" class="hud-btn" id="btnRestartPreview">🔄 Reiniciar preview</button>
+    </div>
+  </header>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="buildProgressBar"></div>
+  </div>
+
+  <section class="metrics-strip" aria-label="Métricas Reais da Legião 281">
+    <div class="metric-card"><div class="metric-label">PROGRESSO</div><div class="metric-val" id="mProgress">0%</div></div>
+    <div class="metric-card"><div class="metric-label">REGISTRADOS</div><div class="metric-val" id="mRegistered">281</div></div>
+    <div class="metric-card"><div class="metric-label">DISPONÍVEIS</div><div class="metric-val" id="mAvailable" style="color:var(--accent);">281</div></div>
+    <div class="metric-card"><div class="metric-label">SELECIONADOS</div><div class="metric-val" id="mSelected" style="color:var(--primary);">0</div></div>
+    <div class="metric-card"><div class="metric-label">EXECUTANDO</div><div class="metric-val" id="mRunning" style="color:var(--amber);">0</div></div>
+    <div class="metric-card"><div class="metric-label">CONCLUÍDOS</div><div class="metric-val" id="mCompleted" style="color:var(--accent);">0</div></div>
+    <div class="metric-card"><div class="metric-label">FALHAS</div><div class="metric-val" id="mFailed" style="color:var(--danger);">0</div></div>
+    <div class="metric-card"><div class="metric-label">THROUGHPUT REAL</div><div class="metric-val" id="mThroughput">0.0 ag/s</div></div>
+  </section>
+
+  <main class="workspace-grid">
+    <!-- Coluna 1: Briefing + Esquadrões + Identidade Visual -->
+    <aside class="panel hud-side-panel">
+      <div class="panel-title"><span>1. BRIEFING &amp; CONFIGURAÇÃO REAL</span></div>
+      <div class="form-field">
+        <label for="inpClientName">Nome do Cliente / Empresa</label>
+        <input type="text" id="inpClientName" value="Obsidian Auto Detail" placeholder="Ex: Clínica Sorriso, Barbearia Dom...">
+      </div>
+      <div class="form-field">
+        <label for="inpNiche">Nicho Comercial</label>
+        <select id="inpNiche">
+          <option value="estetica automotiva">Estética Automotiva &amp; Detailing</option>
+          <option value="oficina mecanica">Oficina Mecânica &amp; Performance</option>
+          <option value="barbearia">Barbearia &amp; Studio Masculino</option>
+          <option value="clinica saude">Clínica Médica / Odontológica</option>
+          <option value="advocacia">Escritório de Advocacia</option>
+          <option value="restaurante gastronomia">Restaurante &amp; Gastronomia</option>
+          <option value="saas b2b">Plataforma SaaS &amp; Tecnologia B2B</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="inpCity">Cidade / Região (vazio = campo editável)</label>
+        <input type="text" id="inpCity" value="Anápolis - GO" placeholder="Ex: Anápolis - GO">
+      </div>
+      <div class="form-field">
+        <label for="inpWhatsapp">WhatsApp Oficial (vazio = campo editável)</label>
+        <input type="text" id="inpWhatsapp" value="" placeholder="Opcional — sem inventar número">
+      </div>
+      <div class="form-field">
+        <label for="inpBriefing">Briefing &amp; Diferenciais Reais</label>
+        <textarea id="inpBriefing" rows="3">Estética automotiva especializada em vitrificação cerâmica 9H, polimento técnico corretivo e proteção PPF.</textarea>
+      </div>
+      <button type="button" class="hud-btn primary" id="btnRunSwarmBuild" style="justify-content:center;padding:11px;">🚀 Gerar Site Real com Seleção Dinâmica</button>
+
+      <div class="panel-title" style="margin-top:6px;"><span>2. PALETA &amp; TIPOGRAFIA (UI/UX PRO MAX)</span></div>
+      <div id="paletteTypographyBox" style="font-size:12px;color:var(--muted);">Aguardando seleção BM25...</div>
+
+      <div class="panel-title" style="margin-top:6px;"><span>3. 10 ESQUADRÕES &amp; DIRETORES (281)</span></div>
+      <div id="squadsListContainer" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </aside>
+
+    <!-- Coluna 2: Preview Ao Vivo do Site Gerado -->
+    <section class="preview-frame-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:rgba(10,15,28,0.95);border-bottom:1px solid var(--border);">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--primary);" id="previewUrlLabel">PREVIEW REAL: /generated_sites/obsidian_auto_detail/index.html</span>
+        <a href="/generated_sites/obsidian_auto_detail/index.html" target="_blank" class="hud-btn" id="btnOpenNewTab" style="padding:4px 10px;font-size:11px;">↗ Abrir em Nova Aba</a>
+      </div>
+      <iframe id="sitePreviewIframe" title="Preview Real do Site Gerado" src="about:blank"></iframe>
+    </section>
+
+    <!-- Coluna 3: Agentes Selecionados, Tarefas, Código/Conteúdo, Logs, Eventos e Histórico -->
+    <aside class="panel hud-side-panel" id="rightLogsPanel">
+      <div class="panel-title"><span>4. JANELAS DE AGENTES SELECIONADOS (REAIS)</span></div>
+      <div id="selectedAgentsContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+      <div class="panel-title"><span>5. TAREFAS DO PIPELINE</span></div>
+      <div id="tasksListContainer" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+
+      <div class="panel-title"><span>6. CONTEÚDO / CÓDIGO HTML GERADO</span></div>
+      <pre class="code-log-box" id="codePreviewBox">Nenhum código gerado ainda.</pre>
+
+      <div class="panel-title"><span>7. LOGS &amp; EVENTOS REAIS DO BACKEND</span></div>
+      <pre class="code-log-box" id="logsEventsBox">Aguardando eventos reais...</pre>
+
+      <div class="panel-title"><span>8. HISTÓRICO DE SITES GERADOS</span></div>
+      <div id="historyListContainer" style="display:flex;flex-direction:column;gap:6px;font-size:12px;"></div>
+    </aside>
+  </main>
+
+  <script src="/display1_core/js/swarm_builder.js"></script>
+</body>
+</html>

@@ -924,7 +924,10 @@ class MemoryManager:
           - jarvis://working/tasks/...
         Retornando apenas o nível de detalhe solicitado (L0, L1 ou L2).
         """
-        prefix = uri_prefix if uri_prefix.startswith("jarvis://") else f"jarvis://{uri_prefix.lstrip('/')}"
+        raw_prefix = (uri_prefix or "jarvis://").strip()
+        if raw_prefix.lower().startswith("viking://"):
+            raw_prefix = "jarvis://" + raw_prefix[len("viking://"):]
+        prefix = raw_prefix if raw_prefix.startswith("jarvis://") else f"jarvis://{raw_prefix.lstrip('/')}"
         like_pat = f"{prefix}%"
         items: List[Dict[str, Any]] = []
 
@@ -938,10 +941,14 @@ class MemoryManager:
                 for r in conn.execute("SELECT * FROM preference_memory WHERE uri LIKE ? LIMIT ?;", (like_pat, limit)).fetchall():
                     items.append({"uri": r["uri"], "layer": "preference", "content": f"{r['pref_key']}: {r['pref_value']}", "updated_at": r["updated_at"]})
 
-            if prefix.startswith(("jarvis://user/facts", "jarvis://agent/skills")) or prefix == "jarvis://":
+            if (
+                prefix.startswith(("jarvis://user/facts", "jarvis://agent/skills", "jarvis://agent/legion_281", "jarvis://agent/"))
+                or prefix == "jarvis://"
+                or not prefix.startswith(("jarvis://resources/projects", "jarvis://user/preferences", "jarvis://agent/episodes", "jarvis://working/tasks"))
+            ):
                 for r in conn.execute("SELECT * FROM semantic_memory WHERE uri LIKE ? LIMIT ?;", (like_pat, limit)).fetchall():
                     payload = r["l0_abstract"] if depth == "L0" else (r["l1_overview"] if depth == "L1" else r["l2_detail"])
-                    items.append({"uri": r["uri"], "layer": "semantic", "content": payload, "confidence": r["confidence"], "updated_at": r["updated_at"]})
+                    items.append({"uri": r["uri"], "layer": "semantic", "title": r["title"], "category": r["category"], "content": payload, "confidence": r["confidence"], "updated_at": r["updated_at"]})
 
             if prefix.startswith("jarvis://agent/episodes") or prefix == "jarvis://":
                 for r in conn.execute("SELECT * FROM episodic_memory WHERE uri LIKE ? ORDER BY id DESC LIMIT ?;", (like_pat, min(limit, 10))).fetchall():
@@ -1073,3 +1080,236 @@ class MemoryManager:
                 ],
                 "pending_conflicts": self.list_pending_conflicts(),
             }
+
+    @staticmethod
+    def _contains_sensitive_or_secret_data(text: str) -> bool:
+        if not text:
+            return False
+        secret_patterns = (
+            r"AIza[0-9A-Za-z\-_]{25,}",
+            r"AQ\.[0-9A-Za-z\-_]{20,}",
+            r"sk-or-v1-[0-9a-fA-F]{32,}",
+            r"\bsk-[0-9A-Za-z\-_]{20,}\b",
+            r"\bgsk_[0-9A-Za-z]{20,}\b",
+            r"\bfigd_[0-9A-Za-z\-_]{20,}\b",
+            r"(?i)\b(?:password|senha|api_key|secret_key|private_key|access_token)\s*[:=]\s*['\"]?[^\s'\"]{6,}",
+            r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b",
+            r"REDACTED_",
+        )
+        return any(re.search(pat, text) for pat in secret_patterns)
+
+    def export_jarvis_dataset_for_unsloth(
+        self,
+        output_path: Optional[Path] = None,
+        categories: Optional[List[str]] = None,
+        min_confidence: float = 0.7,
+        min_importance: int = 5,
+        include_episodic: bool = True,
+        include_semantic: bool = True,
+        include_preferences: bool = True,
+        limit: int = 2000,
+    ) -> Dict[str, Any]:
+        """
+        Exporta dataset JSONL validado para fine-tuning Unsloth (ShareGPT + Alpaca format):
+          - Inclui somente memórias aprovadas (exclui fact_keys com conflito PENDING_CONFIRMATION).
+          - Filtra rigorosamente segredos, credenciais, tokens e dados sensíveis.
+          - Permite seleção explícita de categorias (`categories`).
+          - Preserva 100% da memória original intacta (leitura pura).
+          - Referência: https://github.com/unslothai/unsloth
+        """
+        target_path = Path(output_path) if output_path else (self.vault_dir / "datasets" / "jarvis_unsloth_dataset.jsonl")
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        allowed_cats = {c.strip().lower() for c in categories if c.strip()} if categories else None
+
+        records: List[Dict[str, Any]] = []
+        skipped_unapproved = 0
+        skipped_sensitive = 0
+        skipped_category = 0
+
+        system_prompt = (
+            "Você é o J.A.R.V.I.S. (RAFAEL OS), assistente executivo e engenheiro de sistemas sênior. "
+            "Responda com precisão técnica, clareza e honestidade epistêmica."
+        )
+
+        with self._connect() as conn:
+            pending_conflict_keys = {
+                str(r["fact_key"])
+                for r in conn.execute(
+                    "SELECT fact_key FROM memory_conflicts WHERE status = 'PENDING_CONFIRMATION';"
+                ).fetchall()
+            }
+
+            if include_semantic:
+                sem_rows = conn.execute(
+                    "SELECT * FROM semantic_memory ORDER BY updated_at DESC LIMIT ?;",
+                    (limit,),
+                ).fetchall()
+                for r in sem_rows:
+                    fkey = str(r["fact_key"])
+                    cat = str(r["category"] or "geral").lower()
+                    sens = str(r["sensitivity"] or "internal").lower()
+                    conf = float(r["confidence"] or 0.0)
+                    title = str(r["title"] or fkey).strip()
+                    val = str(r["value"] or "").strip()
+
+                    if fkey in pending_conflict_keys or conf < min_confidence:
+                        skipped_unapproved += 1
+                        continue
+                    if sens in ("secret", "confidential", "restricted", "credentials", "private_secret"):
+                        skipped_sensitive += 1
+                        continue
+                    if allowed_cats is not None and cat not in allowed_cats:
+                        skipped_category += 1
+                        continue
+                    if self._contains_sensitive_or_secret_data(f"{title}\n{val}"):
+                        skipped_sensitive += 1
+                        continue
+                    if not val:
+                        continue
+
+                    instruction = f"Consulte o conhecimento verificado do J.A.R.V.I.S. sobre '{title}' (categoria: {cat})."
+                    records.append(
+                        {
+                            "instruction": instruction,
+                            "input": f"URI: {r['uri']}",
+                            "output": val,
+                            "conversations": [
+                                {"from": "system", "value": system_prompt},
+                                {"from": "human", "value": instruction},
+                                {"from": "gpt", "value": val},
+                            ],
+                            "metadata": {
+                                "uri": r["uri"],
+                                "layer": "semantic",
+                                "category": cat,
+                                "confidence": conf,
+                                "source": r["source"],
+                                "approved": True,
+                            },
+                        }
+                    )
+
+            if include_preferences:
+                pref_rows = conn.execute("SELECT * FROM preference_memory ORDER BY updated_at DESC;").fetchall()
+                for r in pref_rows:
+                    cat = str(r["category"] or "preferencia").lower()
+                    conf = float(r["confidence"] or 0.0)
+                    pkey = str(r["pref_key"]).strip()
+                    pval = str(r["pref_value"]).strip()
+
+                    if conf < min_confidence:
+                        skipped_unapproved += 1
+                        continue
+                    if allowed_cats is not None and cat not in allowed_cats and "preference" not in allowed_cats and "preferencia" not in allowed_cats:
+                        skipped_category += 1
+                        continue
+                    if self._contains_sensitive_or_secret_data(f"{pkey}\n{pval}"):
+                        skipped_sensitive += 1
+                        continue
+                    if not pval:
+                        continue
+
+                    instruction = f"Qual é a preferência verificada configurada para '{pkey}'?"
+                    records.append(
+                        {
+                            "instruction": instruction,
+                            "input": f"URI: {r['uri']}",
+                            "output": pval,
+                            "conversations": [
+                                {"from": "system", "value": system_prompt},
+                                {"from": "human", "value": instruction},
+                                {"from": "gpt", "value": pval},
+                            ],
+                            "metadata": {
+                                "uri": r["uri"],
+                                "layer": "preference",
+                                "category": cat,
+                                "confidence": conf,
+                                "source": r["source"],
+                                "approved": True,
+                            },
+                        }
+                    )
+
+            if include_episodic:
+                ep_rows = conn.execute(
+                    "SELECT * FROM episodic_memory WHERE importance >= ? ORDER BY id DESC LIMIT ?;",
+                    (min_importance, limit),
+                ).fetchall()
+                for r in ep_rows:
+                    ev_type = str(r["event_type"] or "interaction").lower()
+                    u_in = str(r["user_input"] or "").strip()
+                    a_out = str(r["assistant_reply"] or "").strip()
+                    err_enc = str(r["error_encountered"] or "").strip()
+
+                    if err_enc and not str(r["solution_applied"] or "").strip():
+                        skipped_unapproved += 1
+                        continue
+                    if allowed_cats is not None and ev_type not in allowed_cats and "episodic" not in allowed_cats:
+                        skipped_category += 1
+                        continue
+                    if self._contains_sensitive_or_secret_data(f"{u_in}\n{a_out}"):
+                        skipped_sensitive += 1
+                        continue
+                    if not u_in or not a_out:
+                        continue
+
+                    records.append(
+                        {
+                            "instruction": u_in,
+                            "input": "",
+                            "output": a_out,
+                            "conversations": [
+                                {"from": "system", "value": system_prompt},
+                                {"from": "human", "value": u_in},
+                                {"from": "gpt", "value": a_out},
+                            ],
+                            "metadata": {
+                                "uri": r["uri"],
+                                "layer": "episodic",
+                                "category": ev_type,
+                                "importance": int(r["importance"] or 5),
+                                "source": r["source_db"],
+                                "approved": True,
+                            },
+                        }
+                    )
+
+        lines_written = 0
+        with target_path.open("w", encoding="utf-8") as f:
+            for item in records[:limit]:
+                line = json.dumps(item, ensure_ascii=False)
+                json.loads(line)  # Validação estrita de cada linha JSONL
+                f.write(line + "\n")
+                lines_written += 1
+
+        return {
+            "status": "EXPORTED",
+            "format": "jsonl_unsloth_sharegpt_alpaca",
+            "reference": "https://github.com/unslothai/unsloth",
+            "output_path": str(target_path),
+            "records_exported": lines_written,
+            "categories_filter": sorted(list(allowed_cats)) if allowed_cats else "ALL",
+            "skipped_unapproved_or_conflicted": skipped_unapproved,
+            "skipped_sensitive_or_secrets": skipped_sensitive,
+            "skipped_by_category": skipped_category,
+            "original_memory_preserved": True,
+        }
+
+
+def export_jarvis_dataset_for_unsloth(
+    memory_manager: Optional[MemoryManager] = None,
+    output_path: Optional[Path] = None,
+    categories: Optional[List[str]] = None,
+    min_confidence: float = 0.7,
+    min_importance: int = 5,
+    limit: int = 2000,
+) -> Dict[str, Any]:
+    mm = memory_manager or MemoryManager(auto_migrate_legacy=False)
+    return mm.export_jarvis_dataset_for_unsloth(
+        output_path=output_path,
+        categories=categories,
+        min_confidence=min_confidence,
+        min_importance=min_importance,
+        limit=limit,
+    )

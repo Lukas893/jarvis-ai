@@ -1,0 +1,60 @@
+{
+  "summary": {
+    "total": 5,
+    "aa_pass": 5,
+    "aa_fail": 0,
+    "aaa_pass": 5
+  },
+  "pairs": [
+    {
+      "fg": "--text",
+      "bg": "--bg",
+      "size": "normal",
+      "ratio": 18.26,
+      "aa": true,
+      "aaa": true,
+      "fg_hex": "#f1f1f1",
+      "bg_hex": "#030303"
+    },
+    {
+      "fg": "--text",
+      "bg": "--surface",
+      "size": "normal",
+      "ratio": 14.59,
+      "aa": true,
+      "aaa": true,
+      "fg_hex": "#f1f1f1",
+      "bg_hex": "#1f1f1f"
+    },
+    {
+      "fg": "--text-muted",
+      "bg": "--bg",
+      "size": "normal",
+      "ratio": 8.88,
+      "aa": true,
+      "aaa": true,
+      "fg_hex": "#aaaaaa",
+      "bg_hex": "#030303"
+    },
+    {
+      "fg": "--accent",
+      "bg": "--bg",
+      "size": "ui",
+      "ratio": 20.62,
+      "aa": true,
+      "aaa": true,
+      "fg_hex": "#ffffff",
+      "bg_hex": "#030303"
+    },
+    {
+      "fg": "--accent",
+      "bg": "--surface",
+      "size": "ui",
+      "ratio": 16.48,
+      "aa": true,
+      "aaa": true,
+      "fg_hex": "#ffffff",
+      "bg_hex": "#1f1f1f"
+    }
+  ]
+}

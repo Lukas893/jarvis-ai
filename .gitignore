@@ -29,3 +29,13 @@ server/public/audio/*.txt
 server/audio_cache/
 vault/outputs/rea_evidence/
 *.log
+
+apps/gods-eye-view/.env
+apps/gods-eye-view/.env.*
+apps/gods-eye-view/node_modules/
+
+# Staging temporário, traces Playwright e bancos locais de runtime
+vault/outputs/apps/.tmp_*/
+.playwright-mcp/
+vault/*.db
+vault/karpathy_graph_db.json

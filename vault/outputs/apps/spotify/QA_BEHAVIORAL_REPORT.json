@@ -1,0 +1,496 @@
+{
+  "passed": true,
+  "staging_dir": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770",
+  "timestamp": "2026-12-15T22:15:00.935449",
+  "duration_ms": 10143.3,
+  "modular_structure": {
+    "valid": true,
+    "missing": [],
+    "empty": [],
+    "imports_ok": true,
+    "files": [
+      {
+        "path": "index.html",
+        "bytes": 474,
+        "lines": 15
+      },
+      {
+        "path": "styles/tokens.css",
+        "bytes": 1783,
+        "lines": 56
+      },
+      {
+        "path": "styles/app.css",
+        "bytes": 7484,
+        "lines": 94
+      },
+      {
+        "path": "src/data.js",
+        "bytes": 6941,
+        "lines": 258
+      },
+      {
+        "path": "src/store.js",
+        "bytes": 8313,
+        "lines": 258
+      },
+      {
+        "path": "src/components.js",
+        "bytes": 6203,
+        "lines": 117
+      },
+      {
+        "path": "src/pages.js",
+        "bytes": 3489,
+        "lines": 103
+      },
+      {
+        "path": "src/main.js",
+        "bytes": 11910,
+        "lines": 340
+      }
+    ]
+  },
+  "loaded_modules_http_200": [
+    "styles/tokens.css",
+    "styles/app.css",
+    "src/main.js",
+    "src/data.js",
+    "src/store.js",
+    "src/components.js",
+    "src/pages.js",
+    "assets/cover_01.svg",
+    "assets/cover_02.svg",
+    "assets/cover_03.svg",
+    "assets/cover_04.svg",
+    "assets/cover_05.svg",
+    "assets/cover_06.svg",
+    "assets/cover_07.svg",
+    "assets/cover_08.svg",
+    "assets/cover_09.svg",
+    "assets/cover_10.svg",
+    "assets/cover_11.svg",
+    "assets/cover_12.svg",
+    "assets/audio/track_01.wav"
+  ],
+  "groups": {
+    "images_and_content": {
+      "status": "PASS",
+      "visible_images": 12,
+      "loaded_images": 12,
+      "broken_images": [],
+      "main_text_len": 559,
+      "empty_sections": 0,
+      "cards_count": 12,
+      "has_undefined_text": false,
+      "undefined_snippet": null
+    },
+    "visual_layout": {
+      "status": "PASS",
+      "visible_cards": 12,
+      "horizontal_card_pairs": 21,
+      "multi_column_grid": true,
+      "min_card_width_px": 211,
+      "max_card_width_px": 211,
+      "search_styled": true,
+      "search_dims": {
+        "w": 540,
+        "h": 42
+      },
+      "css_rules_count": 72,
+      "dom_classes_count": 32,
+      "matched_classes_count": 22,
+      "css_class_coverage": 0.688,
+      "unmatched_classes_sample": [
+        "sidebar-brand",
+        "brand-name",
+        "sidebar-nav",
+        "sidebar-footer",
+        "nav-badge",
+        "page-section",
+        "page-criar-playlist",
+        "section-sub",
+        "card-actions",
+        "icon-btn"
+      ]
+    },
+    "navigation": {
+      "status": "PASS",
+      "tabs_clicked": 5,
+      "visited": [
+        {
+          "route": "criar",
+          "active_route": "criar",
+          "heading": "Criar Playlist",
+          "content_len": 559
+        },
+        {
+          "route": "criar_playlist",
+          "active_route": "criar_playlist",
+          "heading": "Nova Playlist",
+          "content_len": 547
+        },
+        {
+          "route": "explore_podcasts",
+          "active_route": "explore_podcasts",
+          "heading": "Explore Podcasts",
+          "content_len": 539
+        },
+        {
+          "route": "podcasts_web",
+          "active_route": "podcasts_web",
+          "heading": "Podcasts Web",
+          "content_len": 529
+        },
+        {
+          "route": "profile",
+          "active_route": "__404__",
+          "heading": "404 — Página não encontrada",
+          "content_len": 86
+        }
+      ]
+    },
+    "search": {
+      "status": "PASS",
+      "found_input": true,
+      "query": "Echoes",
+      "before_count": 12,
+      "filtered_count": 2,
+      "no_match_count": 0,
+      "restored_count": 12
+    },
+    "favorites_queue_persistence": {
+      "status": "PASS",
+      "favorite_id": "item_01",
+      "queue_id": "item_01",
+      "pre_reload": [
+        "jarvis_app_spotify_v1"
+      ],
+      "fav_pressed_after_reload": true,
+      "has_fav_in_storage": true,
+      "has_queue_in_storage": true,
+      "queue_count_after_reload": 1
+    },
+    "player_media": {
+      "status": "PASS",
+      "applicable": true,
+      "play_button_found": true,
+      "audio_state": {
+        "src": "http://127.0.0.1:15973/assets/audio/track_01.wav",
+        "readyState": 4,
+        "paused": false,
+        "currentTime": 0.78,
+        "duration": 10,
+        "error": null
+      }
+    },
+    "interactive_integrity": {
+      "status": "PASS",
+      "category_chip_works": true,
+      "collection_shortcut_works": true,
+      "modal_buttons_checked": [],
+      "dead_buttons_detected": []
+    },
+    "responsiveness": {
+      "status": "PASS",
+      "desktop_1440x900": {
+        "inner_width": 1440,
+        "scroll_width": 1440,
+        "overflow_x_px": 0,
+        "nav_visible": true
+      },
+      "mobile_390x844": {
+        "inner_width": 390,
+        "scroll_width": 390,
+        "overflow_x_px": 0,
+        "nav_visible": true
+      }
+    },
+    "console_and_network": {
+      "status": "PASS",
+      "pageerror_count": 0,
+      "console_error_count": 0,
+      "http_4xx_5xx_count": 0,
+      "page_errors": [],
+      "console_errors": [],
+      "http_failures": [],
+      "modules_loaded_200": [
+        "styles/tokens.css",
+        "styles/app.css",
+        "src/data.js",
+        "src/store.js",
+        "src/components.js",
+        "src/pages.js",
+        "src/main.js"
+      ],
+      "modules_missing_from_network": []
+    }
+  },
+  "errors": [],
+  "not_found_404_check": {
+    "status": "PASS",
+    "rendered_404": true,
+    "route_attr": "__404__",
+    "heading": "404 — Página não encontrada"
+  },
+  "impeccable_audit": {
+    "executed": true,
+    "status": "PASS_CLEAN",
+    "exit_code": 0,
+    "target": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\index.html",
+    "findings_count": 0,
+    "findings": [],
+    "duration_ms": 864.88,
+    "stderr": "npm notice run rafael-ai-system@1.0.0 npx\nnpm notice run impeccable detect --json C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\index.html\n"
+  },
+  "replica_skill": {
+    "status": "PASS",
+    "failed_tools": [],
+    "skipped_tools": {},
+    "tools": {
+      "imgdiff": {
+        "tool": "replica_imgdiff",
+        "status": "PASS",
+        "executed": true,
+        "script_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\design_skills\\replica-skill\\replica-diff\\imgdiff.py",
+        "script_version_hash": "a45e8f58b3ad",
+        "command": [
+          "python",
+          "server/design_skills/replica-skill/replica-diff/imgdiff.py",
+          "vault/outputs/rea_evidence/reverse_ref_spotify.png",
+          "vault/outputs/apps/.tmp_spotify_20261215_220637_770/print.png",
+          "--mode",
+          "layout",
+          "--width",
+          "480",
+          "--cols",
+          "12",
+          "--json",
+          "--out",
+          "vault/outputs/apps/.tmp_spotify_20261215_220637_770/replica_diff.png"
+        ],
+        "exit_code": 0,
+        "duration_ms": 2104.19,
+        "metrics": {
+          "mode": "layout",
+          "original": {
+            "width": 1440,
+            "height": 900
+          },
+          "clone": {
+            "width": 1440,
+            "height": 900
+          },
+          "compared_at": {
+            "width": 480,
+            "height": 300
+          },
+          "height_delta_pct": 0.0,
+          "score": 30.8,
+          "verdict": "different",
+          "regions": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 900,
+              "cells": 65,
+              "where": "middle centre"
+            },
+            {
+              "x": 960,
+              "y": 600,
+              "w": 120,
+              "h": 240,
+              "cells": 2,
+              "where": "bottom right"
+            },
+            {
+              "x": 1320,
+              "y": 840,
+              "w": 120,
+              "h": 60,
+              "cells": 1,
+              "where": "bottom right"
+            }
+          ],
+          "files": {
+            "original": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\rea_evidence\\reverse_ref_spotify.png",
+            "clone": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\print.png"
+          },
+          "diff_image": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\replica_diff.png"
+        },
+        "artifacts": {
+          "diff_png": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\replica_diff.png",
+          "imgdiff_json": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\replica_imgdiff.json"
+        },
+        "error": null
+      },
+      "contrast": {
+        "tool": "replica_contrast",
+        "status": "PASS",
+        "executed": true,
+        "script_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\design_skills\\replica-skill\\replica-design\\contrast.py",
+        "script_version_hash": "9a903147741b",
+        "command": [
+          "python",
+          "server/design_skills/replica-skill/replica-design/contrast.py",
+          "vault/outputs/apps/.tmp_spotify_20261215_220637_770/replica_contrast_tokens.json",
+          "--json"
+        ],
+        "exit_code": 0,
+        "duration_ms": 56.44,
+        "metrics": {
+          "summary": {
+            "total": 5,
+            "aa_pass": 5,
+            "aa_fail": 0,
+            "aaa_pass": 5
+          },
+          "pairs": [
+            {
+              "fg": "--text",
+              "bg": "--bg",
+              "size": "normal",
+              "ratio": 18.26,
+              "aa": true,
+              "aaa": true,
+              "fg_hex": "#f1f1f1",
+              "bg_hex": "#030303"
+            },
+            {
+              "fg": "--text",
+              "bg": "--surface",
+              "size": "normal",
+              "ratio": 14.59,
+              "aa": true,
+              "aaa": true,
+              "fg_hex": "#f1f1f1",
+              "bg_hex": "#1f1f1f"
+            },
+            {
+              "fg": "--text-muted",
+              "bg": "--bg",
+              "size": "normal",
+              "ratio": 8.88,
+              "aa": true,
+              "aaa": true,
+              "fg_hex": "#aaaaaa",
+              "bg_hex": "#030303"
+            },
+            {
+              "fg": "--accent",
+              "bg": "--bg",
+              "size": "ui",
+              "ratio": 20.62,
+              "aa": true,
+              "aaa": true,
+              "fg_hex": "#ffffff",
+              "bg_hex": "#030303"
+            },
+            {
+              "fg": "--accent",
+              "bg": "--surface",
+              "size": "ui",
+              "ratio": 16.48,
+              "aa": true,
+              "aaa": true,
+              "fg_hex": "#ffffff",
+              "bg_hex": "#1f1f1f"
+            }
+          ]
+        },
+        "artifacts": {
+          "tokens_json": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\replica_contrast_tokens.json",
+          "contrast_json": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\replica_contrast.json"
+        },
+        "error": null
+      },
+      "parity": {
+        "tool": "replica_parity",
+        "status": "PASS",
+        "executed": true,
+        "script_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\server\\design_skills\\replica-skill\\replica-diff\\parity.py",
+        "script_version_hash": "2f629cbd89de",
+        "command": [
+          "python",
+          "server/design_skills/replica-skill/replica-diff/parity.py",
+          "vault/outputs/apps/.tmp_spotify_20261215_220637_770/replica_features.csv",
+          "--json",
+          "--visual",
+          "vault/outputs/apps/.tmp_spotify_20261215_220637_770/replica_imgdiff.json"
+        ],
+        "exit_code": 0,
+        "duration_ms": 57.72,
+        "metrics": {
+          "feature_score": 100.0,
+          "counted": 12,
+          "must_have_done": 10,
+          "must_have_total": 10,
+          "by_area": [
+            {
+              "area": "navigation",
+              "score": 100.0,
+              "features": 4
+            },
+            {
+              "area": "runtime",
+              "score": 100.0,
+              "features": 1
+            },
+            {
+              "area": "content",
+              "score": 100.0,
+              "features": 1
+            },
+            {
+              "area": "layout",
+              "score": 100.0,
+              "features": 1
+            },
+            {
+              "area": "interaction",
+              "score": 100.0,
+              "features": 2
+            },
+            {
+              "area": "state",
+              "score": 100.0,
+              "features": 1
+            },
+            {
+              "area": "responsive",
+              "score": 100.0,
+              "features": 1
+            },
+            {
+              "area": "media",
+              "score": 100.0,
+              "features": 1
+            }
+          ],
+          "missing": [],
+          "skipped": [],
+          "extras": [],
+          "problems": [],
+          "visual": [
+            {
+              "file": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\print.png",
+              "score": 30.8,
+              "mode": "layout"
+            }
+          ],
+          "layout_score": 30.8,
+          "overall": 86.2
+        },
+        "artifacts": {
+          "features_csv": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\replica_features.csv",
+          "visual_json": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\replica_imgdiff.json",
+          "parity_json": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\replica_parity.json"
+        },
+        "error": null
+      }
+    }
+  },
+  "failed_groups": []
+}

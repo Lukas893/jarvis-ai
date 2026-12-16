@@ -1,0 +1,882 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-16T01:06:39.835398+00:00",
+  "reverse_ir_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\REVERSE_IR.json",
+  "reverse_ir_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+  "source_evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+  "ledger_evidence_id": "ev_a4635d4d4334015f549fbc22751ac3c665a0306382b37962d18cb5c074b1e63e",
+  "mcp_session": {
+    "pid": 3676,
+    "reused_session": true,
+    "calls": [
+      {
+        "tool_name": "inspect_artifact",
+        "pid": 3676,
+        "reused_session": false,
+        "duration_ms": 2041.24,
+        "status": "PASS",
+        "error": null
+      },
+      {
+        "tool_name": "get_evidence_bundle",
+        "pid": 3676,
+        "reused_session": true,
+        "duration_ms": 3.0,
+        "status": "PASS",
+        "error": null
+      },
+      {
+        "tool_name": "build_reconstruction_obligation_ledger",
+        "pid": 3676,
+        "reused_session": true,
+        "duration_ms": 15.57,
+        "status": "PASS",
+        "error": null
+      }
+    ]
+  },
+  "obligations_catalog": [
+    {
+      "obligation_id": "route.criar",
+      "kind": "route",
+      "route_id": "criar",
+      "title": "Route criar (Criar)",
+      "family": "navigation-route",
+      "location": "reverse_ir.routes_graph[criar]",
+      "expected_file": "src/pages.js"
+    },
+    {
+      "obligation_id": "route.criar_playlist",
+      "kind": "route",
+      "route_id": "criar_playlist",
+      "title": "Route criar_playlist (Criar playlist)",
+      "family": "navigation-route",
+      "location": "reverse_ir.routes_graph[criar_playlist]",
+      "expected_file": "src/pages.js"
+    },
+    {
+      "obligation_id": "route.explore_podcasts",
+      "kind": "route",
+      "route_id": "explore_podcasts",
+      "title": "Route explore_podcasts (Explore podcasts)",
+      "family": "navigation-route",
+      "location": "reverse_ir.routes_graph[explore_podcasts]",
+      "expected_file": "src/pages.js"
+    },
+    {
+      "obligation_id": "route.podcasts_web",
+      "kind": "route",
+      "route_id": "podcasts_web",
+      "title": "Route podcasts_web (Podcasts Web)",
+      "family": "navigation-route",
+      "location": "reverse_ir.routes_graph[podcasts_web]",
+      "expected_file": "src/pages.js"
+    },
+    {
+      "obligation_id": "module.index_html",
+      "kind": "module",
+      "route_id": "",
+      "title": "Entry HTML shell",
+      "family": "modular-file",
+      "location": "index.html",
+      "expected_file": "index.html"
+    },
+    {
+      "obligation_id": "module.tokens_css",
+      "kind": "module",
+      "route_id": "",
+      "title": "Design tokens stylesheet",
+      "family": "modular-file",
+      "location": "styles/tokens.css",
+      "expected_file": "styles/tokens.css"
+    },
+    {
+      "obligation_id": "module.app_css",
+      "kind": "module",
+      "route_id": "",
+      "title": "Application layout stylesheet",
+      "family": "modular-file",
+      "location": "styles/app.css",
+      "expected_file": "styles/app.css"
+    },
+    {
+      "obligation_id": "module.data_js",
+      "kind": "module",
+      "route_id": "",
+      "title": "Domain catalog and routes data module",
+      "family": "modular-file",
+      "location": "src/data.js",
+      "expected_file": "src/data.js"
+    },
+    {
+      "obligation_id": "module.store_js",
+      "kind": "module",
+      "route_id": "",
+      "title": "Reactive state store module",
+      "family": "modular-file",
+      "location": "src/store.js",
+      "expected_file": "src/store.js"
+    },
+    {
+      "obligation_id": "module.components_js",
+      "kind": "module",
+      "route_id": "",
+      "title": "UI components renderer module",
+      "family": "modular-file",
+      "location": "src/components.js",
+      "expected_file": "src/components.js"
+    },
+    {
+      "obligation_id": "module.pages_js",
+      "kind": "module",
+      "route_id": "",
+      "title": "Route pages renderer module",
+      "family": "modular-file",
+      "location": "src/pages.js",
+      "expected_file": "src/pages.js"
+    },
+    {
+      "obligation_id": "module.main_js",
+      "kind": "module",
+      "route_id": "",
+      "title": "Application bootstrap and event kernel",
+      "family": "modular-file",
+      "location": "src/main.js",
+      "expected_file": "src/main.js"
+    }
+  ],
+  "rea_ledger": {
+    "schema": "ReconstructionObligationLedger",
+    "ledger_id": "rol_511574924c61e32eb7f1d9759db524b53634031a5d0b40ed073a4de8c6f6d849",
+    "closure_digest": "4412dca80aa31c4d4fbb0793f3c2a2646fa3c54da23c4f0d1b42049153f3a945",
+    "status": "open",
+    "coverage": {
+      "status": "complete"
+    },
+    "summary": {
+      "total": 12,
+      "required": 12,
+      "verified": 0,
+      "required_open": 12,
+      "by_status": [
+        {
+          "key": "unowned",
+          "count": 12
+        },
+        {
+          "key": "characterized",
+          "count": 0
+        },
+        {
+          "key": "implemented",
+          "count": 0
+        },
+        {
+          "key": "verified",
+          "count": 0
+        },
+        {
+          "key": "contradicted",
+          "count": 0
+        },
+        {
+          "key": "blocked",
+          "count": 0
+        },
+        {
+          "key": "out-of-scope",
+          "count": 0
+        },
+        {
+          "key": "unknown",
+          "count": 0
+        }
+      ],
+      "by_application_layer": [
+        {
+          "key": "cli",
+          "count": 0
+        },
+        {
+          "key": "protocol",
+          "count": 0
+        },
+        {
+          "key": "electron",
+          "count": 0
+        },
+        {
+          "key": "persistence",
+          "count": 0
+        },
+        {
+          "key": "process",
+          "count": 0
+        },
+        {
+          "key": "runtime",
+          "count": 0
+        },
+        {
+          "key": "packaging",
+          "count": 0
+        },
+        {
+          "key": "native-abi",
+          "count": 0
+        },
+        {
+          "key": "application",
+          "count": 12
+        },
+        {
+          "key": "other",
+          "count": 0
+        }
+      ],
+      "by_evidence_authority": [
+        {
+          "key": "shipped-artifact",
+          "count": 12
+        },
+        {
+          "key": "controlled-replay",
+          "count": 0
+        },
+        {
+          "key": "historical-reference",
+          "count": 0
+        },
+        {
+          "key": "external-service",
+          "count": 0
+        },
+        {
+          "key": "analyst-inference",
+          "count": 0
+        }
+      ],
+      "by_source_state": [
+        {
+          "key": "candidate",
+          "count": 0
+        },
+        {
+          "key": "observed",
+          "count": 0
+        },
+        {
+          "key": "reviewed",
+          "count": 12
+        },
+        {
+          "key": "unknown",
+          "count": 0
+        }
+      ]
+    },
+    "reports": {
+      "missing_owner_obligation_ids": [
+        "module.app_css",
+        "module.components_js",
+        "module.data_js",
+        "module.index_html",
+        "module.main_js",
+        "module.pages_js",
+        "module.store_js",
+        "module.tokens_css",
+        "route.criar",
+        "route.criar_playlist",
+        "route.explore_podcasts",
+        "route.podcasts_web"
+      ],
+      "missing_verifier_obligation_ids": [],
+      "contradicted_obligation_ids": [],
+      "residual_unknown_ids": []
+    },
+    "ownership_graph": [],
+    "dependency_graph": [],
+    "obligations": [
+      {
+        "obligation_id": "module.app_css",
+        "obligation_version": 1,
+        "title": "Application layout stylesheet",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "modular-file",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "styles/app.css"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "module.components_js",
+        "obligation_version": 1,
+        "title": "UI components renderer module",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "modular-file",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "src/components.js"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "module.data_js",
+        "obligation_version": 1,
+        "title": "Domain catalog and routes data module",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "modular-file",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "src/data.js"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "module.index_html",
+        "obligation_version": 1,
+        "title": "Entry HTML shell",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "modular-file",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "index.html"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "module.main_js",
+        "obligation_version": 1,
+        "title": "Application bootstrap and event kernel",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "modular-file",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "src/main.js"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "module.pages_js",
+        "obligation_version": 1,
+        "title": "Route pages renderer module",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "modular-file",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "src/pages.js"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "module.store_js",
+        "obligation_version": 1,
+        "title": "Reactive state store module",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "modular-file",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "src/store.js"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "module.tokens_css",
+        "obligation_version": 1,
+        "title": "Design tokens stylesheet",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "modular-file",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "styles/tokens.css"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "route.criar",
+        "obligation_version": 1,
+        "title": "Route criar (Criar)",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "navigation-route",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "reverse_ir.routes_graph[criar]"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "route.criar_playlist",
+        "obligation_version": 1,
+        "title": "Route criar_playlist (Criar playlist)",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "navigation-route",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "reverse_ir.routes_graph[criar_playlist]"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "route.explore_podcasts",
+        "obligation_version": 1,
+        "title": "Route explore_podcasts (Explore podcasts)",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "navigation-route",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "reverse_ir.routes_graph[explore_podcasts]"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      },
+      {
+        "obligation_id": "route.podcasts_web",
+        "obligation_version": 1,
+        "title": "Route podcasts_web (Podcasts Web)",
+        "origin": "reviewed",
+        "application_layer": "application",
+        "family": "navigation-route",
+        "target": {
+          "artifact_sha256": "980be2110cd8b4584f597be92327f9daba5c9642d50e503ecc07b9c3857855ad",
+          "application_node_id": null,
+          "semantic_node_id": null,
+          "location": "reverse_ir.routes_graph[podcasts_web]"
+        },
+        "authority_references": [
+          {
+            "evidence_id": "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b",
+            "authority": "shipped-artifact",
+            "state": "candidate",
+            "location": "/evidence/ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+          }
+        ],
+        "source_state": "reviewed",
+        "observed_cases": [],
+        "required": true,
+        "required_case_kinds": [
+          "positive"
+        ],
+        "required_original_authority": "static",
+        "required_fixture_authority": "unit",
+        "required_verifier_authority": "unit",
+        "requires_parser_type": false,
+        "dependency_obligation_ids": [],
+        "residual_unknown_ids": [],
+        "unavailable_authority": [],
+        "required_next_evidence": [],
+        "binding": null,
+        "status": "unowned",
+        "diagnostics": [
+          {
+            "code": "missing-original-case",
+            "detail": "Original positive behavior has not been observed."
+          },
+          {
+            "code": "missing-owner",
+            "detail": "No reconstruction manifest binding owns this obligation."
+          }
+        ]
+      }
+    ],
+    "evidence_links": [
+      "ev_6af2d0f1d55095041be49bc57ec1a7a31de827a7210036dcb5e1625020e6be2b"
+    ],
+    "limitations": []
+  }
+}

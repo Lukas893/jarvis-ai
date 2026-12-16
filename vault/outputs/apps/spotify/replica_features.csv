@@ -1,0 +1,13 @@
+feature,area,priority,original,clone,notes
+route:criar (Criar),navigation,must,yes,done,source=dom
+route:criar_playlist (Criar playlist),navigation,must,yes,done,source=dom
+route:explore_podcasts (Explore podcasts),navigation,must,yes,done,source=dom
+route:podcasts_web (Podcasts Web),navigation,must,yes,done,source=dom
+qa_group:console_and_network,runtime,must,yes,done,qa_status=PASS
+qa_group:images_and_content,content,must,yes,done,qa_status=PASS
+qa_group:visual_layout,layout,must,yes,done,qa_status=PASS
+qa_group:search,interaction,should,yes,done,qa_status=PASS
+qa_group:favorites_queue_persistence,state,should,yes,done,qa_status=PASS
+qa_group:interactive_integrity,interaction,must,yes,done,qa_status=PASS
+qa_group:responsiveness,responsive,must,yes,done,qa_status=PASS
+qa_group:player_media,media,must,yes,done,qa_status=PASS

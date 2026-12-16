@@ -139,16 +139,19 @@ class AndroidArtemisConnector:
 
     @staticmethod
     def find_adb_binary() -> Optional[str]:
-        adb_in_path = shutil.which("adb")
-        if adb_in_path:
-            return adb_in_path
+        workspace_root = Path(__file__).resolve().parents[2]
         common_paths = [
+            workspace_root / "server" / "platform-tools" / "adb.exe",
+            workspace_root / "platform-tools" / "adb.exe",
             Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk" / "platform-tools" / "adb.exe",
             Path("C:/Android/platform-tools/adb.exe"),
         ]
         for cp in common_paths:
             if cp.exists():
-                return str(cp)
+                return str(cp.resolve())
+        adb_in_path = shutil.which("adb")
+        if adb_in_path:
+            return adb_in_path
         return None
 
     @staticmethod
@@ -191,11 +194,26 @@ class AndroidArtemisConnector:
             except Exception as exc:
                 raw_out = f"Erro ao consultar ADB: {exc}"
 
+        phone_ctrl_serial = ""
+        try:
+            try:
+                from phone_controller import PhoneController
+            except ImportError:
+                from server.phone_controller import PhoneController
+            phone_ctrl_serial = PhoneController.get_active_serial() or ""
+            for s_dev in PhoneController.list_connected_devices():
+                if not any(d.get("serial") == s_dev for d in devices):
+                    devices.append({"serial": s_dev, "state": "device", "details": "PhoneController TCP 5037"})
+        except Exception:
+            pass
+
         return {
-            "pattern": "Google ARTEMIS (ADB + Logcat + UI Hierarchy + MCP REA Bridge)",
+            "pattern": "Google ARTEMIS + PhoneController Unified Bridge (ADB + Logcat + UI Hierarchy + MCP REA)",
             "adb_binary": adb_bin,
             "adb_available": adb_bin is not None,
             "adb_server_ready": adb_ready,
+            "phone_controller_bridge": True,
+            "active_serial": phone_ctrl_serial or (devices[0]["serial"] if devices else ""),
             "connected_devices": devices,
             "device_count": len(devices),
             "rea_mcp_tools": [
@@ -343,6 +361,11 @@ def register_all_phase4_tools(
     # Diretórios do workspace onde escrita Nível 1 é automática
     LEVEL_1_WRITE_PREFIXES = (
         "vault/outputs",
+        "vault/generated_sites",
+        "vault/generated_diagrams",
+        "vault/prospection",
+        "vault/datasets",
+        "vault/sandbox",
         "vault/raw",
         "vault/wiki",
         "server/evolutions",
@@ -383,6 +406,12 @@ def register_all_phase4_tools(
 
     def _fs_write_file(path: str, content: str, create_dirs: bool = True) -> Dict[str, Any]:
         target = tool_manager._resolve_safe_workspace_path(path)
+        rel_norm = str(target.relative_to(workspace_root)).replace("\\", "/")
+        if rel_norm.startswith("vault/sandbox/"):
+            from .quality_gates_and_superpowers import ModularQualityGate
+            qg = ModularQualityGate(project_root=workspace_root).evaluate_module(file_path=rel_norm, source_code=content)
+            if not qg["passed"]:
+                raise ValueError(qg["error"])
         if create_dirs:
             target.parent.mkdir(parents=True, exist_ok=True)
         existed = target.exists()
@@ -994,6 +1023,465 @@ def register_all_phase4_tools(
             permission_level=PermissionLevel.LEVEL_2_ENVIRONMENT,
             dynamic_level_evaluator=AndroidArtemisConnector.classify_android_action,
             timeout_sec=12.0,
+        )
+    )
+
+    # ═══════════════════════════════════════════════════════════════════════════════════════
+    # 8. FERRAMENTAS DA FASE 11 (QUALITY GATE 350 LINHAS, ARCHIFY, PROSPECTOR, SWARM, SKILLS)
+    # ═══════════════════════════════════════════════════════════════════════════════════════
+    from .agency_prospector import AgencyProspector
+    from .archify_generator import ArchifyDiagramGenerator
+    from .memory_manager import export_jarvis_dataset_for_unsloth
+    from .quality_gates_and_superpowers import ModularQualityGate
+    from .skills_and_documents import AnthropicDocumentSkillsEngine, UIUXProMaxEngine
+    from .swarm_site_builder import SwarmSiteBuilder
+
+    q_gate = ModularQualityGate(project_root=workspace_root)
+    archify_gen = ArchifyDiagramGenerator(project_root=workspace_root)
+    swarm_builder = SwarmSiteBuilder(project_root=workspace_root)
+    prospector = AgencyProspector(project_root=workspace_root, permission_manager=permission_manager, site_builder=swarm_builder)
+
+    def _verify_quality_gate(
+        path: str,
+        source_code: Optional[str] = None,
+        allow_non_code_exception: bool = True,
+        exception_reason: str = "",
+        is_legacy_untouched: bool = False,
+    ) -> Dict[str, Any]:
+        return q_gate.evaluate_module(
+            file_path=path,
+            source_code=source_code,
+            allow_non_code_exception=allow_non_code_exception,
+            exception_reason=exception_reason,
+            is_legacy_untouched=is_legacy_untouched,
+        )
+
+    def _archify_diagram_tool(
+        target: str = "server/core",
+        target_type: str = "auto",
+        title: str = "",
+        plan_data: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        return archify_gen.generate_diagram(target=target, target_type=target_type, title=title, plan_data=plan_data)
+
+    async def _agency_prospect_packager_tool(
+        niche: str,
+        city: str,
+        client_name: str = "",
+        public_url: str = "",
+        provided_facts: Optional[Dict[str, Any]] = None,
+        request_external_send: bool = False,
+        recipient_contact: str = "",
+        channel: str = "whatsapp",
+    ) -> Dict[str, Any]:
+        return await prospector.build_prospection_package(
+            niche=niche,
+            city=city,
+            client_name=client_name,
+            public_url=public_url,
+            provided_facts=provided_facts,
+            request_external_send=request_external_send,
+            recipient_contact=recipient_contact,
+            channel=channel,
+        )
+
+    async def _swarm_site_builder_tool(
+        briefing: str,
+        client_name: str = "",
+        niche: str = "",
+        city: str = "",
+        whatsapp: str = "",
+        address: str = "",
+        prices_info: str = "",
+    ) -> Dict[str, Any]:
+        return await swarm_builder.build_site(
+            briefing=briefing,
+            client_name=client_name,
+            niche=niche,
+            city=city,
+            whatsapp=whatsapp,
+            address=address,
+            prices_info=prices_info,
+        )
+
+    def _ui_ux_pro_max_search_tool(query: str, top_k: int = 3) -> Dict[str, Any]:
+        return {
+            "catalog_counts": UIUXProMaxEngine.get_catalog_counts(),
+            "results": UIUXProMaxEngine.search_bm25(query=query, top_k=top_k),
+        }
+
+    def _anthropic_office_doc_tool(path: str, doc_type: str, title: str, lines: Optional[List[str]] = None) -> Dict[str, Any]:
+        target = tool_manager._resolve_safe_workspace_path(path)
+        return AnthropicDocumentSkillsEngine.generate_document(output_path=target, doc_type=doc_type, title=title, lines=lines or [title])
+
+    def _unsloth_export_tool(
+        output_path: Optional[str] = None,
+        categories: Optional[List[str]] = None,
+        limit: int = 500,
+    ) -> Dict[str, Any]:
+        out_p = tool_manager._resolve_safe_workspace_path(output_path) if output_path else None
+        return export_jarvis_dataset_for_unsloth(output_path=out_p, categories=categories, limit=limit)
+
+    def _diagnostic_python_solver(script_path: str = "vault/outputs/projetos/solver_1794352606.py") -> Dict[str, Any]:
+        target = tool_manager._resolve_safe_workspace_path(script_path)
+        if not target.exists():
+            raise FileNotFoundError(f"Script solver não encontrado: {script_path}")
+        proc = subprocess.run(
+            [sys.executable, "-X", "utf8", str(target)],
+            cwd=str(workspace_root),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
+            timeout=10.0,
+        )
+        return {
+            "script": str(target.relative_to(workspace_root)).replace("\\", "/"),
+            "return_code": proc.returncode,
+            "stdout": (proc.stdout or "").strip(),
+            "stderr": (proc.stderr or "").strip(),
+        }
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="verify_modular_quality_gate",
+            description="Valida o Quality Gate de limite máximo de 350 linhas por módulo de código e registra exceções auditáveis.",
+            category="quality_gate",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string"},
+                    "source_code": {"type": "string"},
+                    "allow_non_code_exception": {"type": "boolean"},
+                    "exception_reason": {"type": "string"},
+                    "is_legacy_untouched": {"type": "boolean"},
+                },
+                "required": ["path"],
+                "additionalProperties": False,
+            },
+            handler=_verify_quality_gate,
+            permission_level=PermissionLevel.LEVEL_0_READ,
+            timeout_sec=8.0,
+        )
+    )
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="archify_diagram",
+            description="Analisa estaticamente codebase ou plano autorizado e gera diagrama HTML interativo em vault/generated_diagrams/ com proteção anti-XSS.",
+            category="architecture",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "target": {"type": "string"},
+                    "target_type": {"type": "string", "enum": ["auto", "codebase", "plan"]},
+                    "title": {"type": "string"},
+                    "plan_data": {"type": "object"},
+                },
+                "required": [],
+                "additionalProperties": False,
+            },
+            handler=_archify_diagram_tool,
+            permission_level=PermissionLevel.LEVEL_1_LOCAL_SAFE,
+            timeout_sec=15.0,
+        )
+    )
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="agency_prospect_packager",
+            description="Gera pacote completo de prospecção comercial em vault/prospection/<slug_cliente>/ sem inventar dados e sem envio automático (envio externo exige Nível 3 na fila ACTION).",
+            category="prospection",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "niche": {"type": "string"},
+                    "city": {"type": "string"},
+                    "client_name": {"type": "string"},
+                    "public_url": {"type": "string"},
+                    "provided_facts": {"type": "object"},
+                    "request_external_send": {"type": "boolean"},
+                    "recipient_contact": {"type": "string"},
+                    "channel": {"type": "string", "enum": ["whatsapp", "instagram"]},
+                },
+                "required": ["niche", "city"],
+                "additionalProperties": False,
+            },
+            handler=_agency_prospect_packager_tool,
+            permission_level=PermissionLevel.LEVEL_1_LOCAL_SAFE,
+            timeout_sec=25.0,
+        )
+    )
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="swarm_site_builder_tool",
+            description="Constrói site profissional completo em vault/generated_sites/<slug_cliente>/index.html via pipeline de 10 estágios e seleção dinâmica da Legião 281.",
+            category="web_builder",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "briefing": {"type": "string"},
+                    "client_name": {"type": "string"},
+                    "niche": {"type": "string"},
+                    "city": {"type": "string"},
+                    "whatsapp": {"type": "string"},
+                    "address": {"type": "string"},
+                    "prices_info": {"type": "string"},
+                },
+                "required": ["briefing"],
+                "additionalProperties": False,
+            },
+            handler=_swarm_site_builder_tool,
+            permission_level=PermissionLevel.LEVEL_1_LOCAL_SAFE,
+            timeout_sec=25.0,
+        )
+    )
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="ui_ux_pro_max_search",
+            description="Executa busca local BM25 de estilos, paletas, tipografia, diretrizes UX e presets de nichos (UI/UX Pro Max).",
+            category="design",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "query": {"type": "string"},
+                    "top_k": {"type": "integer"},
+                },
+                "required": ["query"],
+                "additionalProperties": False,
+            },
+            handler=_ui_ux_pro_max_search_tool,
+            permission_level=PermissionLevel.LEVEL_0_READ,
+            timeout_sec=5.0,
+        )
+    )
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="anthropic_office_document_tool",
+            description="Gera e valida arquivos PDF, DOCX, XLSX e PPTX compatíveis com as especificações Anthropic Official Skills.",
+            category="documents",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string"},
+                    "doc_type": {"type": "string", "enum": ["pdf", "docx", "xlsx", "pptx"]},
+                    "title": {"type": "string"},
+                    "lines": {"type": "array"},
+                },
+                "required": ["path", "doc_type", "title"],
+                "additionalProperties": False,
+            },
+            handler=_anthropic_office_doc_tool,
+            permission_level=PermissionLevel.LEVEL_1_LOCAL_SAFE,
+            timeout_sec=12.0,
+        )
+    )
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="export_jarvis_dataset_for_unsloth",
+            description="Exporta dataset JSONL validado para fine-tuning Unsloth apenas com memórias aprovadas e sem segredos.",
+            category="dataset",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "output_path": {"type": "string"},
+                    "categories": {"type": "array"},
+                    "limit": {"type": "integer"},
+                },
+                "required": [],
+                "additionalProperties": False,
+            },
+            handler=_unsloth_export_tool,
+            permission_level=PermissionLevel.LEVEL_1_LOCAL_SAFE,
+            timeout_sec=15.0,
+        )
+    )
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="diagnostic_python_solver",
+            description="Executa solver diagnóstico Python com UTF-8 garantido sob governança do ToolManager.",
+            category="diagnostics",
+            parameters_schema={
+                "type": "object",
+                "properties": {"script_path": {"type": "string"}},
+                "required": [],
+                "additionalProperties": False,
+            },
+            handler=_diagnostic_python_solver,
+            permission_level=PermissionLevel.LEVEL_1_LOCAL_SAFE,
+            timeout_sec=12.0,
+        )
+    )
+
+    # ═══════════════════════════════════════════════════════════════════════════════════════
+    # 9. FASE 12: OLHO DE DEUS (OSINT / RADAR), PONTE MOBILE BIDIRECIONAL E MÓDULOS ÓRFÃOS
+    # ═══════════════════════════════════════════════════════════════════════════════════════
+    from .gods_eye_osint import GodsEyeOsintEngine
+    from .mobile_bridge_hub import MobileBridgeHub
+    from .orphan_modules_bridge import OrphanModulesBridge
+
+    gods_eye_engine = GodsEyeOsintEngine(workspace_root=workspace_root)
+    mobile_hub = MobileBridgeHub(workspace_root=workspace_root)
+    orphan_bridge = OrphanModulesBridge(workspace_root=workspace_root)
+
+    def _gods_eye_tool(
+        action: str = "radar_lan_wifi",
+        query: str = "",
+        target_host: str = "127.0.0.1",
+        lat: float = -16.3285,
+        lon: float = -48.9534,
+        camera_name: str = "",
+        camera_url: str = "",
+    ) -> Dict[str, Any]:
+        return gods_eye_engine.execute_action(
+            action=action,
+            query=query,
+            target_host=target_host,
+            lat=lat,
+            lon=lon,
+            camera_name=camera_name,
+            camera_url=camera_url,
+        )
+
+    def _mobile_transfer_hub_tool(
+        action: str = "status",
+        filename: str = "",
+        content_base64: str = "",
+        category: str = "file",
+        text: str = "",
+        direction: str = "mobile_to_pc",
+        requested_path: str = "",
+    ) -> Dict[str, Any]:
+        return mobile_hub.execute_hub_action(
+            action=action,
+            filename=filename,
+            content_base64=content_base64,
+            category=category,
+            text=text,
+            direction=direction,
+            requested_path=requested_path,
+        )
+
+    def _orphan_modules_hub_tool(
+        action: str = "status",
+        query: str = "",
+        target_url: str = "http://127.0.0.1:8080",
+    ) -> Dict[str, Any]:
+        return orphan_bridge.execute_action(
+            action=action,
+            query=query,
+            target_url=target_url,
+        )
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="gods_eye_osint_radar",
+            description="Olho de Deus: radar de rede local LAN/Wi-Fi, OSINT de fontes públicas legítimas (GitHub, NPM, Gravatar, XposedOrNot), inspeção defensiva de portas/headers e telemetria geoespacial ADS-B.",
+            category="osint_radar",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "radar_lan_wifi",
+                            "public_osint",
+                            "inspect_surface",
+                            "geospatial",
+                            "list_cameras",
+                            "add_local_camera",
+                        ],
+                    },
+                    "query": {"type": "string"},
+                    "target_host": {"type": "string"},
+                    "lat": {"type": "number"},
+                    "lon": {"type": "number"},
+                    "camera_name": {"type": "string"},
+                    "camera_url": {"type": "string"},
+                },
+                "required": [],
+                "additionalProperties": False,
+            },
+            handler=_gods_eye_tool,
+            permission_level=PermissionLevel.LEVEL_0_READ,
+            dynamic_level_evaluator=lambda args: (
+                (
+                    PermissionLevel.LEVEL_1_LOCAL_SAFE
+                    if str(args.get("target_host", "127.0.0.1")).strip().lower() in ("127.0.0.1", "localhost", "")
+                    else PermissionLevel.LEVEL_3_EXTERNAL
+                )
+                if str(args.get("action", "")).lower() in ("inspect_surface", "surface", "live_pentest")
+                else PermissionLevel.LEVEL_0_READ
+            ),
+            timeout_sec=18.0,
+        )
+    )
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="mobile_transfer_hub",
+            description="Ponte Mobile Unificada (ADB/PhoneController/Artemis) e transferência bidirecional PC <-> Celular (upload de arquivos/prints para vault/mobile_inbox/, download com allowlist e textos/links).",
+            category="mobile_bridge",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["status", "inbox", "upload", "upload_screenshot", "clipboard", "validate_download"],
+                    },
+                    "filename": {"type": "string"},
+                    "content_base64": {"type": "string"},
+                    "category": {"type": "string"},
+                    "text": {"type": "string"},
+                    "direction": {"type": "string", "enum": ["mobile_to_pc", "pc_to_mobile"]},
+                    "requested_path": {"type": "string"},
+                },
+                "required": [],
+                "additionalProperties": False,
+            },
+            handler=_mobile_transfer_hub_tool,
+            permission_level=PermissionLevel.LEVEL_0_READ,
+            dynamic_level_evaluator=lambda args: (
+                PermissionLevel.LEVEL_1_LOCAL_SAFE
+                if str(args.get("action", "")).lower() in ("upload", "upload_file", "upload_screenshot", "clipboard", "send_text", "send_link")
+                else PermissionLevel.LEVEL_0_READ
+            ),
+            timeout_sec=15.0,
+        )
+    )
+
+    tool_manager.register_tool(
+        ToolContract(
+            name="orphan_modules_hub",
+            description="Conecta e executa os módulos db_integrity_and_backup, pentest_engine (FocoScan), app_cloner_engine, knowledge_vault, telegram_bot e o catálogo completo de 19+ skills.",
+            category="orphan_integration",
+            parameters_schema={
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": ["status", "db_integrity", "focoscan_audit", "app_cloner", "knowledge_vault", "search_skills"],
+                    },
+                    "query": {"type": "string"},
+                    "target_url": {"type": "string"},
+                },
+                "required": [],
+                "additionalProperties": False,
+            },
+            handler=_orphan_modules_hub_tool,
+            permission_level=PermissionLevel.LEVEL_0_READ,
+            dynamic_level_evaluator=lambda args: (
+                PermissionLevel.LEVEL_1_LOCAL_SAFE
+                if str(args.get("action", "")).lower() in ("focoscan", "focoscan_audit", "pentest_engine")
+                else PermissionLevel.LEVEL_0_READ
+            ),
+            timeout_sec=20.0,
         )
     )
 

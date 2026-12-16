@@ -1,0 +1,36 @@
+{
+  "color": {
+    "--text": "#f1f1f1",
+    "--bg": "#030303",
+    "--surface": "#1f1f1f",
+    "--text-muted": "#aaaaaa",
+    "--accent": "#ffffff"
+  },
+  "pairs": [
+    [
+      "--text",
+      "--bg",
+      "normal"
+    ],
+    [
+      "--text",
+      "--surface",
+      "normal"
+    ],
+    [
+      "--text-muted",
+      "--bg",
+      "normal"
+    ],
+    [
+      "--accent",
+      "--bg",
+      "ui"
+    ],
+    [
+      "--accent",
+      "--surface",
+      "ui"
+    ]
+  ]
+}

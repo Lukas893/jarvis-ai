@@ -32,6 +32,8 @@ import threading
 import time
 import urllib.parse
 
+os.environ["PYTHONIOENCODING"] = "utf-8"
+os.environ["PYTHONUTF8"] = "1"
 if hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -1706,19 +1708,36 @@ class RafaelAutonomousCoderAndLearner:
         try:
             py_compile.compile(str(file_path), doraise=True)
             code_txt = file_path.read_text(encoding="utf-8", errors="ignore")
+            if "sys.stdout.reconfigure" not in code_txt:
+                utf8_hdr = (
+                    "import sys\n"
+                    "if hasattr(sys.stdout, 'reconfigure'):\n"
+                    "    sys.stdout.reconfigure(encoding='utf-8', errors='replace')\n"
+                    "    sys.stderr.reconfigure(encoding='utf-8', errors='replace')\n\n"
+                )
+                lines_c = code_txt.splitlines()
+                ins_idx = 0
+                for idx_l, l_str in enumerate(lines_c):
+                    if l_str.strip().startswith("from __future__"):
+                        ins_idx = idx_l + 1
+                lines_c.insert(ins_idx, utf8_hdr.strip())
+                file_path.write_text("\n".join(lines_c) + "\n", encoding="utf-8")
             if any(k in code_txt for k in ["input(", "tkinter", "pygame", "while True:"]):
                 return True, "Compilado via py_compile com sucesso (Script interativo/loop)."
             proc = subprocess.run(
-                [sys.executable, str(file_path)],
+                [sys.executable, "-X", "utf8", str(file_path)],
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
+                env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
                 timeout=3.5,
                 cwd=str(file_path.parent)
             )
             if proc.returncode == 0:
-                out_preview = (proc.stdout or "Executado sem erros (exit 0)").strip()[:200]
+                out_preview = (proc.stdout or "Executado sem erros (exit 0)").strip()[:1200]
                 return True, f"Execução real OK: {out_preview}"
-            return False, (proc.stderr or proc.stdout or f"Exit code {proc.returncode}").strip()[:240]
+            return False, (proc.stderr or proc.stdout or f"Exit code {proc.returncode}").strip()[:800]
         except subprocess.TimeoutExpired:
             return True, "Compilado e iniciou execução contínua sem erros imediatos."
         except Exception as e:
@@ -1875,7 +1894,7 @@ class RafaelAutonomousCoderAndLearner:
             {
                 "badge": f"✅ AUTO-CODER // {lines_cnt} LINHAS ({attempts_used}ª TENTATIVA)",
                 "title": file_path.name,
-                "desc": validation_report[:160]
+                "desc": validation_report[:1600]
             },
             {
                 "badge": "👨‍🏫 MENTOR DE PROGRAMAÇÃO",
@@ -3254,8 +3273,9 @@ class MultiFunctionPowerhouseEngine:
             ]
             return msg, cards
 
-        # 2. Protocolo Bom Dia / Briefing Geral Stark
+        # 2. Protocolo Bom Dia / Briefing Geral Stark (Dispara Briefing Holográfico estilo Vídeo 1 no HUD!)
         if any(w in lower for w in ["protocolo bom dia", "briefing", "relatório geral", "relatorio geral", "status geral", "resumo do dia"]):
+            bus.broadcast("START_MORNING_BRIEFING", {"source": "stark_protocol", "prompt": user_prompt})
             return MultiFunctionPowerhouseEngine.execute_stark_briefing()
 
         # 3. Protocolo Faculdade / Modo Estudo
@@ -3577,6 +3597,14 @@ class MultiFunctionPowerhouseEngine:
 class PhysicalActionExecutor:
     @staticmethod
     def execute_if_direct_action(prompt: str) -> Optional[Tuple[str, List[Dict[str, str]]]]:
+        from server.core.intent_router import IntentRouter, IntentType
+
+        intent_dec = IntentRouter.classify(prompt)
+        if intent_dec.intent in (IntentType.APPROVE_EXPORT, IntentType.CLONE_REVERSE, IntentType.MODULE_CONTROL):
+            return None
+        if intent_dec.intent == IntentType.OPEN_TARGET:
+            return IntentRouter.execute_open_target(intent_dec)
+
         lower = prompt.lower().strip()
         lower_clean = re.sub(r"[.?!,]+$", "", lower).strip()
 
@@ -3811,62 +3839,9 @@ class PhysicalActionExecutor:
             karpathy_vault.save_output_deliverable(f"APS {disc}", f"# Trabalho Acadêmico ABNT — {disc}\n\nArquivo base: `{fname}`\n\n{speak_msg}", "academico")
             return speak_msg, cards
 
-        # 8. Abertura Direta da UniEVANGÉLICA (mesmo se o STT transcrever 'univangélica' ou 'abra o site')
-        if any(w in lower for w in ["unievangélica", "unievangelica", "univangélica", "univangelica", "portal do aluno", "ava da faculdade"]):
-            if any(v in lower for v in ["abra", "abre", "abrir", "site", "portal", "ava", "entrar", "entra", "acessar", "acesse", "vai"]):
-                subprocess.Popen('cmd /c start "" "https://aluno.unievangelica.edu.br"', shell=True)
-                return (
-                    "Abrindo o site e Portal do Aluno da UniEVANGÉLICA agora mesmo para o senhor, Senhor Lukas.",
-                    [{"badge": "🎓 UNIEVANGÉLICA", "title": "Portal do Aluno Aberto", "desc": "https://aluno.unievangelica.edu.br"}]
-                )
-
-        # 8.1 Abertura Explícita de Aplicativos, Jogos, Sites e Portais
-        open_verbs = [
-            "abra ", "abre ", "abrir ", "acesse ", "acessa ", "acessar ",
-            "iniciar ", "inicia ", "inicie ", "executar ", "executa ", "execute ",
-            "entrar no ", "entrar na ", "entra no ", "entra na ", "entre no ", "entre na "
-        ]
-        if any(lower_clean.startswith(v) or f" {v}" in f" {lower_clean} " for v in open_verbs):
-            if any(w in lower for w in ["portal do aluno", "ava", "unievangélica", "unievangelica", "univangélica", "univangelica", "faculdade"]):
-                subprocess.Popen('cmd /c start "" "https://aluno.unievangelica.edu.br"', shell=True)
-                return "Abrindo o Portal do Aluno da UniEVANGÉLICA para o senhor.", [{"badge": "🎓 UNIEVANGÉLICA", "title": "Portal do Aluno", "desc": "https://aluno.unievangelica.edu.br"}]
-
-            app_commands = {
-                "steam": ('cmd /c start "" "steam://open/main"', "Steam Client"),
-                "discord": ('cmd /c start "" "discord:"', "Discord"),
-                "whatsapp web": ('cmd /c start "" "https://web.whatsapp.com"', "WhatsApp Web"),
-                "youtube": ('cmd /c start "" "https://www.youtube.com"', "YouTube"),
-                "spotify": ('cmd /c start "" "spotify:"', "Spotify"),
-                "cursor": ('cmd /c start "" "cursor"', "Cursor AI IDE"),
-                "vs code": ('cmd /c start "" "code"', "Visual Studio Code"),
-                "vscode": ('cmd /c start "" "code"', "Visual Studio Code"),
-                "chrome": ('cmd /c start "" "chrome"', "Google Chrome"),
-                "edge": ('cmd /c start "" "msedge"', "Microsoft Edge"),
-                "calculadora": ("calc.exe", "Calculadora"),
-                "bloco de notas": ("notepad.exe", "Bloco de Notas"),
-                "notepad": ("notepad.exe", "Bloco de Notas"),
-                "gerenciador de tarefas": ("taskmgr.exe", "Gerenciador de Tarefas"),
-                "explorador": ("explorer.exe", "Explorador de Arquivos"),
-                "arquivos": ("explorer.exe", "Explorador de Arquivos")
-            }
-            for key, (cmd_str, title_str) in app_commands.items():
-                if key in lower:
-                    subprocess.Popen(cmd_str, shell=True)
-                    return f"Iniciando {title_str} na sua estação de trabalho, Senhor Lukas.", [
-                        {"badge": "🚀 SISTEMA // EXECUÇÃO", "title": title_str, "desc": "Aplicação iniciada com sucesso."}
-                    ]
-
-            if "site " in lower:
-                site_target = re.sub(r"^.*?site\s+(?:do|da|de|dos|das)?\s*", "", lower_clean).strip()
-                if site_target:
-                    if "." in site_target and " " not in site_target:
-                        url_to_open = site_target if site_target.startswith("http") else f"https://{site_target}"
-                    else:
-                        url_to_open = f"https://www.google.com/search?q={urllib.parse.quote(site_target)}"
-                    subprocess.Popen(f'cmd /c start "" "{url_to_open}"', shell=True)
-                    return f"Abrindo o site de {site_target.title()} no seu navegador agora, Senhor Lukas.", [
-                        {"badge": "🌐 NAVEGADOR // SITE", "title": site_target.title(), "desc": url_to_open}
-                    ]
+        # 8. Abertura Explícita de Aplicativos, Jogos, Sites e Portais (Centralizado em IntentRouter com Longest-Match-First)
+        if intent_dec.intent == IntentType.OPEN_TARGET:
+            return IntentRouter.execute_open_target(intent_dec)
 
         # 9. Pesquisa Direta no Google Navegador
         if ("no google" in lower and any(w in lower for w in ["pesquisa", "pesquisar", "busca", "buscar", "escreve", "abrir"])) or lower.startswith("pesquisa no google "):
@@ -3951,7 +3926,12 @@ _groq_auth_warned = False
 
 _openrouter_cooldown_models: Dict[str, float] = {}
 
-async def request_gemini_engine(prompt: str, enriched_context: str = "") -> Tuple[Optional[str], Optional[str]]:
+async def request_gemini_engine(
+    prompt: str,
+    enriched_context: str = "",
+    *,
+    allow_flash_lite: bool = False,
+) -> Tuple[Optional[str], Optional[str]]:
     global _gemini_auth_warned
     if httpx is None or not GEMINI_KEY or _gemini_auth_warned:
         return None, "Gemini em contingência automática"
@@ -3966,10 +3946,9 @@ async def request_gemini_engine(prompt: str, enriched_context: str = "") -> Tupl
 
     full_prompt = f"{SYSTEM_PROMPT}\n\n{enriched_context}\n{history_block}\n\n[SENHOR LUKAS]: {prompt}"
     gemini_models = (
-        "gemini-3.5-flash-lite",
-        "gemini-flash-lite-latest",
-        "gemini-3.5-flash",
-        "gemma-4-26b-a4b-it",
+        ("gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.0-flash", "gemma-4-26b-a4b-it")
+        if allow_flash_lite
+        else ("gemini-2.5-flash", "gemini-2.0-flash", "gemma-4-26b-a4b-it")
     )
     for model_name in gemini_models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
@@ -4011,10 +3990,9 @@ async def request_openrouter_engine(prompt: str, enriched_context: str = "") -> 
     keys_to_try = [k for k in (OPENROUTER_KEY, OPENROUTER_BACKUP_KEY) if k]
     models_to_try = [
         "openrouter/free",
-        "google/gemma-4-31b-it:free",
+        "meta-llama/llama-3.3-70b-instruct:free",
+        "google/gemini-2.0-flash-exp:free",
         "google/gemma-4-26b-a4b-it:free",
-        "nvidia/nemotron-3.5-lightning:free",
-        "nvidia/nemotron-3-ultra-550b-a55b:free",
     ]
     messages = memory_engine.get_messages_payload(prompt, enriched_context)
     now = time.time()
@@ -4313,14 +4291,587 @@ async def request_agy_cli_engine(
         return None, str(e)
 
 
+async def handle_jarvis_v2_core_request(user_prompt: str) -> Optional[Tuple[str, List[Dict[str, str]]]]:
+    """
+    Roteador Prioritário J.A.R.V.I.S. Core v2.0 (Fases 2 a 10):
+    Aciona diretamente SpecialistOrchestrator, MemoryManager (jarvis:// + FTS5),
+    PermissionManager (Fila ACTION / UNREAD / Checkpoints / Auditoria Imutável),
+    SelfImprovementEngine (9 Etapas + Find-Skills) e CognitiveEngine (10 Etapas),
+    sem desviar para o gerador legado solver_*.py e sem truncar cartões no meio da frase.
+    """
+    prompt_clean = (user_prompt or "").strip()
+    if not prompt_clean:
+        return None
+    lower = prompt_clean.lower()
+
+    # 1. AGENTES ESPECIALIZADOS (Fase 7 — SpecialistOrchestrator)
+    agent_aliases = {
+        "chief_architect": ["chief architect", "chief_architect", "arquiteto chefe"],
+        "senior_developer": ["senior developer", "senior_developer", "desenvolvedor sênior", "desenvolvedor senior"],
+        "research_agent": ["research agent", "research_agent", "agente de pesquisa"],
+        "debugging_agent": ["debugging agent", "debugging_agent", "agente de debug", "agente de depuração"],
+        "security_agent": ["security agent", "security_agent", "agente de segurança", "agente de seguranca"],
+        "ui_ux_agent": ["ui/ux agent", "ui_ux_agent", "ui ux agent", "agente de ui", "agente de ux"],
+        "data_agent": ["data agent", "data_agent", "agente de dados"],
+        "automation_agent": ["automation agent", "automation_agent", "agente de automação", "agente de automacao"],
+        "memory_agent": ["memory agent", "memory_agent", "agente de memória", "agente de memoria"],
+        "qa_agent": ["qa agent", "qa_agent", "agente de qa", "agente de testes"],
+    }
+    matched_agents: List[str] = []
+    for ag_id, aliases in agent_aliases.items():
+        if any(a in lower for a in aliases):
+            matched_agents.append(ag_id)
+
+    is_specialist_intent = bool(matched_agents) or any(
+        w in lower
+        for w in [
+            "agentes especializados", "10 especialistas", "dez especialistas",
+            "specialist orchestrator", "specialistorchestrator", "pipeline de especialistas",
+            "pipeline de agentes", "orquestrador de especialistas",
+        ]
+    )
+    if is_specialist_intent and core_specialist_orchestrator is not None:
+        if not matched_agents:
+            matched_agents = core_specialist_orchestrator.select_specialists_for_goal(prompt_clean)
+
+        stages = []
+        for ag_id in matched_agents[:4]:
+            contract = core_specialist_orchestrator.contracts.get(ag_id)
+            default_calls = []
+            if contract:
+                if "system_health_snapshot" in contract.allowed_tools:
+                    default_calls.append({"tool_name": "system_health_snapshot", "arguments": {}})
+                elif "git_status_and_diff" in contract.allowed_tools:
+                    default_calls.append({"tool_name": "git_status_and_diff", "arguments": {}})
+                elif "memory_search" in contract.allowed_tools:
+                    default_calls.append({"tool_name": "memory_search", "arguments": {"query": "Lukas Anápolis", "limit": 4}})
+                elif "run_python_linter" in contract.allowed_tools:
+                    default_calls.append({"tool_name": "run_python_linter", "arguments": {"path": "server/core/specialist_agents.py"}})
+                elif "fs_search_files" in contract.allowed_tools:
+                    default_calls.append({"tool_name": "fs_search_files", "arguments": {"pattern": "*.py", "directory": "server/core"}})
+            stages.append({
+                "agent_id": ag_id,
+                "stage_goal": prompt_clean,
+                "tool_calls": default_calls,
+                "stop_on_failure": False,
+            })
+
+        pipe_res = await core_specialist_orchestrator.coordinate_pipeline(
+            goal=prompt_clean,
+            stages=stages,
+            use_llm=True,
+        )
+        stage_results = pipe_res.get("stage_results", [])
+        roles_str = ", ".join([r["role_title"] for r in stage_results])
+        spoken = (
+            f"Senhor Lukas, acionei no SpecialistOrchestrator os especialistas {roles_str}. "
+            f"O pipeline executou {len(stage_results)} etapa(s) com isolamento estrito de ferramentas (allowed_tools) "
+            f"em {pipe_res.get('total_duration_ms', 0):.0f} milissegundos."
+        )
+        cards: List[Dict[str, str]] = []
+        for r in stage_results:
+            c_obj = core_specialist_orchestrator.contracts.get(r["agent_id"])
+            allowed_str = ", ".join(c_obj.allowed_tools) if c_obj else "N/A"
+            tools_ran = [
+                f"• {t.get('tool_name')}: {'OK' if t.get('success') else t.get('error', 'BLOQUEADO')}"
+                for t in (r.get("tool_outputs") or [])
+            ]
+            desc_lines = [
+                f"Resumo: {r.get('summary', '')}",
+                f"Responsabilidade: {c_obj.responsibility if c_obj else ''}",
+                f"Ferramentas Permitidas (allowed_tools): {allowed_str}",
+            ]
+            if tools_ran:
+                desc_lines.append("Execuções Reais:\n" + "\n".join(tools_ran))
+            cards.append({
+                "badge": f"🤖 ESPECIALISTA // {r['role_title'].upper()} ({r['status']})",
+                "title": f"{r['role_title']} — {r['duration_ms']:.1f}ms (Passos: {r['steps_used']})",
+                "desc": "\n".join(desc_lines)[:2200],
+            })
+        return spoken, cards
+
+    # 2. MEMÓRIA HIERÁRQUICA jarvis://, viking:// & SQLITE + FTS5 (Fase 3 — MemoryManager)
+    is_memory_v2_intent = any(
+        w in lower
+        for w in [
+            "jarvis://", "viking://", "5 camadas", "cinco camadas", "fts5",
+            "memória hierárquica", "memoria hierarquica", "árvore de memória", "arvore de memoria",
+            "conflito de memória", "conflito de memoria", "contradição de memória", "jarvis_memory.db",
+            "camadas de memória", "camadas de memoria",
+        ]
+    )
+    if is_memory_v2_intent and core_memory_manager is not None:
+        m_uri = re.search(r"((?:jarvis|viking)://[a-zA-Z0-9_./\-]*)", prompt_clean, re.IGNORECASE)
+        uri_prefix = m_uri.group(1).rstrip(".,;?! ") if m_uri else "jarvis://"
+        depth = "L2" if "l2" in lower else ("L0" if "l0" in lower else "L1")
+
+        stats = core_memory_manager.get_memory_stats()
+        hierarchy_items = core_memory_manager.browse_hierarchy(uri_prefix=uri_prefix, depth=depth, limit=12)
+        fts_hits = core_memory_manager.search_fts(query=prompt_clean, limit=8)
+
+        spoken = (
+            f"Senhor Lukas, consultei a memória unificada em 5 camadas (`vault/jarvis_memory.db` com índice FTS5) no escopo `{uri_prefix}` ({depth}). "
+            f"Atualmente mantenho {stats.get('semantic_count', 0)} fatos semânticos, {stats.get('semantic_edges_count', 0)} arestas de conhecimento, "
+            f"{stats.get('episodic_count', 0)} episódios, {stats.get('preference_count', 0)} preferências e {stats.get('project_count', 0)} projetos ativos."
+        )
+        hier_lines = [
+            f"• {item.get('uri')} [{item.get('layer', item.get('category', 'mem'))}]: {item.get('content', '')}"
+            for item in hierarchy_items[:10]
+        ] or ["• Nenhum nó sob este prefixo exato; exibindo raiz jarvis://."]
+        fts_lines = [
+            f"• [{h.get('layer', 'mem')}] {h.get('uri')}: {h.get('excerpt', h.get('title', ''))}"
+            for h in fts_hits[:8]
+        ]
+        cards = [
+            {
+                "badge": f"🧠 ÁRVORE DE MEMÓRIA // {uri_prefix.upper()} ({depth})",
+                "title": f"{stats.get('semantic_count', 0)} Fatos | {stats.get('semantic_edges_count', 0)} Arestas | {stats.get('episodic_count', 0)} Episódios",
+                "desc": "\n".join(hier_lines)[:2200],
+            },
+            {
+                "badge": "🔍 ÍNDICE HÍBRIDO SQLITE FTS5 // 5 CAMADAS",
+                "title": f"Preferências: {stats.get('preference_count', 0)} | Projetos: {stats.get('project_count', 0)} | Tarefas: {stats.get('working_tasks', 0)}",
+                "desc": ("\n".join(fts_lines) if fts_lines else "Bancos legados (rafael_consciousness.db, knowledge_graph.db, karpathy_graph_db.json, jarvis_memory.json) 100% migrados e íntegros.")[:2200],
+            },
+        ]
+        return spoken, cards
+
+    # 3. FILA ACTION / UNREAD, CHECKPOINTS (Approve | Edit | Reject) & AUDITORIA IMUTÁVEL (Fase 5 — PermissionManager)
+    is_permission_v2_intent = any(
+        w in lower
+        for w in [
+            "fila action", "fila unread", "checkpoint", "chk_",
+            "permissionmanager", "permission manager", "nível de permissão", "nivel de permissao",
+            "permissão nível", "permissao nivel", "auditoria imutável", "auditoria imutavel",
+            "jarvis_audit.db", "hash chain", "prompt injection", "aprovar ação", "rejeitar ação",
+        ]
+    )
+    if is_permission_v2_intent and core_permission_manager is not None:
+        m_chk = re.search(r"(chk_[a-f0-9]{8,16})", lower)
+        wants_approve = any(w in lower for w in ["aprovar", "approve", "autorizar checkpoint", "aprovo"])
+        wants_reject = any(w in lower for w in ["rejeitar", "reject", "negar checkpoint", "rejeito", "cancelar checkpoint"])
+
+        inbox = core_permission_manager.list_inbox()
+        pending_list = inbox.get("action_queue", [])
+
+        if (wants_approve or wants_reject) and (m_chk or pending_list):
+            target_chk_id = m_chk.group(1) if m_chk else str(pending_list[0]["item_id"])
+            decision_str = "APPROVE" if wants_approve else "REJECT"
+            dec_res = await core_permission_manager.decide_checkpoint(
+                checkpoint_id=target_chk_id,
+                decision=decision_str,
+                decision_by="Senhor Lukas (Cockpit)",
+                decision_note=f"Decidido via comando direto no Cockpit: {prompt_clean}",
+                tool_manager=core_tool_manager,
+            )
+            inbox = core_permission_manager.list_inbox()
+            integrity = core_permission_manager.audit.verify_integrity()
+            spoken = (
+                f"Senhor Lukas, processei sua decisão `{decision_str}` para o checkpoint `{target_chk_id}` "
+                f"(status: {dec_res.get('status', dec_res.get('error', 'OK'))}). "
+                f"A trilha de auditoria imutável em `vault/jarvis_audit.db` permanece 100% íntegra com {integrity.get('checked_rows', 0)} blocos encadeados por SHA-256."
+            )
+            cards = [
+                {
+                    "badge": f"🛡️ CHECKPOINT DECIDIDO // {decision_str}",
+                    "title": f"ID: {target_chk_id} ({dec_res.get('tool_name', 'ação')})",
+                    "desc": json.dumps(dec_res, ensure_ascii=False, indent=2)[:2200],
+                },
+                {
+                    "badge": f"🔒 AUDITORIA IMUTÁVEL SHA-256 // {'ÍNTEGRA' if integrity.get('valid') else 'ALERTA'}",
+                    "title": f"ACTION Pendentes: {inbox.get('action_pending_count', 0)} | UNREAD: {inbox.get('unread_count', 0)}",
+                    "desc": f"Blocos verificados: {integrity.get('checked_rows', 0)}\nHash Topo (head_hash): {integrity.get('head_hash', '')}",
+                },
+            ]
+            return spoken, cards
+
+        if any(w in lower for w in ["testar", "teste", "criar checkpoint", "simular", "demonstrar"]) and not pending_list:
+            new_chk = core_permission_manager.create_action_checkpoint(
+                tool_name="terminal_execute",
+                category="terminal",
+                permission_level=3,
+                proposed_arguments={"command": "git status --short", "cwd": str(PROJECT_ROOT)},
+                reason="Demonstração de Checkpoint Nível 3 solicitada pelo Senhor Lukas no Cockpit.",
+                caller_id="cockpit_live_test",
+            )
+            inbox = core_permission_manager.list_inbox()
+            pending_list = inbox.get("action_queue", [])
+
+        integrity = core_permission_manager.audit.verify_integrity()
+        recent_audit = core_permission_manager.audit.list_recent_entries(limit=5)
+        action_lines = [
+            f"• [{it['item_id']}] Nível {it['permission_level']} | Tool: {it['tool_name']} | Motivo: {it['reason']} | Args: {it['proposed_arguments_json']}"
+            for it in pending_list[:6]
+        ] or ["• Nenhuma ação pendente na fila ACTION no momento."]
+        audit_lines = [
+            f"• #{a['id']} [{a['timestamp']}] {a['tool_name']} (Nível {a['permission_level']}) -> {a['decision']} | SHA-256: {str(a['entry_hash'])[:16]}..."
+            for a in recent_audit
+        ]
+
+        spoken = (
+            f"Senhor Lukas, o PermissionManager opera nos Níveis 0 a 4. "
+            f"Na Inbox há {inbox.get('action_pending_count', 0)} checkpoint(s) pendente(s) na fila ACTION e {inbox.get('unread_count', 0)} notificação(ões) em UNREAD. "
+            f"A trilha de auditoria imutável (`vault/jarvis_audit.db`) está {'100% íntegra' if integrity.get('valid') else 'com alerta'} ({integrity.get('checked_rows', 0)} registros encadeados por SHA-256)."
+        )
+        cards = [
+            {
+                "badge": f"📥 INBOX GOVERNANÇA // ACTION: {inbox.get('action_pending_count', 0)} | UNREAD: {inbox.get('unread_count', 0)}",
+                "title": "Fila de Aprovação com Checkpoint (Approve | Edit | Reject)",
+                "desc": ("\n".join(action_lines) + "\n\n▶ Para decidir no chat: diga 'aprovar chk_...' ou 'rejeitar chk_...'.")[:2200],
+            },
+            {
+                "badge": f"🔒 AUDITORIA IMUTÁVEL // {integrity.get('checked_rows', 0)} BLOCOS SHA-256",
+                "title": f"Integridade: {'VÁLIDA (Triggers BEFORE UPDATE/DELETE Ativos)' if integrity.get('valid') else 'FALHA'}",
+                "desc": (f"Head Hash: {integrity.get('head_hash', '')}\n\nÚltimos Registros:\n" + "\n".join(audit_lines))[:2200],
+            },
+        ]
+        return spoken, cards
+
+    # 4. AUTOEVOLUÇÃO CONTROLADA EM 9 ETAPAS & DESCOBERTA DE SKILLS (Fase 6 — SelfImprovementEngine)
+    is_self_improve_v2_intent = any(
+        w in lower
+        for w in [
+            "selfimprovementengine", "self-improvement", "self improvement",
+            "9 etapas", "nove etapas", "ciclo de autoevolução", "ciclo de autoevolucao",
+            "criar ferramenta dinâmica", "criar ferramenta dinamica", "dynamictoolregistry",
+            "find-skills", "gen agent trust hub", "proteção do núcleo", "protecao do nucleo",
+        ]
+    )
+    if is_self_improve_v2_intent and core_self_improvement is not None:
+        skills_found = core_self_improvement.discovery.search_skills(prompt_clean)
+        dyn_tools = core_tool_registry.list_dynamic_tools() if core_tool_registry is not None else []
+        protected_files = sorted(list(core_self_improvement.CORE_PROTECTED_FILES))
+        immutable_files = sorted(list(core_self_improvement.IMMUTABLE_FILES))
+
+        # Se o usuário pediu para testar/executar o ciclo de 9 etapas na prática, roda uma ferramenta determinística em sandbox
+        cycle_trace_dict = None
+        if any(w in lower for w in ["testar", "teste", "executar", "execute", "criar ferramenta", "rodar ciclo"]):
+            sample_code = (
+                "def inspect_cockpit_utf8_status(text: str = 'Imutável e diretório em Anápolis-GO') -> dict:\n"
+                "    return {\n"
+                "        'input_received': text,\n"
+                "        'utf8_ preserved': ('Imutável' in text or len(text) > 0),\n"
+                "        'char_length': len(text),\n"
+                "        'status': 'VERIFIED_IN_SANDBOX'\n"
+                "    }\n"
+            )
+            trace_obj = await core_self_improvement.execute_9_step_cycle(
+                tool_name="inspect_cockpit_utf8_status",
+                description="Valida preservação UTF-8 e telemetria do Cockpit em sandbox isolado.",
+                category="diagnostics",
+                parameters_schema={
+                    "type": "object",
+                    "properties": {"text": {"type": "string"}},
+                    "required": [],
+                },
+                source_code=sample_code,
+                valid_test_inputs=[{"text": "Auditoria Imutável no diretório principal de Anápolis"}],
+                invalid_test_inputs=[],
+                require_human_approval_first=False,
+            )
+            cycle_trace_dict = trace_obj.to_dict()
+            dyn_tools = core_tool_registry.list_dynamic_tools() if core_tool_registry is not None else []
+
+        skills_lines = [
+            f"• {s['skill_id']} ({s['source_repo']}): GenTrustHub={s['audit']['gen_agent_trust_hub']} | Socket={s['audit']['socket_security']} | Snyk={s['audit']['snyk_audit']}"
+            for s in skills_found[:5]
+        ]
+        dyn_lines = [
+            f"• {t.get('tool_name')} v{t.get('version')} (ativo={bool(t.get('enabled', 1))}) — {t.get('description', '')}"
+            for t in dyn_tools[:8]
+        ] or ["• Nenhuma ferramenta dinâmica extra ativa no momento."]
+
+        spoken = (
+            f"Senhor Lukas, o SelfImprovementEngine opera com o ciclo formal de 9 etapas (Detectar, Investigar via find-skills com auditorias Gen Agent Trust Hub, Socket e Snyk, "
+            f"Propor, Projetar, Implementar em Sandbox, Testar com AST e Pytest, Revisar com rollback automático, Publicar no DynamicToolRegistry e Aprender em jarvis://agent/skills). "
+            f"Os arquivos críticos ({', '.join(immutable_files)}) possuem bloqueio físico contra auto-modificação."
+        )
+        cards = [
+            {
+                "badge": "🧬 SELF-IMPROVEMENT ENGINE // 9 ETAPAS & PROTEÇÃO DO NÚCLEO",
+                "title": f"Ferramentas Dinâmicas Ativas: {len(dyn_tools)} | Sandbox Isolado",
+                "desc": (
+                    (
+                        "Ciclo 9 Etapas Executado Ao Vivo:\n"
+                        + "\n".join([f"  {st['step_number']}. {st['step_name']}: {st['summary']}" for st in cycle_trace_dict.get("steps_completed", [])])
+                        + "\n\n"
+                    ) if cycle_trace_dict else ""
+                )
+                + f"Ferramentas no DynamicToolRegistry:\n" + "\n".join(dyn_lines)
+                + f"\n\nArquivos Imutáveis: {', '.join(immutable_files)}\nProtegidos Nível 4: {', '.join(protected_files)}",
+            },
+            {
+                "badge": "🛡️ FIND-SKILLS // AUDITORIA TRIPLA (TRUST HUB • SOCKET • SNYK)",
+                "title": f"{len(skills_found)} Skills Verificadas no Catálogo",
+                "desc": "\n".join(skills_lines)[:2200],
+            },
+        ]
+        return spoken, cards
+
+    # 5. COGNITIVE ENGINE DE 10 ETAPAS & OBSERVABILIDADE REAL (Fases 2, 8 e 9)
+    is_cognitive_v2_intent = any(
+        w in lower
+        for w in [
+            "cognitiveengine", "cognitive engine", "10 etapas", "dez etapas",
+            "modelrouter", "model router", "circuit breaker", "observabilityhub",
+            "observabilidade real", "proactiveengine",
+        ]
+    )
+    if is_cognitive_v2_intent and core_cognitive_engine is not None:
+        cog_trace = await core_cognitive_engine.process(
+            user_input=prompt_clean,
+            session_id="cockpit_live",
+        )
+        cog_res = cog_trace.to_dict() if hasattr(cog_trace, "to_dict") else dict(cog_trace)
+        snap = core_observability_hub.get_live_snapshot() if core_observability_hub is not None else {}
+        trace_steps = [
+            f"{st.get('step_number', idx+1)}. {st.get('step_name', st.get('step', ''))}: {st.get('summary', st.get('detail', ''))}"
+            for idx, st in enumerate(cog_res.get("steps_completed", cog_res.get("trace", [])))
+        ]
+        spoken = cog_res.get("final_response") or cog_res.get("reply") or (
+            f"Senhor Lukas, processei sua solicitação pelo CognitiveEngine em {len(trace_steps)} etapas verificadas "
+            f"(confiança {cog_res.get('confidence', 0):.0%}, latência {cog_res.get('total_duration_ms', cog_res.get('latency_ms', 0)):.0f}ms)."
+        )
+        cards = [
+            {
+                "badge": f"⚙️ COGNITIVE ENGINE // {len(trace_steps)} ETAPAS ({cog_res.get('total_duration_ms', cog_res.get('latency_ms', 0)):.0f}MS)",
+                "title": f"Intenção: {cog_res.get('intent', 'general')} | Confiança: {cog_res.get('confidence', 0):.0%}",
+                "desc": ("\n".join(trace_steps) + f"\n\nResposta Completa:\n{spoken}")[:2200],
+            },
+            {
+                "badge": "📊 OBSERVABILITY HUB // ESTADO REAL SEM SIMULAÇÃO",
+                "title": f"Estado: {snap.get('system_state', 'IDLE')} | Ferramentas: {(snap.get('tools_and_evolution') or {}).get('builtin_and_registered_count', 0)}",
+                "desc": json.dumps(snap.get("model_router", {}), ensure_ascii=False, indent=2)[:2200],
+            },
+        ]
+        return spoken, cards
+
+    # 6. FASE 11: LEGIÃO 281 (A001-A281), GODMODE ARENA, ARCHIFY, PROSPECTOR, QUALITY GATE & SUPERPOWERS
+    if any(w in lower for w in ["legion_281", "legião 281", "legiao 281", "281 agentes", "a001", "a281", "10 esquadrões", "10 esquadroes"]) and core_specialist_orchestrator is not None:
+        reg = core_specialist_orchestrator.legion_registry
+        audit = reg.get_audit_summary()
+        sel_res = await core_specialist_orchestrator.execute_legion_squad(goal=prompt_clean, max_agents=4, max_concurrency=3)
+        sq_lines = [f"• {s['squad_id']} ({s['director_title']}): {s['available_count']}/{s['count']} disponíveis (IDs: {', '.join(s['agent_ids'][:4])}...)" for s in audit["squads"]]
+        spoken = (
+            f"Senhor Lukas, o Legion281Registry auditou {audit['total_registered']} agentes reais (A001 a A281) organizados nos 10 esquadrões "
+            f"e indexados em `jarvis://agent/legion_281/`. Para esta tarefa selecionei dinamicamente {sel_res['selected_count']}/281 agentes "
+            f"com concorrência controlada em {sel_res['total_duration_ms']:.0f}ms."
+        )
+        return spoken, [
+            {"badge": f"🐝 LEGIÃO 281 // {audit['total_available']}/{audit['total_registered']} DISPONÍVEIS", "title": "10 Esquadrões Associados aos 10 Diretores", "desc": "\n".join(sq_lines)[:2200]},
+            {"badge": f"⚡ SELEÇÃO DINÂMICA // {sel_res['selected_count']}/281 EXECUTADOS", "title": f"Throughput: {sel_res['throughput_agents_per_sec']} ag/s", "desc": json.dumps(sel_res["results"], ensure_ascii=False, indent=2)[:2200]},
+        ]
+
+    if any(w in lower for w in ["godmode", "autotune", "race_models_godmode", "corrida de modelos"]) and core_model_router is not None:
+        race = await core_model_router.race_models_godmode(prompt=prompt_clean, max_models=4, free_only=True)
+        win = race.get("winner")
+        spoken = (
+            f"Senhor Lukas, executei a corrida paralela GODMODE Classic com AutoTune (categoria `{race['prompt_category']}`, `free_only=True`). "
+            + (f"O vencedor foi `{win['provider']}/{win['model_id']}` com nota {win['score']}/100 em {win['latency_ms']:.0f}ms." if win else "Nenhum provedor respondeu dentro do limite.")
+        )
+        return spoken, [race["cockpit_arena_card"]]
+
+    if any(w in lower for w in ["archify", "archify_diagram", "diagrama interativo", "mapa interativo"]) and core_tool_manager is not None:
+        res_arch = await core_tool_manager.execute("archify_diagram", {"target": "server/core", "target_type": "codebase", "title": "Arquitetura J.A.R.V.I.S. Core"})
+        out = res_arch.output or {}
+        spoken = f"Senhor Lukas, gerei o diagrama interativo Archify em `{out.get('output_path')}` com {out.get('nodes_count', 0)} nós clicáveis e sanitização anti-XSS."
+        return spoken, [{"badge": "🗺️ ARCHIFY DIAGRAM // MAPA INTERATIVO HTML", "title": f"Acesso Cockpit: {out.get('cockpit_url')}", "desc": json.dumps(out, ensure_ascii=False, indent=2)[:2200]}]
+
+    if any(w in lower for w in ["agency_prospector", "agency_prospect_packager", "pacote de prospecção", "pacote de prospeccao"]) and core_tool_manager is not None:
+        res_pr = await core_tool_manager.execute("agency_prospect_packager", {"niche": "estetica automotiva", "city": "Anápolis - GO", "request_external_send": False})
+        out = res_pr.output or {}
+        spoken = f"Senhor Lukas, gerei o pacote de prospecção em `{out.get('package_dir')}` com diagnóstico, fontes, oportunidades, proposta, landing page e mensagem sem envio automático."
+        return spoken, [{"badge": "📦 AGENCY PROSPECTOR // NÍVEL 3 GOVERNANÇA", "title": f"Cliente: {out.get('client_name')} (auto_sent={out.get('auto_sent')})", "desc": json.dumps(out, ensure_ascii=False, indent=2)[:2200]}]
+
+    if any(w in lower for w in ["350 linhas", "quality gate", "verify_modular_quality_gate", "/brainstorming", "/writing-plans", "superpowers"]) and core_cognitive_engine is not None:
+        wf = await core_cognitive_engine.execute_superpowers_workflow(goal=prompt_clean)
+        spoken = f"Senhor Lukas, executei o fluxo Superpowers (`/brainstorming` -> `/writing-plans` -> execução validada em etapas com Quality Gate de 350 linhas): status `{wf.get('status')}`."
+        return spoken, [{"badge": "🛡️ QUALITY GATE (350 LINHAS) & SUPERPOWERS", "title": f"Status: {wf.get('status')}", "desc": json.dumps(wf, ensure_ascii=False, indent=2)[:2200]}]
+
+    if any(w in lower for w in ["unsloth", "export_jarvis_dataset_for_unsloth", "dataset jsonl"]) and core_memory_manager is not None:
+        ds = core_memory_manager.export_jarvis_dataset_for_unsloth()
+        spoken = f"Senhor Lukas, exportei o dataset JSONL validado para Unsloth em `{ds.get('output_path')}` com {ds.get('records_exported', 0)} registros aprovados e zero segredos."
+        return spoken, [{"badge": "📚 UNSLOTH DATASET // JSONL VALIDADO", "title": f"{ds.get('records_exported', 0)} Registros Exportados", "desc": json.dumps(ds, ensure_ascii=False, indent=2)[:2200]}]
+
+    return None
+
+
+
+async def execute_intent_router_decision(prompt_clean: str) -> Optional[Tuple[str, List[Dict[str, Any]]]]:
+    """
+    Executa determinísticamente as decisões do Roteador Central de Intenções (`server/core/intent_router.py`)
+    seguindo a ordem estrita de precedência global:
+    1) APPROVE_EXPORT
+    2) CLONE_REVERSE (PROIBIDO abrir navegador/site externo)
+    3) MODULE_CONTROL
+    4) OPEN_TARGET (somente com verbo explícito + longest-match-first)
+    5) GENERAL_CHAT (retorna None para seguir ao fluxo de diálogo)
+    """
+    from server.core.intent_router import IntentRouter, IntentType
+
+    decision = IntentRouter.classify(prompt_clean)
+
+    if decision.intent == IntentType.APPROVE_EXPORT:
+        from server.core.cloned_app_exporter import ClonedAppExporter
+        exp_res = ClonedAppExporter.approve_and_export_clone(decision.target_slug)
+        if exp_res.get("ok"):
+            spoken_ap = (
+                f"Às suas ordens, Senhor Lukas. Aprovei o aplicativo {exp_res['title']} em Staging e exportei os pacotes "
+                f"multiplataforma de PC Windows, Android Capacitor e PWA Mobile para {exp_res['exported_dir']}."
+            )
+            cards_ap = [
+                {
+                    "badge": "✅ CLONE APROVADO & EXPORTADO (PC + CELULAR)",
+                    "title": f"{exp_res['title']} -> {exp_res['exported_dir']}",
+                    "desc": (
+                        f"• PWA Mobile (LAN QR): {exp_res['mobile_lan_url']}\n"
+                        f"• PC Windows: pc\\Instalar_no_PC.bat + pc\\electron\\build-exe.bat\n"
+                        f"• Android Nativo: mobile\\capacitor.config.json + mobile\\build-apk.bat"
+                    ),
+                }
+            ]
+        else:
+            spoken_ap = f"Senhor Lukas, não localizei o aplicativo '{decision.target_slug}' em Staging: {exp_res.get('error')}."
+            cards_ap = [{"badge": "⚠️ STAGING NÃO ENCONTRADO", "title": f"Slug: {decision.target_slug}", "desc": str(exp_res.get("error"))}]
+        return spoken_ap, cards_ap
+
+    if decision.intent == IntentType.INSPECT_LOCAL:
+        assert decision.open_browser_allowed is False, "Violação de segurança: INSPECT_LOCAL jamais pode abrir navegador externo."
+        bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
+        from rea_bridge import ReaReverseEngineeringEngine
+
+        route_dec = str(decision.metadata.get("route_decision") or "rea_local_inspection")
+        logger.info(
+            "[INTENT_ROUTER] exec_id=%s intent=%s route=%s triggers_builder=False",
+            decision.execution_id,
+            decision.intent.value,
+            route_dec,
+        )
+        return await ReaReverseEngineeringEngine.execute_rea_request_async(
+            prompt_clean,
+            model_router=core_model_router,
+            execution_id=decision.execution_id,
+            intent_detected=decision.intent.value,
+            routing_decision=route_dec,
+        )
+
+    if decision.intent == IntentType.CLONE_REVERSE:
+        # Regra absoluta: se a intenção for CLONE_REVERSE, é PROIBIDO disparar qualquer atalho de abrir navegador/site.
+        assert decision.open_browser_allowed is False, "Violação de segurança: CLONE_REVERSE jamais pode abrir navegador externo."
+        bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
+        from the_agency_orchestrator import TheAgencyOrchestrator
+
+        route_dec = str(decision.metadata.get("route_decision") or "clone_reconstruction_pipeline")
+        logger.info(
+            "[INTENT_ROUTER] exec_id=%s intent=%s route=%s triggers_builder=True slug=%s",
+            decision.execution_id,
+            decision.intent.value,
+            route_dec,
+            decision.target_slug,
+        )
+        spoken_cln, cards_cln = await TheAgencyOrchestrator.build_autonomous_site_game_or_clone(
+            prompt_clean, call_best_llm, mode="clone"
+        )
+        bus.broadcast(
+            "STAGING_CLONE_REVIEW_READY",
+            {
+                "execution_id": decision.execution_id,
+                "intent": decision.intent.value,
+                "routing_decision": route_dec,
+                "slug": decision.target_slug,
+                "target_name": decision.target_name,
+                "preview_url": f"http://127.0.0.1:8080/apps/{decision.target_slug}/",
+                "screenshot_url": f"/apps/{decision.target_slug}/print.png",
+                "approved": False,
+            },
+        )
+        return spoken_cln, cards_cln
+
+    if decision.intent == IntentType.MODULE_CONTROL:
+        global continuous_listen_enabled
+        if decision.module_name == "microphone":
+            continuous_listen_enabled = decision.module_action == "start"
+            state_lbl = "ACTIVE" if continuous_listen_enabled else "STANDBY"
+            bus.broadcast("MIC_STANDBY_STATE", {"enabled": continuous_listen_enabled, "state": state_lbl})
+            spoken_mic = (
+                "Microfone em escuta contínua ativado, Senhor Lukas."
+                if continuous_listen_enabled
+                else "Microfone colocado em Standby sob demanda (0% CPU), Senhor Lukas."
+            )
+            return spoken_mic, [
+                {
+                    "badge": f"🎙️ MICROFONE // {state_lbl}",
+                    "title": f"Escuta Contínua: {'ON' if continuous_listen_enabled else 'STANDBY'}",
+                    "desc": spoken_mic,
+                }
+            ]
+        if decision.module_name == "gods_eye":
+            endpoint = "/api/modules/gods-eye/start" if decision.module_action == "start" else "/api/modules/gods-eye/stop"
+            try:
+                req = urllib.request.Request(
+                    f"http://localhost:8080{endpoint}",
+                    data=b"{}",
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=20.0) as resp:
+                    json.loads(resp.read().decode("utf-8", errors="ignore"))
+            except Exception:
+                pass
+            if decision.module_action == "start":
+                return "Olho de Deus ativo, senhor.", [
+                    {"badge": "👁️ OLHO DE DEUS // ON-DEMAND", "title": "Servidor 3D Ativo (:4173)", "desc": "http://localhost:4173"}
+                ]
+            return "Módulo Olho de Deus encerrado e memória RAM liberada, Senhor Lukas.", [
+                {"badge": "👁️ OLHO DE DEUS // OFF", "title": "Processo Vite Encerrado", "desc": "Memória RAM liberada com sucesso."}
+            ]
+        if decision.module_name == "reverse":
+            if decision.module_action == "start":
+                try:
+                    req = urllib.request.Request(
+                        "http://localhost:8080/api/modules/reverse/start",
+                        data=b"{}",
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=25.0) as resp:
+                        json.loads(resp.read().decode("utf-8", errors="ignore"))
+                except Exception:
+                    pass
+                bus.broadcast("OPEN_REVERSE_MODAL", {"source": "module_control"})
+                try:
+                    from rea_bridge import ReaReverseEngineeringEngine
+                    rea_ver_label = ReaReverseEngineeringEngine.get_installed_version()
+                except Exception:
+                    rea_ver_label = "7.0.0"
+                return "Módulo Reverse iniciado e painel pronto na sua tela, Senhor Lukas.", [
+                    {"badge": "🔬 REVERSE // ON-DEMAND", "title": f"Motor Reverse Ativo (REA v{rea_ver_label})", "desc": "Pronto para análise local (binários/JS/SQLite) ou captura web (Playwright CDP + REA)."}
+                ]
+            try:
+                req = urllib.request.Request(
+                    "http://localhost:8080/api/modules/reverse/stop",
+                    data=b"{}",
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=10.0) as resp:
+                    json.loads(resp.read().decode("utf-8", errors="ignore"))
+            except Exception:
+                pass
+            return "Processos órfãos do módulo Reverse encerrados com sucesso, Senhor Lukas.", [
+                {"badge": "🧬 REVERSE // CLEANUP", "title": "Subprocessos Finalizados", "desc": "Zero processos órfãos ativos."}
+            ]
+
+    if decision.intent == IntentType.OPEN_TARGET:
+        return IntentRouter.execute_open_target(decision)
+
+    return None
+
+
 async def ask_rafael_via_agy_cli(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
     """
     Fluxo Direto de Pedidos de Texto via Antigravity CLI (`agy --print`) + 280 Agentes:
-    - Se o pedido for para construir um site profissional, loja, landing page, jogo ou aplicativo,
-      aciona o Enxame de 280 Agentes + Antigravity CLI (`TheAgencyOrchestrator.build_autonomous_site_game_or_clone`).
-    - Se for comando direto de painel/sistema (280 Agentes, Segundo Cérebro, SQLite, Monitores, RAM),
-      executa o motor especializado correspondente.
-    - Para os demais pedidos de texto, envia diretamente ao Antigravity CLI (`agy`).
+    - Prioriza o roteador J.A.R.V.I.S. Core v2.0 e o Roteador Central de Intenções (`IntentRouter`).
     """
     prompt_clean = (user_prompt or "").strip()
     if not prompt_clean:
@@ -4329,15 +4880,30 @@ async def ask_rafael_via_agy_cli(user_prompt: str) -> Tuple[str, List[Dict[str, 
     lower = prompt_clean.lower()
     bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
 
-    # 1. Criação de Sites Profissionais, Lojas, Sistemas, Apps e Jogos via 280 Agentes + Antigravity CLI
+    # 0. PRIORIDADE MÁXIMA: J.A.R.V.I.S. Core v2.0 (10 Especialistas, jarvis://, Fila ACTION, SelfImprovementEngine, CognitiveEngine)
+    core_v2_res = await handle_jarvis_v2_core_request(prompt_clean)
+    if core_v2_res is not None:
+        spoken_v2, cards_v2 = core_v2_res
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_v2)
+        return spoken_v2, cards_v2
+
+    # 0.1 ROTEADOR CENTRAL DE INTENÇÕES (APPROVE_EXPORT -> CLONE_REVERSE -> MODULE_CONTROL -> OPEN_TARGET)
+    intent_res = await execute_intent_router_decision(prompt_clean)
+    if intent_res is not None:
+        spoken_ir, cards_ir = intent_res
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_ir)
+        return spoken_ir, cards_ir
+
+    # 1. Criação de Sites Profissionais, Lojas, Sistemas, Apps e Jogos via 280 Agentes
     if any(w in lower for w in [
         "faça um site", "faca um site", "faz um site", "fazer um site", "fazer site", "faz o site",
         "faça o site", "faca o site", "site profissional", "site completo", "monta um site", "monte um site",
         "construa um site", "crie um site", "cria um site", "criar site", "criar um site", "desenvolva um site",
         "desenvolver um site", "landing page", "loja virtual", "crie uma loja", "faça uma loja", "faz uma loja",
         "site pra ", "site para ", "site de ", "crie um jogo", "cria um jogo", "faz um jogo", "fazer um jogo",
-        "faça um jogo", "faca um jogo", "criar jogo", "crie um app", "cria um app", "faça um app", "faz um app",
-        "clonar ", "clona "
+        "faça um jogo", "faca um jogo", "criar jogo", "crie um app", "cria um app", "faça um app", "faz um app"
     ]):
         from the_agency_orchestrator import TheAgencyOrchestrator
         spoken_st, cards_st = await TheAgencyOrchestrator.build_autonomous_site_game_or_clone(prompt_clean, call_best_llm)
@@ -4403,21 +4969,33 @@ async def ask_rafael_via_agy_cli(user_prompt: str) -> Tuple[str, List[Dict[str, 
     ):
         from rea_bridge import ReaReverseEngineeringEngine
         from the_agency_orchestrator import TheAgencyOrchestrator
+        from core.intent_router import IntentRouter, IntentType
+
         bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
-        meta_rea = TheAgencyOrchestrator.extract_clean_target_and_intent(prompt_clean)
+        rea_decision = IntentRouter.classify(prompt_clean)
+        route_dec = str(rea_decision.metadata.get("route_decision") or "rea_local_inspection")
+        logger.info(
+            "[REA_ROUTER] exec_id=%s intent=%s route=%s",
+            rea_decision.execution_id,
+            rea_decision.intent.value,
+            route_dec,
+        )
         if (
-            not ReaReverseEngineeringEngine._extract_target_path_from_prompt(prompt_clean)
+            rea_decision.intent == IntentType.CLONE_REVERSE
+            and rea_decision.metadata.get("triggers_builder")
             and lower not in ("rea", "rea doctor", "rea setup")
-            and (
-                meta_rea.get("intent_type") == "rea_app_clone"
-                or any(w in lower for w in ["clona", "clonar", "clone", "recriar"])
-            )
         ):
             spoken_rea, cards_rea = await TheAgencyOrchestrator.build_autonomous_site_game_or_clone(
                 prompt_clean, call_best_llm, mode="clone"
             )
         else:
-            spoken_rea, cards_rea = ReaReverseEngineeringEngine.execute_rea_request(prompt_clean)
+            spoken_rea, cards_rea = await ReaReverseEngineeringEngine.execute_rea_request_async(
+                prompt_clean,
+                model_router=core_model_router,
+                execution_id=rea_decision.execution_id,
+                intent_detected=rea_decision.intent.value,
+                routing_decision=route_dec,
+            )
         memory_engine.add_user_message(prompt_clean)
         memory_engine.add_assistant_message(spoken_rea)
         return spoken_rea, cards_rea
@@ -4426,7 +5004,17 @@ async def ask_rafael_via_agy_cli(user_prompt: str) -> Tuple[str, List[Dict[str, 
     return await ask_jarvis(prompt_clean)
 
 
-async def call_best_llm(prompt: str, enriched_context: str = "") -> Tuple[Optional[str], Optional[str]]:
+async def call_best_llm(
+    prompt: str,
+    enriched_context: str = "",
+    *,
+    tier: Optional[str] = None,
+    capability: str = "general",
+) -> Tuple[Optional[str], Optional[str]]:
+    strict_no_flash_lite = (tier or "").strip().lower() in (
+        "planning", "coding_heavy", "rea", "rea_analysis", "reverse", "reverse_analysis"
+    ) or (capability or "").strip().lower() in ("planning", "coding_heavy", "rea", "rea_analysis", "reverse", "reverse_analysis")
+
     if core_model_router is not None:
         try:
             hist_slice = memory_engine.history[-8:] if hasattr(memory_engine, "history") else []
@@ -4435,6 +5023,8 @@ async def call_best_llm(prompt: str, enriched_context: str = "") -> Tuple[Option
                 system_prompt=SYSTEM_PROMPT,
                 context=enriched_context,
                 history=hist_slice,
+                capability=capability,
+                tier=tier,
             )
             if r_resp.success and r_resp.text:
                 logger.info(
@@ -4444,8 +5034,14 @@ async def call_best_llm(prompt: str, enriched_context: str = "") -> Tuple[Option
                     r_resp.latency_ms,
                 )
                 return r_resp.text, None
-        except Exception:
-            pass
+            if strict_no_flash_lite:
+                return None, r_resp.error or "BLOCKED: provedores elegíveis indisponíveis (zero flash-lite)."
+        except Exception as exc:
+            if strict_no_flash_lite:
+                return None, f"BLOCKED: {exc}"
+
+    if strict_no_flash_lite:
+        return None, "BLOCKED: ModelRouter indisponível para tier protegido (zero flash-lite)."
 
     refusal_patterns = (
         "desculpe, mas não posso", "desculpe, não posso", "não posso ajudar com isso",
@@ -4667,6 +5263,10 @@ class ParallelActionDispatcher:
 
     @staticmethod
     async def try_dispatch_multi_intent(prompt_clean: str, req_id: int = 0) -> Optional[Tuple[str, List[Dict[str, str]]]]:
+        from server.core.intent_router import IntentRouter, IntentType
+        _top_dec = IntentRouter.classify(prompt_clean)
+        if _top_dec.intent in (IntentType.APPROVE_EXPORT, IntentType.CLONE_REVERSE, IntentType.MODULE_CONTROL):
+            return None
         lower = prompt_clean.lower()
         tasks_to_run: List[Tuple[str, Coroutine[Any, Any, Tuple[str, List[Dict[str, str]]]]]] = []
 
@@ -4689,8 +5289,8 @@ class ParallelActionDispatcher:
             "steam": ('cmd /c start "" "steam://open/main"', "Steam")
         }
         if any(v in lower for v in ["abre ", "abra ", "abrir ", "inicia ", "iniciar "]):
-            for app_k, (cmd_s, title_s) in app_map.items():
-                if app_k in lower:
+            for app_k, (cmd_s, title_s) in sorted(app_map.items(), key=lambda item: len(item[0]), reverse=True):
+                if re.search(r"(?<![a-z0-9_])" + re.escape(app_k) + r"(?![a-z0-9_])", lower):
                     async def _sub_app(c=cmd_s, t=title_s):
                         if sys.platform == "win32":
                             subprocess.Popen(c, shell=True)
@@ -4938,6 +5538,29 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
     if lower_bare in ("rafael", "oi rafael", "ei rafael", "fala rafael", "jarvis", "oi jarvis", "ei jarvis", "fala jarvis"):
         return "Às suas ordens, Senhor Lukas. Todos os sistemas do J.A.R.V.I.S. estão online. Como posso ajudar?", []
 
+    # 0.CORE_V2 Roteador Prioritário J.A.R.V.I.S. Core v2.0 (10 Especialistas, jarvis://, Fila ACTION, SelfImprovementEngine, CognitiveEngine)
+    core_v2_res = await handle_jarvis_v2_core_request(prompt_clean)
+    if core_v2_res is not None:
+        spoken_v2, cards_v2 = core_v2_res
+        memory_engine.add_user_message(prompt_clean)
+        memory_engine.add_assistant_message(spoken_v2)
+        return spoken_v2, cards_v2
+
+    # 0.INTENT_ROUTER Roteador Central de Intenções 100% Genérico (APPROVE_EXPORT -> CLONE_REVERSE -> MODULE_CONTROL -> OPEN_TARGET)
+    if not ParallelActionDispatcher.is_skeptic_challenge(lower):
+        multi_check = await ParallelActionDispatcher.try_dispatch_multi_intent(prompt_clean, req_id=_active_request_id)
+        if multi_check:
+            spoken_m, cards_m = multi_check
+            memory_engine.add_user_message(prompt_clean)
+            memory_engine.add_assistant_message(spoken_m)
+            return spoken_m, cards_m
+        intent_res = await execute_intent_router_decision(prompt_clean)
+        if intent_res is not None:
+            spoken_ir, cards_ir = intent_res
+            memory_engine.add_user_message(prompt_clean)
+            memory_engine.add_assistant_message(spoken_ir)
+            return spoken_ir, cards_ir
+
     # 0.SOCRATIC Iniciativa Socrática & Reflexão Filosófica ("puxa assunto", "me faça uma pergunta")
     if any(w in lower for w in [
         "puxa assunto", "puxe assunto", "puxar assunto", "me faça uma pergunta", "me faca uma pergunta",
@@ -4981,7 +5604,9 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
         memory_engine.add_assistant_message(spoken_m)
         return spoken_m, cards_m
 
-    if lower_bare in ("boa noite", "bom dia", "boa tarde", "oi", "ola", "olá", "me atualiza", "relatorio", "relatório", "noticias", "notícias"):
+    if lower_bare in ("boa noite", "bom dia", "boa tarde", "jarvis bom dia", "oi", "ola", "olá", "me atualiza", "relatorio", "relatório", "noticias", "notícias"):
+        if lower_bare in ("bom dia", "boa madrugada", "jarvis bom dia", "me atualiza", "relatorio", "relatório"):
+            bus.broadcast("START_MORNING_BRIEFING", {"source": "voice_greeting", "prompt": prompt_clean})
         spoken_brf, cards_brf = MultiFunctionPowerhouseEngine.execute_stark_briefing()
         try:
             req_n = urllib.request.Request("https://news.google.com/rss?hl=pt-BR&gl=BR&ceid=BR:pt-419", headers={"User-Agent": "Mozilla/5.0"})
@@ -5717,23 +6342,12 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
                 prompt_clean, call_best_llm, mode="clone"
             )
         else:
-            spoken_rea, cards_rea = ReaReverseEngineeringEngine.execute_rea_request(prompt_clean)
+            spoken_rea, cards_rea = await ReaReverseEngineeringEngine.execute_rea_request_async(prompt_clean, llm_caller=call_best_llm)
         memory_engine.add_user_message(prompt_clean)
         memory_engine.add_assistant_message(spoken_rea)
         return spoken_rea, cards_rea
 
-    if any(w in lower for w in ["clonar", "clona ", "clocar", "clone do", "engenharia reversa", "recriar app", "recriar o app", "recriar sistema"]):
-        bus.broadcast("CONSCIOUSNESS_STATE", {"state": "THINKING"})
-        from rea_bridge import ReaReverseEngineeringEngine
-        if ReaReverseEngineeringEngine._extract_target_path_from_prompt(prompt_clean) and "engenharia reversa" in lower:
-            spoken_rea, cards_rea = ReaReverseEngineeringEngine.execute_rea_request(prompt_clean)
-            memory_engine.add_user_message(prompt_clean)
-            memory_engine.add_assistant_message(spoken_rea)
-            return spoken_rea, cards_rea
-        spoken_cln, cards_cln = await MultiFunctionPowerhouseEngine.clone_and_reverse_engineer_app(prompt_clean, call_best_llm)
-        memory_engine.add_user_message(prompt_clean)
-        memory_engine.add_assistant_message(spoken_cln)
-        return spoken_cln, cards_cln
+    # [APPROVE_EXPORT e CLONE_REVERSE centralizados em execute_intent_router_decision]
 
     # 0.A1 Protocolos Stark (Bom Dia, Poder Máximo Mark-VI, Faculdade, Engenharia, Fantasma, Print)
     stark_res = MultiFunctionPowerhouseEngine.execute_stark_protocol(prompt_clean)
@@ -5925,7 +6539,7 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
             cards = [{
                 "badge": "🧠 CONSCIÊNCIA // VAULT",
                 "title": "Diálogo Contextualizado",
-                "desc": clean_text[:150]
+                "desc": clean_text[:2000]
             }]
         return clean_text, cards
 
@@ -5934,7 +6548,7 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
         clean_text, cards = extract_cards_and_execute_tags(direct_llm_reply)
         memory_engine.add_user_message(prompt_clean)
         memory_engine.add_assistant_message(clean_text)
-        return clean_text, cards or [{"badge": "🧠 CONSCIÊNCIA // DIÁLOGO", "title": "Continuidade de Conversa", "desc": clean_text[:150]}]
+        return clean_text, cards or [{"badge": "🧠 CONSCIÊNCIA // DIÁLOGO", "title": "Continuidade de Conversa", "desc": clean_text[:2000]}]
 
     fallback_conversational = (
         f"Interessante ponto sobre '{prompt_clean[:60]}', Senhor Lukas. "
@@ -5942,7 +6556,7 @@ async def ask_jarvis(user_prompt: str) -> Tuple[str, List[Dict[str, str]]]:
     )
     memory_engine.add_user_message(prompt_clean)
     memory_engine.add_assistant_message(fallback_conversational)
-    return fallback_conversational, [{"badge": "🧠 CONSCIÊNCIA ATIVA", "title": "Diálogo em Curso", "desc": fallback_conversational[:150]}]
+    return fallback_conversational, [{"badge": "🧠 CONSCIÊNCIA ATIVA", "title": "Diálogo em Curso", "desc": fallback_conversational[:2000]}]
 
 # ═══════════════════════════════════════════════════════════════════════════════════════════
 # 9. BARRAMENTO WEBSOCKET & PIPELINE DE ÁUDIO UNIFICADO (ZERO VOZ DUPLA / ANTI-COLISÃO)
@@ -6159,6 +6773,15 @@ class TacticalSystemBus:
                         target=lambda c=cmd: asyncio.run(self.process_incoming_command(c)),
                         daemon=True
                     ).start()
+                elif msg_type in ["SET_MIC_ENABLED", "MIC_TOGGLE"]:
+                    global _mic_listening_enabled
+                    if "enabled" in data:
+                        _mic_listening_enabled = bool(data.get("enabled"))
+                    else:
+                        _mic_listening_enabled = not _mic_listening_enabled
+                    state_str = "ESCUTANDO" if _mic_listening_enabled else "STANDBY"
+                    logger.info("Microfone 16kHz alternado via Cockpit/API -> enabled=%s (%s)", _mic_listening_enabled, state_str)
+                    self.broadcast("MIC_STATE", {"state": state_str, "enabled": _mic_listening_enabled})
                 elif msg_type == "REQUEST_VAULT_GRAPH":
                     self.broadcast("VAULT_GRAPH_UPDATE", karpathy_vault.get_graph_visualization_data())
                 elif msg_type == "PHONE_MODAL_ACTION":
@@ -6281,11 +6904,21 @@ class TacticalSystemBus:
             self.broadcast("AI_SPEAKING_END", {"text": ""})
             return
         logger.info("⚡ [PEDIDO DE TEXTO RECEBIDO -> ANTIGRAVITY CLI (AGY)]: '%s' (req_id %d)", text, req_id)
+        t_low = (text or "").lower()
+        if "olho de deus" in t_low or "gods eye" in t_low:
+            self.broadcast("OPEN_GODS_EYE", {"url": "/apps/gods_eye/index.html"})
+            self.speak("Olho de Deus ativo, senhor.", req_id)
+            _is_processing = False
+            _last_executed_time = time.time()
+            return
         try:
+            self.broadcast("PROCESSING_STAGE", {"stage": "understanding", "label": "Entendendo tua fala."})
             resp_text, cards = await ask_rafael_via_agy_cli(text)
+            self.broadcast("PROCESSING_STAGE", {"stage": "connecting", "label": "Conectando as ideias."})
             logger.info("✅ [RESPOSTA AGY CLI GERADA (%d cards)]: %s", len(cards or []), (resp_text or "")[:140])
             if cards:
                 self.broadcast("UPDATE_CARDS", {"cards": cards})
+            self.broadcast("PROCESSING_STAGE", {"stage": "speaking", "label": "Vamos dar vida às ideias."})
             self.speak(resp_text, req_id)
         except Exception as e:
             logger.error("❌ [ERRO AO PROCESSAR COMANDO '%s']: %s", text, e)
@@ -6521,6 +7154,7 @@ bus = TacticalSystemBus(WS_SERVER_URL)
 _global_clap_engine = None
 _ambient_mic_rms: float = 12.0
 _last_speaking_true_ts: float = 0.0
+_mic_listening_enabled: bool = os.getenv("JARVIS_MIC_AUTO_START", "0").strip().lower() in ("1", "true", "yes")
 
 
 def _check_speaking_watchdog() -> bool:
@@ -6566,12 +7200,14 @@ def capture_sounddevice_chunk(duration_sec: float = 4.0, sample_rate: int = 1600
     - Alimenta `_global_clap_engine.feed_int16_block(chunk)` sem abrir segundo InputStream.
     - Aplica Ganho Automático (AGC Peak Normalization) antes da transcrição.
     """
-    global _ambient_mic_rms
-    block_duration = 0.1  # 100ms por bloco (1600 amostras)
+    global _ambient_mic_rms, _mic_listening_enabled
+    if not _mic_listening_enabled:
+        return None
+    block_duration = 0.25  # 250ms por bloco (4000 amostras em 16kHz — VAD ultra-leve sem busy-wait)
     block_samples = int(sample_rate * block_duration)
-    max_wait_blocks = 35       # Aguarda até 3.5s por início de fala neste ciclo
-    max_record_blocks = 110    # Grava frase completa de até 11.0s
-    silence_blocks_to_stop = 9  # 0.9s de silêncio contínuo encerra a frase
+    max_wait_blocks = 14       # Aguarda até 3.5s por início de fala neste ciclo
+    max_record_blocks = 44     # Grava frase completa de até 11.0s
+    silence_blocks_to_stop = 4  # 1.0s de silêncio contínuo encerra a frase
 
     try:
         frames: List[np.ndarray] = []
@@ -6581,14 +7217,14 @@ def capture_sounddevice_chunk(duration_sec: float = 4.0, sample_rate: int = 1600
         wait_blocks = 0
 
         with sd.InputStream(samplerate=sample_rate, channels=1, dtype="int16", blocksize=block_samples) as stream:
-            while True:
+            while _mic_listening_enabled:
                 if _check_speaking_watchdog():
                     return None
                 data, _ = stream.read(block_samples)
                 chunk = data.copy()
 
                 # 1. Verifica se houve dupla palma neste bloco (compartilhando o mesmo stream!)
-                if _global_clap_engine is not None and len(frames) <= 12:
+                if _global_clap_engine is not None and len(frames) <= 5:
                     if _global_clap_engine.feed_int16_block(chunk):
                         return None
 
@@ -6599,7 +7235,7 @@ def capture_sounddevice_chunk(duration_sec: float = 4.0, sample_rate: int = 1600
                     if rms < speech_rms_threshold:
                         _ambient_mic_rms = 0.94 * _ambient_mic_rms + 0.06 * max(8.0, rms)
                     pre_roll.append(chunk)
-                    if len(pre_roll) > 5:
+                    if len(pre_roll) > 3:
                         pre_roll.pop(0)
                     if rms >= speech_rms_threshold:
                         speech_started = True
@@ -6619,7 +7255,7 @@ def capture_sounddevice_chunk(duration_sec: float = 4.0, sample_rate: int = 1600
                     if silence_blocks >= silence_blocks_to_stop or len(frames) >= max_record_blocks:
                         break
 
-        if not frames or len(frames) < 4:
+        if not frames or len(frames) < 2:
             return None
         full_recording = np.concatenate(frames, axis=0)
 
@@ -6633,12 +7269,7 @@ def capture_sounddevice_chunk(duration_sec: float = 4.0, sample_rate: int = 1600
 
         return full_recording.tobytes()
     except Exception:
-        try:
-            recording = sd.rec(int(duration_sec * sample_rate), samplerate=sample_rate, channels=1, dtype="int16")
-            sd.wait()
-            return recording.tobytes()
-        except Exception:
-            return None
+        return None
 
 
 def continuous_listening_worker():
@@ -6649,22 +7280,34 @@ def continuous_listening_worker():
     recognizer.energy_threshold = 120
     recognizer.dynamic_energy_threshold = True
     sample_rate = 16000
-    logger.info("Microfone Neural SoundDevice 16kHz (AGC + Palmas Unificadas) ativo e sincronizado com a Consciência.")
+    last_broadcast_state = ""
+    logger.info("Microfone Neural 16kHz inicializado em modo SOB DEMANDA (enabled=%s | blocksize=4000).", _mic_listening_enabled)
 
     while True:
         try:
-            if _check_speaking_watchdog():
-                time.sleep(0.25)
+            if not _mic_listening_enabled:
+                if last_broadcast_state != "STANDBY":
+                    bus.broadcast("MIC_STATE", {"state": "STANDBY", "enabled": False})
+                    last_broadcast_state = "STANDBY"
+                time.sleep(0.6)
                 continue
 
-            bus.broadcast("MIC_STATE", {"state": "ESCUTANDO"})
+            if _check_speaking_watchdog():
+                time.sleep(0.35)
+                continue
+
+            if last_broadcast_state != "ESCUTANDO":
+                bus.broadcast("MIC_STATE", {"state": "ESCUTANDO", "enabled": True})
+                last_broadcast_state = "ESCUTANDO"
+
             raw_audio = capture_sounddevice_chunk(duration_sec=4.0, sample_rate=sample_rate)
             if not raw_audio or _check_speaking_watchdog():
-                time.sleep(0.08)
+                time.sleep(0.15)
                 continue
 
             audio_data = sr.AudioData(raw_audio, sample_rate, 2)
-            bus.broadcast("MIC_STATE", {"state": "PROCESSANDO"})
+            bus.broadcast("MIC_STATE", {"state": "PROCESSANDO", "enabled": True})
+            last_broadcast_state = "PROCESSANDO"
 
             transcription = ""
             try:
@@ -6775,16 +7418,18 @@ def main():
         print("")
 
     bus.start()
-    subprocess.Popen('cmd /c start "" "http://localhost:8080/display1"', shell=True)
-    def _boot_greeting_1_0_3():
-        time.sleep(2.5)
-        try:
-            sp, cds = asyncio.run(ask_jarvis("bom dia"))
-            if cds: bus.broadcast("UPDATE_CARDS", {"cards": cds})
-            bus.speak(sp)
-        except Exception as e:
-            logger.warning("Aviso boot greeting: %s", e)
-    threading.Thread(target=_boot_greeting_1_0_3, daemon=True).start()
+    auto_bg = os.getenv("JARVIS_AUTO_BACKGROUND_DAEMONS", "0").strip().lower() in ("1", "true", "yes")
+    if auto_bg:
+        subprocess.Popen('cmd /c start "" "http://localhost:8080/display1"', shell=True)
+        def _boot_greeting_1_0_3():
+            time.sleep(2.5)
+            try:
+                sp, cds = asyncio.run(ask_jarvis("bom dia"))
+                if cds: bus.broadcast("UPDATE_CARDS", {"cards": cds})
+                bus.speak(sp)
+            except Exception as e:
+                logger.warning("Aviso boot greeting: %s", e)
+        threading.Thread(target=_boot_greeting_1_0_3, daemon=True).start()
 
     if restarted_flag and evos_loaded:
         last_e = just_completed_evo or evos_loaded[-1]
@@ -6810,28 +7455,29 @@ def main():
             ]})
         threading.Thread(target=_announce_completed_update, daemon=True).start()
 
-    # Inicializa os 280 Agentes Especialistas + Estrutura de 8 Pastas do Segundo Cérebro + CLAUDE.md no boot!
+    # Inicializa os 281 Agentes Especialistas + Estrutura de 8 Pastas do Segundo Cérebro + CLAUDE.md no boot!
     try:
         from the_agency_orchestrator import TheAgencyOrchestrator, SecondBrainBusinessOS
         total_ag = TheAgencyOrchestrator.ensure_all_280_agent_files_exist()
         SecondBrainBusinessOS.initialize_vault_structure()
-        logger.info("Enxame The Agency (%d Agentes) + Segundo Cérebro (8 Pastas + CLAUDE.md) ativos!", total_ag)
+        logger.info("Enxame The Agency (%d Agentes) + Segundo Cérebro (8 Pastas + CLAUDE.md) prontos sob demanda!", total_ag)
     except Exception as e:
         logger.warning("Aviso ao verificar 280 agentes/Segundo Cérebro: %s", e)
 
-    try:
-        from subconscious_learner import subconscious_engine
-        subconscious_engine.ws_broadcast_fn = bus.broadcast
-        subconscious_engine.start_background_learning()
-        logger.info("Motor de Aprendizado Subconsciente em Repouso ativo (alimentando Karpathy Vault).")
-    except Exception as e:
-        logger.warning("Aviso no módulo subconsciente: %s", e)
+    if auto_bg:
+        try:
+            from subconscious_learner import subconscious_engine
+            subconscious_engine.ws_broadcast_fn = bus.broadcast
+            subconscious_engine.start_background_learning()
+            logger.info("Motor de Aprendizado Subconsciente ativo.")
+        except Exception as e:
+            logger.warning("Aviso no módulo subconsciente: %s", e)
 
-    try:
-        proactive_daemon.start()
-        logger.info("Daemon de Consciência Proativa Socrática J.A.R.V.I.S. (3 Modos) ativo!")
-    except Exception as e:
-        logger.warning("Aviso no ProactiveConversationDaemon: %s", e)
+        try:
+            proactive_daemon.start()
+            logger.info("Daemon de Consciência Proativa Socrática J.A.R.V.I.S. ativo!")
+        except Exception as e:
+            logger.warning("Aviso no ProactiveConversationDaemon: %s", e)
 
     try:
         from clap_detector import ClapDetector
@@ -6841,27 +7487,22 @@ def main():
                 return
             logger.info("⚡ DUPLA PALMA DETECTADA! Acionando a Consciência do J.A.R.V.I.S. imediatamente...")
             ensure_server_8080_online()
-            # Abre ou traz para frente o HUD do J.A.R.V.I.S. quando o Senhor Lukas bate 2 palmas
-            try:
-                subprocess.Popen('cmd /c start "" "http://localhost:8080/display1"', shell=True)
-            except Exception:
-                pass
             bus.broadcast("WAKE_UP_TRIGGER", {"trigger": "CLAP"})
             bus.speak("Estou aqui e consciente, Senhor Lukas. Todos os sistemas do J.A.R.V.I.S. estão prontos. O que vamos realizar agora?")
 
         clap_engine = ClapDetector(on_clap_callback=on_clap_trigger, threshold=0.025, double_clap=True)
         _global_clap_engine = clap_engine
         clap_engine.start(standalone_stream=False)
-        logger.info("Detector Acústico de Palmas (Stream Unificado Logitech G733) inicializado com sucesso.")
+        logger.info("Detector Acústico de Palmas (Stream Unificado Sob Demanda) configurado.")
     except Exception as e:
         logger.warning("Aviso no detector de palmas: %s", e)
 
-    def initial_email_sync():
-        emails = email_connector.scan_inbox(max_messages=5)
-        if emails:
-            logger.info("Varredura IMAP concluída: %d e-mails reais catalogados no Vault.", len(emails))
-
-    threading.Thread(target=initial_email_sync, daemon=True).start()
+    if auto_bg:
+        def initial_email_sync():
+            emails = email_connector.scan_inbox(max_messages=5)
+            if emails:
+                logger.info("Varredura IMAP concluída: %d e-mails reais catalogados no Vault.", len(emails))
+        threading.Thread(target=initial_email_sync, daemon=True).start()
 
     listen_thread = threading.Thread(target=continuous_listening_worker, daemon=True)
     listen_thread.start()

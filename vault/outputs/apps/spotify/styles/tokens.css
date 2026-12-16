@@ -1,0 +1,56 @@
+:root {
+  --bg: #030303;
+  --bg-elevated: #121212;
+  --surface: #1f1f1f;
+  --surface-hover: #2a2a2a;
+  --border: #ffffff1a;
+  --text: #f1f1f1;
+  --text-muted: #aaaaaa;
+  --primary: #ff0033;
+  --primary-hover: #cc0029;
+  --accent: #ffffff;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --font-family: "SpotifyMixUI", "SpotifyMixUI-Arab", "SpotifyMixUI-Cyrl", "SpotifyMixUI-Grek", "SpotifyMixUI-Hebr", "SpotifyMixUI-Thai", DevanagariFallback, "Helvetica Neue", helvetica, arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, "MS Gothic", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+
+  --font-size-base: 16px;
+  --font-size-h1: 16px;
+  --font-size-h2: 24px;
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+
+  --grid-gap: 20px;
+  --sidebar-width: 240px;
+  --header-height: 59px;
+  --nav-item-gap: 10px;
+  --nav-item-padding: 10px 12px;
+  --card-gap: 20px;
+  --card-border-radius: 14px;
+  --card-image-radius: 10px;
+  --player-height: 76px;
+  --player-gap: 16px;
+  --player-padding: 0 24px;
+  --modal-max-width: 560px;
+  --modal-max-height: 80vh;
+  --modal-padding: 24px;
+  --modal-border-radius: 16px;
+  --search-input-height: 42px;
+  --search-input-padding: 0 18px;
+  --search-input-max-width: 540px;
+  --search-input-min-width: 260px;
+  --chip-gap: 8px;
+  --section-gap: 240px;
+  --section-inner-gap: 24px;
+  --hero-gap: 24px;
+  --hero-padding: 24px 28px;
+  --hero-image-width: 148px;
+  --hero-image-height: 148px;
+  --hero-image-border-radius: 12px;
+  --button-scale: 0.97;
+  --button-transition: transform 160ms var(--ease-out);
+  --toast-transition: transform 400ms var(--ease-out);
+  --blur-8: blur(8px);
+  --blur-18: blur(18px);
+  --blur-2: blur(2px);
+  --will-change-transform: transform;
+}

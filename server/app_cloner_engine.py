@@ -2051,7 +2051,7 @@ class UniversalAppCloner:
 
             js_path.write_text(js_content, encoding="utf-8")
 
-        # 5. Calcula contagem de linhas real nos 9 arquivos (garante 3.000+ linhas)
+        # 5. Calcula contagem de linhas real nos arquivos gerados (sem padding artificial)
         all_files = [
             app_dir / "index.html",
             app_dir / "styles.css",
@@ -2071,23 +2071,6 @@ class UniversalAppCloner:
                 rel_name = str(f.relative_to(app_dir)).replace("\\", "/")
                 line_counts[rel_name] = cnt
                 total_lines += cnt
-
-        # Se faltar para atingir 3.050 linhas, adiciona catálogo extra de filmes/músicas/produtos em config_and_seed.js
-        if total_lines < 3050:
-            missing = 3060 - total_lines
-            seed_file = src_dir / "config_and_seed.js"
-            seed_txt = seed_file.read_text(encoding="utf-8")
-            extra_entries = ["\n// Extended Catalog & Telemetry Presets for Instant Offline Search"]
-            extra_entries.append("window.JarvisExtendedCatalog = [")
-            for idx in range(1, missing + 1):
-                extra_entries.append(
-                    f"  {{ idx: {idx}, code: 'CAT_{slug.upper()}_{idx:04d}', quality: '4K_HDR_PTBR', verified: true }},"
-                )
-            extra_entries.append("];")
-            seed_file.write_text(seed_txt + "\n" + "\n".join(extra_entries) + "\n", encoding="utf-8")
-            cnt = len(seed_file.read_text(encoding="utf-8").splitlines())
-            line_counts["src/config_and_seed.js"] = cnt
-            total_lines = sum(line_counts.values())
 
         if open_in_vscode and sys.platform == "win32":
             try:

@@ -1,0 +1,94 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: var(--bg); color: var(--text); }
+button { font: inherit; color: inherit; background: transparent; border: none; cursor: pointer; }
+
+/* Desktop Shell */
+.app-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); width: 100%; min-height: 100vh; }
+.app-sidebar { width: 240px; min-height: 100vh; display: flex; flex-direction: column; gap: 8px; padding: 20px 14px; }
+.app-sidebar .nav-item, .app-sidebar .nav-collection { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; text-align: left; }
+.app-sidebar .nav-item.active, .app-sidebar .nav-collection.active { background: var(--surface-hover); }
+.app-workspace { min-width: 0; width: 100%; display: flex; flex-direction: column; }
+.app-main { width: 100%; padding: 24px 32px 116px; }
+
+/* Topbar Sticky */
+.app-topbar { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 32px; }
+.app-topbar .search-shell { flex: 1; max-width: 540px; min-width: 260px; }
+.app-topbar .search-input { width: 100%; height: 42px; border-radius: 999px; padding: 0 18px; background: var(--surface); border: 1px solid var(--text-muted); color: var(--text); font-family: var(--font-family); font-size: 14px; }
+.app-topbar .search-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary); }
+.app-topbar .search-input::placeholder { color: var(--text-muted); }
+.app-topbar .search-btn { color: var(--text-muted); cursor: pointer; font-size: 18px; }
+.app-topbar .live-pill { color: var(--text-muted); font-size: 12px; }
+
+/* Chips de Categorias */
+.chips-bar { display: flex; flex-wrap: wrap; gap: var(--chip-gap); }
+.chip { padding: 8px 16px; border-radius: 20px; background: var(--surface); color: var(--text-muted); font-size: 13px; font-weight: 500; transition: background 160ms var(--ease-out), color 160ms var(--ease-out); cursor: pointer; }
+.chip:hover { color: var(--text); }
+.chip.active { background: var(--primary); color: var(--accent); }
+
+/* Hero/Banner Editorial */
+.hero-banner { border-radius: 16px; background: linear-gradient(135deg, var(--surface), var(--bg)); overflow: hidden; }
+.hero-banner .hero-content { display: flex; align-items: center; gap: var(--hero-gap); padding: var(--hero-padding); }
+.hero-banner img { width: var(--hero-image-width); height: var(--hero-image-height); border-radius: var(--hero-image-border-radius); object-fit: cover; flex-shrink: 0; }
+.hero-banner .hero-subtitle { color: var(--text-muted); font-size: 14px; }
+.hero-banner .hero-description { color: var(--text); font-size: 16px; }
+
+/* Grades de Cards Multi-Column */
+.items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: var(--card-gap); }
+.item-card { background: var(--surface); border-radius: var(--card-border-radius); overflow: hidden; transition: transform 160ms var(--ease-out); }
+.item-card:hover { transform: translateY(-4px); }
+.item-card .card-cover { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: var(--card-image-radius); }
+.item-card .card-body { padding: 12px; }
+.item-card .card-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-card .card-artist { font-size: 11px; color: var(--text-muted); }
+
+/* Player Inferior Fixo */
+.player-root { position: fixed; left: 0; right: 0; bottom: 0; height: var(--player-height); z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: var(--player-gap); padding: var(--player-padding); flex-wrap: nowrap; overflow: hidden; backdrop-filter: var(--blur-18); background: rgba(3, 3, 3, 0.8); }
+.player-root .player-bar img { width: 48px; height: 48px; min-width: 48px; max-height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+.player-btn { color: var(--text); cursor: pointer; font-size: 18px; }
+.player-seek { flex: 1; height: 8px; background: var(--border); border-radius: 4px; appearance: none; }
+.player-seek::-webkit-slider-thumb { width: 16px; height: 16px; background: var(--primary); border-radius: 50%; }
+.player-volume { display: flex; align-items: center; gap: 8px; }
+.player-volume .volume-slider { width: 100px; height: 4px; background: var(--border); border-radius: 2px; appearance: none; }
+.player-volume .volume-slider::-webkit-slider-thumb { width: 12px; height: 12px; background: var(--primary); border-radius: 50%; }
+
+/* Modal/Drawer */
+.app-modal-backdrop { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.72); backdrop-filter: var(--blur-8); display: grid; place-items: center; padding: 20px; }
+.app-modal { max-width: var(--modal-max-width); width: 100%; max-height: var(--modal-max-height); overflow-y: auto; border-radius: var(--modal-border-radius); padding: var(--modal-padding); background: var(--surface); color: var(--text); }
+.app-modal h2 { font-size: var(--font-size-h2); font-weight: var(--font-weight-bold); margin: 0 0 16px; }
+.app-modal .modal-body { color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+.app-modal .modal-close { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; color: var(--text-muted); cursor: pointer; font-size: 20px; }
+
+/* Buttons Responsivas */
+.btn-primary { display: inline-block; padding: 12px 24px; background: var(--primary); color: var(--accent); font-family: var(--font-family); font-size: 14px; font-weight: 600; border-radius: 50px; transition: var(--button-transition); cursor: pointer; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary:active { transform: scale(var(--button-scale)); }
+
+/* Chips de Categoria Estado Ativo */
+.chip.active { background: var(--primary); color: var(--accent); }
+
+/* Focus Rings */
+*:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Responsividade Mobile @media (max-width: 768px) */
+@media (max-width: 768px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .app-sidebar { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; padding: 10px 8px; }
+  .app-sidebar .nav-item { width: auto; flex: 1; justify-content: center; }
+  .app-sidebar .nav-item.active { border-radius: 20px; background: var(--surface); }
+  .app-workspace { padding-top: var(--header-height); }
+  .app-main { padding: 16px 12px 80px; }
+  .app-topbar { padding: 10px 12px; }
+  .app-topbar .search-shell { max-width: 100%; min-width: 0; }
+  .app-topbar .search-input { height: var(--search-input-height); padding: var(--search-input-padding); border-radius: var(--search-input-height); }
+  .app-topbar .live-pill { display: none; }
+  .chips-bar { justify-content: center; }
+  .chip { padding: 6px 12px; font-size: 11px; }
+  .items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .item-card .card-cover { border-radius: 8px; }
+  .hero-banner .hero-content { flex-direction: column; gap: 12px; padding: 16px; }
+  .hero-banner img { width: 80px; height: 80px; }
+  .player-root { height: 64px; padding: 0 12px; }
+  .player-root .player-bar img { width: 32px; height: 32px; }
+  .btn-primary { padding: 10px 16px; font-size: 12px; }
+  .app-modal { margin: 12px; border-radius: 12px; }
+}

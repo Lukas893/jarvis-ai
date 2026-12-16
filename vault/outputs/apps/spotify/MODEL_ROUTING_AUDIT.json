@@ -1,0 +1,466 @@
+{
+  "slug": "spotify",
+  "planning_agents": [
+    {
+      "agent_id": "A042",
+      "name": "Frontend Developer",
+      "requested_tier": "planning",
+      "provider": "groq",
+      "resolved_model": "qwen/qwen3.8-27b",
+      "fallback_used": true,
+      "fallbacks": [
+        "groq/qwen/qwen3.8-27b"
+      ],
+      "latency_ms": 4397.98,
+      "status": "COMPLETED"
+    },
+    {
+      "agent_id": "A012",
+      "name": "UI Designer",
+      "requested_tier": "planning",
+      "provider": "groq",
+      "resolved_model": "qwen/qwen3.8-27b",
+      "fallback_used": true,
+      "fallbacks": [
+        "groq/qwen/qwen3.8-27b"
+      ],
+      "latency_ms": 5757.68,
+      "status": "COMPLETED"
+    },
+    {
+      "agent_id": "A014",
+      "name": "UX Architect",
+      "requested_tier": "planning",
+      "provider": "groq",
+      "resolved_model": "openai/gpt-oss-120b",
+      "fallback_used": true,
+      "fallbacks": [
+        "groq/openai/gpt-oss-120b"
+      ],
+      "latency_ms": 3048.06,
+      "status": "COMPLETED"
+    },
+    {
+      "agent_id": "A023",
+      "name": "Backend Architect",
+      "requested_tier": "planning",
+      "provider": "groq",
+      "resolved_model": "openai/gpt-oss-120b",
+      "fallback_used": true,
+      "fallbacks": [
+        "groq/openai/gpt-oss-120b"
+      ],
+      "latency_ms": 3198.91,
+      "status": "COMPLETED"
+    },
+    {
+      "agent_id": "A265",
+      "name": "Accessibility Auditor",
+      "requested_tier": "planning",
+      "provider": "gemini",
+      "resolved_model": "gemma-4-26b-a4b-it",
+      "fallback_used": true,
+      "fallbacks": [
+        "gemini/gemma-4-26b-a4b-it"
+      ],
+      "latency_ms": 12027.27,
+      "status": "COMPLETED"
+    },
+    {
+      "agent_id": "A269",
+      "name": "Reality Checker",
+      "requested_tier": "planning",
+      "provider": "groq",
+      "resolved_model": "openai/gpt-oss-20b",
+      "fallback_used": true,
+      "fallbacks": [
+        "gemini/gemma-4-26b-a4b-it",
+        "groq/openai/gpt-oss-20b"
+      ],
+      "latency_ms": 3758.6,
+      "status": "COMPLETED"
+    }
+  ],
+  "coding_heavy_waves": [
+    {
+      "task": "wave1_data",
+      "requested_tier": "coding_heavy",
+      "success": true,
+      "provider": "groq",
+      "configured_model": "openai/gpt-oss-20b",
+      "model": "openai/gpt-oss-20b",
+      "fallback_used": false,
+      "fallbacks": [],
+      "attempts": [
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "success",
+          "latency_ms": 2657.29
+        }
+      ],
+      "latency_ms": 2657.29,
+      "error": null
+    },
+    {
+      "task": "wave2a_components",
+      "requested_tier": "coding_heavy",
+      "success": true,
+      "provider": "openrouter",
+      "configured_model": "nvidia/nemotron-3.5-lightning:free",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "fallback_used": true,
+      "fallbacks": [
+        "groq/openai/gpt-oss-20b",
+        "gemini/gemini-2.5-flash",
+        "gemini/gemini-3.5-flash",
+        "gemini/gemini-4-hydrogen",
+        "openrouter/nvidia/nemotron-3.5-lightning:free"
+      ],
+      "attempts": [
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 574.67
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 596.35
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 109.67
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 674.08
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 533.69
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 1258.38
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 590.93
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "exception",
+          "latency_ms": 40851.77
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "exception",
+          "latency_ms": 40094.54
+        },
+        {
+          "provider": "openrouter",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "success",
+          "latency_ms": 70958.66
+        }
+      ],
+      "latency_ms": 70958.66,
+      "error": null
+    },
+    {
+      "task": "wave2b_pages",
+      "requested_tier": "coding_heavy",
+      "success": true,
+      "provider": "openrouter",
+      "configured_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "fallback_used": true,
+      "fallbacks": [
+        "groq/qwen/qwen3.8-27b",
+        "groq/openai/gpt-oss-120b",
+        "gemini/gemma-4-26b-a4b-it",
+        "groq/openai/gpt-oss-20b",
+        "gemini/gemini-3.5-flash",
+        "openrouter/nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "attempts": [
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 452.53
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 412.9
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 109.48
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 810.07
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 730.58
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 716.47
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "exception",
+          "latency_ms": 45101.67
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "exception",
+          "latency_ms": 45094.9
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 94.73
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 816.51
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "exception",
+          "latency_ms": 35091.1
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 701.27
+        },
+        {
+          "provider": "openrouter",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "success",
+          "latency_ms": 12333.94
+        }
+      ],
+      "latency_ms": 12333.94,
+      "error": null
+    },
+    {
+      "task": "wave4_design_tokens_and_css",
+      "requested_tier": "coding_heavy",
+      "success": true,
+      "provider": "openrouter",
+      "configured_model": "nvidia/nemotron-3.5-lightning:free",
+      "model": "nvidia/nemotron-3.5-lightning:free",
+      "fallback_used": true,
+      "fallbacks": [
+        "groq/qwen/qwen3.8-27b",
+        "groq/openai/gpt-oss-120b",
+        "gemini/gemini-2.5-flash",
+        "gemini/gemini-4-hydrogen",
+        "openrouter/openrouter/free"
+      ],
+      "attempts": [
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 587.71
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 558.55
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 140.44
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 709.75
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 643.74
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 691.65
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 547.42
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 1339.96
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "exception",
+          "latency_ms": 40100.59
+        },
+        {
+          "provider": "openrouter",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "success",
+          "latency_ms": 21820.6
+        }
+      ],
+      "latency_ms": 21820.6,
+      "error": null
+    },
+    {
+      "task": "repair_round_1",
+      "requested_tier": "coding_heavy",
+      "success": true,
+      "provider": "openrouter",
+      "configured_model": "nvidia/nemotron-3.5-super-vl:free",
+      "model": "nvidia/nemotron-3.5-super-vl:free",
+      "fallback_used": true,
+      "fallbacks": [
+        "groq/openai/gpt-oss-20b",
+        "gemini/gemini-3.5-flash",
+        "openrouter/nvidia/nemotron-3.5-super-vl:free"
+      ],
+      "attempts": [
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "exception",
+          "latency_ms": 45098.62
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 1214.87
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 95.5
+        },
+        {
+          "provider": "groq",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 798.61
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "exception",
+          "latency_ms": 35095.71
+        },
+        {
+          "provider": "gemini",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "error",
+          "latency_ms": 431.49
+        },
+        {
+          "provider": "openrouter",
+          "model_id": null,
+          "resolved_model_id": null,
+          "status": "success",
+          "latency_ms": 20538.15
+        }
+      ],
+      "latency_ms": 20538.15,
+      "error": null
+    }
+  ]
+}

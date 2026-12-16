@@ -1404,8 +1404,8 @@ class PhoneController:
             "netflix": ("Netflix", ["com.netflix.mediaclient"])
         }
 
-        for key, (label, pkgs) in app_map.items():
-            if key in kw:
+        for key, (label, pkgs) in sorted(app_map.items(), key=lambda item: len(item[0]), reverse=True):
+            if re.search(r"(?<![a-z0-9_])" + re.escape(key) + r"(?![a-z0-9_])", kw):
                 for pkg in pkgs:
                     ok, out = PhoneController.run_adb_command(["shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1"])
                     if ok and "aborted" not in out.lower():
@@ -1428,6 +1428,17 @@ class PhoneController:
     @staticmethod
     def execute_command(prompt: str, ws_broadcast: Optional[Any] = None) -> Optional[Tuple[str, List[Dict[str, str]]]]:
         lower = prompt.lower().strip()
+        try:
+            from server.core.intent_router import IntentRouter, IntentType
+            _dec = IntentRouter.classify(prompt)
+            if _dec.intent in (IntentType.APPROVE_EXPORT, IntentType.CLONE_REVERSE, IntentType.MODULE_CONTROL):
+                return None
+            if _dec.intent == IntentType.OPEN_TARGET and not any(
+                p in lower for p in ("no celular", "do celular", "meu celular", "pelo celular", "meu whats", "no whats")
+            ):
+                return None
+        except Exception:
+            pass
 
         # 0.A FLUXO INTERATIVO DE WHATSAPP, INSTAGRAM, ÁUDIOS, FOTOS, VÍDEOS & FIGURINHAS (SEM PRECISAR DIZER "NO CELULAR"!)
         # 1) Confirmação de envio de mensagem ou figurinha ("pode enviar", "confirmo", "sim pode mandar")

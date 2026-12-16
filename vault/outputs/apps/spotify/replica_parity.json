@@ -1,0 +1,61 @@
+{
+  "feature_score": 100.0,
+  "counted": 12,
+  "must_have_done": 10,
+  "must_have_total": 10,
+  "by_area": [
+    {
+      "area": "navigation",
+      "score": 100.0,
+      "features": 4
+    },
+    {
+      "area": "runtime",
+      "score": 100.0,
+      "features": 1
+    },
+    {
+      "area": "content",
+      "score": 100.0,
+      "features": 1
+    },
+    {
+      "area": "layout",
+      "score": 100.0,
+      "features": 1
+    },
+    {
+      "area": "interaction",
+      "score": 100.0,
+      "features": 2
+    },
+    {
+      "area": "state",
+      "score": 100.0,
+      "features": 1
+    },
+    {
+      "area": "responsive",
+      "score": 100.0,
+      "features": 1
+    },
+    {
+      "area": "media",
+      "score": 100.0,
+      "features": 1
+    }
+  ],
+  "missing": [],
+  "skipped": [],
+  "extras": [],
+  "problems": [],
+  "visual": [
+    {
+      "file": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\apps\\.tmp_spotify_20261215_220637_770\\print.png",
+      "score": 30.8,
+      "mode": "layout"
+    }
+  ],
+  "layout_score": 30.8,
+  "overall": 86.2
+}

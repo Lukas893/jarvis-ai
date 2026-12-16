@@ -1,0 +1,2258 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-15T22:06:18.261270",
+  "target": {
+    "slug": "spotify",
+    "app_name": "Spotify",
+    "input_kind": "app_name_only",
+    "target_url_or_path": "https://open.spotify.com/",
+    "domain_category": "music_streaming",
+    "live_connector": "music_charts"
+  },
+  "design_tokens": {
+    "theme_color": null,
+    "computed_bg": "rgba(0, 0, 0, 0)",
+    "palette": [],
+    "typography": [
+      "SpotifyMixUI",
+      "SpotifyMixUI-Arab",
+      "SpotifyMixUI-Cyrl",
+      "SpotifyMixUI-Grek",
+      "SpotifyMixUI-Hebr",
+      "SpotifyMixUI-Thai",
+      "DevanagariFallback",
+      "Helvetica Neue",
+      "helvetica",
+      "arial",
+      "Hiragino Sans",
+      "Hiragino Kaku Gothic ProN",
+      "Meiryo",
+      "MS Gothic",
+      "Apple Color Emoji",
+      "Segoe UI Emoji",
+      "Noto Color Emoji"
+    ],
+    "layout_geometry": [
+      {
+        "metric": "grid_flex_containers_count",
+        "value": 16,
+        "source": "dom"
+      },
+      {
+        "metric": "has_header",
+        "value": true,
+        "source": "dom"
+      },
+      {
+        "metric": "has_search_input",
+        "value": true,
+        "source": "dom"
+      },
+      {
+        "metric": "has_sidebar",
+        "value": true,
+        "source": "dom"
+      },
+      {
+        "metric": "header_height_px",
+        "value": 59,
+        "source": "dom"
+      },
+      {
+        "metric": "landmarks_count",
+        "value": 5,
+        "source": "dom"
+      },
+      {
+        "metric": "sidebar_width_px",
+        "value": 331,
+        "source": "dom"
+      }
+    ],
+    "declared_css_variables": {},
+    "computed_element_styles": [
+      {
+        "role": "body",
+        "tag": "body",
+        "color": "rgb(179, 179, 179)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderColor": "rgb(179, 179, 179)",
+        "borderRadius": "0px",
+        "fontFamily": "SpotifyMixUI, SpotifyMixUI-Arab, SpotifyMixUI-Cyrl, SpotifyMixUI-Grek, SpotifyMixUI-Hebr, SpotifyMixUI-Thai, DevanagariFallback, \"Helvetica Neue\", helvetica, arial, \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", Meiryo, \"MS Gothic\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\"",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "normal",
+        "source": "dom_computed",
+        "capture_method": "getComputedStyle",
+        "confidence": "observed"
+      },
+      {
+        "role": "header",
+        "tag": "header",
+        "color": "rgb(179, 179, 179)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderColor": "rgb(179, 179, 179)",
+        "borderRadius": "0px",
+        "fontFamily": "SpotifyMixUI, SpotifyMixUI-Arab, SpotifyMixUI-Cyrl, SpotifyMixUI-Grek, SpotifyMixUI-Hebr, SpotifyMixUI-Thai, DevanagariFallback, \"Helvetica Neue\", helvetica, arial, \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", Meiryo, \"MS Gothic\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\"",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "padding": "16px 16px 8px",
+        "margin": "0px",
+        "gap": "8px",
+        "source": "dom_computed",
+        "capture_method": "getComputedStyle",
+        "confidence": "observed"
+      },
+      {
+        "role": "nav",
+        "tag": "nav",
+        "color": "rgb(179, 179, 179)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderColor": "rgb(179, 179, 179)",
+        "borderRadius": "0px",
+        "fontFamily": "SpotifyMixUI, SpotifyMixUI-Arab, SpotifyMixUI-Cyrl, SpotifyMixUI-Grek, SpotifyMixUI-Hebr, SpotifyMixUI-Thai, DevanagariFallback, \"Helvetica Neue\", helvetica, arial, \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", Meiryo, \"MS Gothic\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\"",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "8px",
+        "source": "dom_computed",
+        "capture_method": "getComputedStyle",
+        "confidence": "observed"
+      },
+      {
+        "role": "aside",
+        "tag": "aside",
+        "color": "rgb(179, 179, 179)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderColor": "rgb(179, 179, 179)",
+        "borderRadius": "0px",
+        "fontFamily": "SpotifyMixUI, SpotifyMixUI-Arab, SpotifyMixUI-Cyrl, SpotifyMixUI-Grek, SpotifyMixUI-Hebr, SpotifyMixUI-Thai, DevanagariFallback, \"Helvetica Neue\", helvetica, arial, \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", Meiryo, \"MS Gothic\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\"",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "normal",
+        "source": "dom_computed",
+        "capture_method": "getComputedStyle",
+        "confidence": "observed"
+      },
+      {
+        "role": "main",
+        "tag": "main",
+        "color": "rgb(179, 179, 179)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderColor": "rgb(179, 179, 179)",
+        "borderRadius": "0px",
+        "fontFamily": "SpotifyMixUI, SpotifyMixUI-Arab, SpotifyMixUI-Cyrl, SpotifyMixUI-Grek, SpotifyMixUI-Hebr, SpotifyMixUI-Thai, DevanagariFallback, \"Helvetica Neue\", helvetica, arial, \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", Meiryo, \"MS Gothic\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\"",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "normal",
+        "source": "dom_computed",
+        "capture_method": "getComputedStyle",
+        "confidence": "observed"
+      },
+      {
+        "role": "h1",
+        "tag": "h1",
+        "color": "rgb(255, 255, 255)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderColor": "rgb(255, 255, 255)",
+        "borderRadius": "0px",
+        "fontFamily": "SpotifyMixUI, SpotifyMixUI-Arab, SpotifyMixUI-Cyrl, SpotifyMixUI-Grek, SpotifyMixUI-Hebr, SpotifyMixUI-Thai, DevanagariFallback, \"Helvetica Neue\", helvetica, arial, \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", Meiryo, \"MS Gothic\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\"",
+        "fontSize": "16px",
+        "fontWeight": "700",
+        "lineHeight": "normal",
+        "padding": "0px",
+        "margin": "0px 0px 0px 4px",
+        "gap": "normal",
+        "source": "dom_computed",
+        "capture_method": "getComputedStyle",
+        "confidence": "observed"
+      },
+      {
+        "role": "h2",
+        "tag": "h2",
+        "color": "rgb(255, 255, 255)",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderColor": "rgb(255, 255, 255)",
+        "borderRadius": "0px",
+        "fontFamily": "SpotifyMixUITitle, SpotifyMixUITitle-Arab, SpotifyMixUITitle-Cyrl, SpotifyMixUITitle-Grek, SpotifyMixUITitle-Hebr, SpotifyMixUITitle-Thai, DevanagariFallback, \"Helvetica Neue\", helvetica, arial, \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", Meiryo, \"MS Gothic\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\"",
+        "fontSize": "24px",
+        "fontWeight": "700",
+        "lineHeight": "normal",
+        "padding": "0px",
+        "margin": "0px",
+        "gap": "normal",
+        "source": "dom_computed",
+        "capture_method": "getComputedStyle",
+        "confidence": "observed"
+      },
+      {
+        "role": "button",
+        "tag": "button",
+        "color": "rgb(179, 179, 179)",
+        "backgroundColor": "rgb(31, 31, 31)",
+        "borderColor": "rgb(179, 179, 179)",
+        "borderRadius": "50%",
+        "fontFamily": "SpotifyMixUI, SpotifyMixUI-Arab, SpotifyMixUI-Cyrl, SpotifyMixUI-Grek, SpotifyMixUI-Hebr, SpotifyMixUI-Thai, DevanagariFallback, \"Helvetica Neue\", helvetica, arial, \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", Meiryo, \"MS Gothic\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\"",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "padding": "12px",
+        "margin": "0px 0px 0px 8px",
+        "gap": "normal",
+        "source": "dom_computed",
+        "capture_method": "getComputedStyle",
+        "confidence": "observed"
+      },
+      {
+        "role": "input",
+        "tag": "input",
+        "color": "rgb(255, 255, 255)",
+        "backgroundColor": "rgb(31, 31, 31)",
+        "borderColor": "rgb(255, 255, 255)",
+        "borderRadius": "500px",
+        "fontFamily": "SpotifyMixUI, SpotifyMixUI-Arab, SpotifyMixUI-Cyrl, SpotifyMixUI-Grek, SpotifyMixUI-Hebr, SpotifyMixUI-Thai, DevanagariFallback, \"Helvetica Neue\", helvetica, arial, \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", Meiryo, \"MS Gothic\", \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Noto Color Emoji\"",
+        "fontSize": "16px",
+        "fontWeight": "400",
+        "lineHeight": "normal",
+        "padding": "12px 96px 12px 48px",
+        "margin": "0px",
+        "gap": "normal",
+        "source": "dom_computed",
+        "capture_method": "getComputedStyle",
+        "confidence": "observed"
+      }
+    ],
+    "palettes_by_source": {
+      "declared_css": [],
+      "computed_styles": [
+        {
+          "color": "rgb(179, 179, 179)",
+          "count": 83,
+          "source": "dom_computed",
+          "capture_method": "getComputedStyle_frequency",
+          "confidence": "observed"
+        },
+        {
+          "color": "rgb(255, 255, 255)",
+          "count": 14,
+          "source": "dom_computed",
+          "capture_method": "getComputedStyle_frequency",
+          "confidence": "observed"
+        },
+        {
+          "color": "rgb(31, 31, 31)",
+          "count": 7,
+          "source": "dom_computed",
+          "capture_method": "getComputedStyle_frequency",
+          "confidence": "observed"
+        },
+        {
+          "color": "rgb(0, 0, 0)",
+          "count": 5,
+          "source": "dom_computed",
+          "capture_method": "getComputedStyle_frequency",
+          "confidence": "observed"
+        },
+        {
+          "color": "rgb(18, 18, 18)",
+          "count": 2,
+          "source": "dom_computed",
+          "capture_method": "getComputedStyle_frequency",
+          "confidence": "observed"
+        },
+        {
+          "color": "rgb(0, 0, 238)",
+          "count": 1,
+          "source": "dom_computed",
+          "capture_method": "getComputedStyle_frequency",
+          "confidence": "observed"
+        },
+        {
+          "color": "rgb(158, 158, 255)",
+          "count": 1,
+          "source": "dom_computed",
+          "capture_method": "getComputedStyle_frequency",
+          "confidence": "observed"
+        },
+        {
+          "color": "rgb(124, 124, 124)",
+          "count": 1,
+          "source": "dom_computed",
+          "capture_method": "getComputedStyle_frequency",
+          "confidence": "observed"
+        },
+        {
+          "color": "rgb(59, 59, 59)",
+          "count": 1,
+          "source": "dom_computed",
+          "capture_method": "getComputedStyle_frequency",
+          "confidence": "observed"
+        }
+      ],
+      "screenshot_estimated": [
+        {
+          "color": "#101010",
+          "pixel_ratio": 0.4389,
+          "source": "screenshot_pixels",
+          "capture_method": "pillow_pixel_frequency_quantized_16",
+          "confidence": "estimated"
+        },
+        {
+          "color": "#000000",
+          "pixel_ratio": 0.1276,
+          "source": "screenshot_pixels",
+          "capture_method": "pillow_pixel_frequency_quantized_16",
+          "confidence": "estimated"
+        },
+        {
+          "color": "#202020",
+          "pixel_ratio": 0.0554,
+          "source": "screenshot_pixels",
+          "capture_method": "pillow_pixel_frequency_quantized_16",
+          "confidence": "estimated"
+        },
+        {
+          "color": "#e0e0e0",
+          "pixel_ratio": 0.0532,
+          "source": "screenshot_pixels",
+          "capture_method": "pillow_pixel_frequency_quantized_16",
+          "confidence": "estimated"
+        },
+        {
+          "color": "#f0f0f0",
+          "pixel_ratio": 0.0266,
+          "source": "screenshot_pixels",
+          "capture_method": "pillow_pixel_frequency_quantized_16",
+          "confidence": "estimated"
+        },
+        {
+          "color": "#404040",
+          "pixel_ratio": 0.0236,
+          "source": "screenshot_pixels",
+          "capture_method": "pillow_pixel_frequency_quantized_16",
+          "confidence": "estimated"
+        },
+        {
+          "color": "#303030",
+          "pixel_ratio": 0.0218,
+          "source": "screenshot_pixels",
+          "capture_method": "pillow_pixel_frequency_quantized_16",
+          "confidence": "estimated"
+        },
+        {
+          "color": "#d0d0d0",
+          "pixel_ratio": 0.0208,
+          "source": "screenshot_pixels",
+          "capture_method": "pillow_pixel_frequency_quantized_16",
+          "confidence": "estimated"
+        }
+      ]
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "device_scale_factor": 1
+    },
+    "color_scheme": "dark",
+    "responsive_state": {
+      "desktop_overflow_x_px": 12,
+      "scroll_width_px": 1452
+    }
+  },
+  "layout_sections": [
+    {
+      "id": "landmark_header",
+      "kind": "header",
+      "label": "Header / Banner",
+      "height_px": 59,
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_geometry.has_header"
+    },
+    {
+      "id": "landmark_sidebar",
+      "kind": "navigation",
+      "label": "Sidebar Navigation",
+      "width_px": 331,
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_geometry.has_sidebar"
+    },
+    {
+      "id": "dom_landmark_01_header",
+      "kind": "landmark:header",
+      "label": "header, [role=\"banner\"], ytmusic-nav-bar",
+      "selector": "header, [role=\"banner\"], ytmusic-nav-bar",
+      "rect": {
+        "x": 8,
+        "y": 64,
+        "width": 331,
+        "height": 59
+      },
+      "relative_to_viewport": {
+        "width_pct": 23,
+        "height_pct": 6.6
+      },
+      "display": "flex",
+      "position": "relative",
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:landmarks[0]"
+    },
+    {
+      "id": "dom_landmark_02_nav",
+      "kind": "landmark:nav",
+      "label": "nav, [role=\"navigation\"]",
+      "selector": "nav, [role=\"navigation\"]",
+      "rect": {
+        "x": 8,
+        "y": 64,
+        "width": 331,
+        "height": 754
+      },
+      "relative_to_viewport": {
+        "width_pct": 23,
+        "height_pct": 83.8
+      },
+      "display": "flex",
+      "position": "static",
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:landmarks[1]"
+    },
+    {
+      "id": "dom_landmark_03_aside",
+      "kind": "landmark:aside",
+      "label": "aside, ytmusic-guide-renderer",
+      "selector": "aside, ytmusic-guide-renderer",
+      "rect": {
+        "x": 8,
+        "y": 826,
+        "width": 1424,
+        "height": 66
+      },
+      "relative_to_viewport": {
+        "width_pct": 98.9,
+        "height_pct": 7.3
+      },
+      "display": "flex",
+      "position": "static",
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:landmarks[2]"
+    },
+    {
+      "id": "dom_landmark_04_main",
+      "kind": "landmark:main",
+      "label": "main, [role=\"main\"]",
+      "selector": "main, [role=\"main\"]",
+      "rect": {
+        "x": 347,
+        "y": 64,
+        "width": 1045,
+        "height": 754
+      },
+      "relative_to_viewport": {
+        "width_pct": 72.6,
+        "height_pct": 83.8
+      },
+      "display": "block",
+      "position": "static",
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:landmarks[3]"
+    },
+    {
+      "id": "dom_landmark_05_footer",
+      "kind": "landmark:footer",
+      "label": "footer, [role=\"contentinfo\"]",
+      "selector": "footer, [role=\"contentinfo\"]",
+      "rect": {
+        "x": 347,
+        "y": 1805,
+        "width": 1045,
+        "height": 421
+      },
+      "relative_to_viewport": {
+        "width_pct": 72.6,
+        "height_pct": 46.8
+      },
+      "display": "block",
+      "position": "static",
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:landmarks[4]"
+    },
+    {
+      "id": "layout_container_01",
+      "kind": "container:grid",
+      "label": ".VideoPlayer__container",
+      "selector": ".VideoPlayer__container",
+      "display": "grid",
+      "gridTemplateColumns": "none",
+      "flexDirection": null,
+      "gap": null,
+      "child_count": null,
+      "rect": {
+        "x": -10000,
+        "y": -10000,
+        "width": 160,
+        "height": 90
+      },
+      "relative_to_viewport": {
+        "width_pct": 11.1,
+        "height_pct": 10
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[0]"
+    },
+    {
+      "id": "layout_container_02",
+      "kind": "container:grid",
+      "label": ".PbMBx95owTmQYYdfnp3j",
+      "selector": ".PbMBx95owTmQYYdfnp3j",
+      "display": "grid",
+      "gridTemplateColumns": "331px 1045px 32px",
+      "flexDirection": null,
+      "gap": "8px",
+      "child_count": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900
+      },
+      "relative_to_viewport": {
+        "width_pct": 100,
+        "height_pct": 100
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[1]"
+    },
+    {
+      "id": "layout_container_03",
+      "kind": "container:flex",
+      "label": ".EmXZMILXH0bP7U461Va6",
+      "selector": ".EmXZMILXH0bP7U461Va6",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "row",
+      "gap": null,
+      "child_count": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 64
+      },
+      "relative_to_viewport": {
+        "width_pct": 100,
+        "height_pct": 7.1
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[2]"
+    },
+    {
+      "id": "layout_container_04",
+      "kind": "container:flex",
+      "label": ".gfH6yDykeeiL1y60Qzof",
+      "selector": ".gfH6yDykeeiL1y60Qzof",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "row",
+      "gap": "0px",
+      "child_count": null,
+      "rect": {
+        "x": 80,
+        "y": 8,
+        "width": 723,
+        "height": 48
+      },
+      "relative_to_viewport": {
+        "width_pct": 50.2,
+        "height_pct": 5.3
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[3]"
+    },
+    {
+      "id": "layout_container_05",
+      "kind": "container:flex",
+      "label": ".q6Ktr6tnG7LD6lULs88i",
+      "selector": ".q6Ktr6tnG7LD6lULs88i",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "row",
+      "gap": null,
+      "child_count": null,
+      "rect": {
+        "x": 80,
+        "y": 8,
+        "width": 546,
+        "height": 48
+      },
+      "relative_to_viewport": {
+        "width_pct": 37.9,
+        "height_pct": 5.3
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[4]"
+    },
+    {
+      "id": "layout_container_06",
+      "kind": "container:flex",
+      "label": ".CcxhaSX4EOlYeP9zrYHt",
+      "selector": ".CcxhaSX4EOlYeP9zrYHt",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "row",
+      "gap": null,
+      "child_count": null,
+      "rect": {
+        "x": 144,
+        "y": 20,
+        "width": 474,
+        "height": 24
+      },
+      "relative_to_viewport": {
+        "width_pct": 32.9,
+        "height_pct": 2.7
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[5]"
+    },
+    {
+      "id": "layout_container_07",
+      "kind": "container:flex",
+      "label": ".B3yjcrtTwSgRgDPyWg4J",
+      "selector": ".B3yjcrtTwSgRgDPyWg4J",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "row",
+      "gap": "16px",
+      "child_count": null,
+      "rect": {
+        "x": 803,
+        "y": 4,
+        "width": 629,
+        "height": 57
+      },
+      "relative_to_viewport": {
+        "width_pct": 43.6,
+        "height_pct": 6.3
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[6]"
+    },
+    {
+      "id": "layout_container_08",
+      "kind": "container:flex",
+      "label": ".mBcu8GWQoyTgCNNnyp4j",
+      "selector": ".mBcu8GWQoyTgCNNnyp4j",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "row",
+      "gap": "8px",
+      "child_count": null,
+      "rect": {
+        "x": 803,
+        "y": 4,
+        "width": 629,
+        "height": 57
+      },
+      "relative_to_viewport": {
+        "width_pct": 43.6,
+        "height_pct": 6.3
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[7]"
+    },
+    {
+      "id": "layout_container_09",
+      "kind": "container:flex",
+      "label": ".nWqHVdNL4CdxyvxYNFI8",
+      "selector": ".nWqHVdNL4CdxyvxYNFI8",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "column",
+      "gap": null,
+      "child_count": null,
+      "rect": {
+        "x": 8,
+        "y": 64,
+        "width": 331,
+        "height": 754
+      },
+      "relative_to_viewport": {
+        "width_pct": 23,
+        "height_pct": 83.8
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[8]"
+    },
+    {
+      "id": "layout_container_10",
+      "kind": "container:flex",
+      "label": ".BRNnyWqRD_oqVmH2UTfX",
+      "selector": ".BRNnyWqRD_oqVmH2UTfX",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "column",
+      "gap": "8px",
+      "child_count": null,
+      "rect": {
+        "x": 8,
+        "y": 64,
+        "width": 331,
+        "height": 754
+      },
+      "relative_to_viewport": {
+        "width_pct": 23,
+        "height_pct": 83.8
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[9]"
+    },
+    {
+      "id": "layout_container_11",
+      "kind": "container:flex",
+      "label": ".yAneh8mS1FolwrgwEr9D",
+      "selector": ".yAneh8mS1FolwrgwEr9D",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "column",
+      "gap": null,
+      "child_count": null,
+      "rect": {
+        "x": 8,
+        "y": 64,
+        "width": 331,
+        "height": 754
+      },
+      "relative_to_viewport": {
+        "width_pct": 23,
+        "height_pct": 83.8
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[10]"
+    },
+    {
+      "id": "layout_container_12",
+      "kind": "container:flex",
+      "label": ".z6ZLhF0EmhEF2bN197k5",
+      "selector": ".z6ZLhF0EmhEF2bN197k5",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "column",
+      "gap": null,
+      "child_count": null,
+      "rect": {
+        "x": 8,
+        "y": 64,
+        "width": 331,
+        "height": 529
+      },
+      "relative_to_viewport": {
+        "width_pct": 23,
+        "height_pct": 58.8
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[11]"
+    },
+    {
+      "id": "layout_container_13",
+      "kind": "container:flex",
+      "label": ".vIW_oVjcfW2KzDpj5qHV",
+      "selector": ".vIW_oVjcfW2KzDpj5qHV",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "column",
+      "gap": "8px",
+      "child_count": null,
+      "rect": {
+        "x": 8,
+        "y": 64,
+        "width": 331,
+        "height": 59
+      },
+      "relative_to_viewport": {
+        "width_pct": 23,
+        "height_pct": 6.6
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[12]"
+    },
+    {
+      "id": "layout_container_14",
+      "kind": "container:flex",
+      "label": ".tg1MSFmUTdWtiZkW106Q",
+      "selector": ".tg1MSFmUTdWtiZkW106Q",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "row",
+      "gap": "8px",
+      "child_count": null,
+      "rect": {
+        "x": 24,
+        "y": 80,
+        "width": 299,
+        "height": 35
+      },
+      "relative_to_viewport": {
+        "width_pct": 20.8,
+        "height_pct": 3.9
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[13]"
+    },
+    {
+      "id": "layout_container_15",
+      "kind": "container:flex",
+      "label": ".vLMuzMWTawpLFrIvDa9A",
+      "selector": ".vLMuzMWTawpLFrIvDa9A",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "row",
+      "gap": null,
+      "child_count": null,
+      "rect": {
+        "x": 8,
+        "y": 139,
+        "width": 331,
+        "height": 454
+      },
+      "relative_to_viewport": {
+        "width_pct": 23,
+        "height_pct": 50.4
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[14]"
+    },
+    {
+      "id": "layout_container_16",
+      "kind": "container:flex",
+      "label": ".HD0PcaJoFMfKGzhl7jyq",
+      "selector": ".HD0PcaJoFMfKGzhl7jyq",
+      "display": "flex",
+      "gridTemplateColumns": null,
+      "flexDirection": "column",
+      "gap": "8px",
+      "child_count": null,
+      "rect": {
+        "x": 8,
+        "y": 139,
+        "width": 331,
+        "height": 454
+      },
+      "relative_to_viewport": {
+        "width_pct": 23,
+        "height_pct": 50.4
+      },
+      "source": "dom_geometry",
+      "url": "https://open.spotify.com/intl-pt/",
+      "capture_method": "getBoundingClientRect",
+      "confidence": "observed",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:layout_containers[15]"
+    },
+    {
+      "id": "heading_01",
+      "kind": "heading",
+      "label": "Sua Biblioteca",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[0]"
+    },
+    {
+      "id": "heading_02",
+      "kind": "heading",
+      "label": "Início",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[1]"
+    },
+    {
+      "id": "heading_03",
+      "kind": "heading",
+      "label": "Músicas em alta",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[2]"
+    },
+    {
+      "id": "heading_04",
+      "kind": "heading",
+      "label": "Artistas populares",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[3]"
+    },
+    {
+      "id": "heading_05",
+      "kind": "heading",
+      "label": "Singles e álbuns que todo mundo gosta",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[4]"
+    },
+    {
+      "id": "heading_06",
+      "kind": "heading",
+      "label": "Estações de rádio populares",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[5]"
+    },
+    {
+      "id": "heading_07",
+      "kind": "heading",
+      "label": "Paradas em destaque",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[6]"
+    },
+    {
+      "id": "heading_08",
+      "kind": "heading",
+      "label": "Escolha um idioma",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[7]"
+    },
+    {
+      "id": "heading_09",
+      "kind": "heading",
+      "label": "Localização",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[8]"
+    },
+    {
+      "id": "heading_10",
+      "kind": "heading",
+      "label": "Centro de preferências de privacidade",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[9]"
+    },
+    {
+      "id": "heading_11",
+      "kind": "heading",
+      "label": "Gerenciar preferências de consentimento",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[10]"
+    },
+    {
+      "id": "heading_12",
+      "kind": "heading",
+      "label": "Lista de cookies",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:headings[11]"
+    }
+  ],
+  "routes_graph": [
+    {
+      "id": "criar",
+      "label": "Criar",
+      "path": "/criar",
+      "source": "dom",
+      "confidence": null,
+      "verified": false,
+      "evidence_ref": "playwright_dom:nav_items[0]",
+      "component": "page_criar"
+    },
+    {
+      "id": "criar_playlist",
+      "label": "Criar playlist",
+      "path": "/criar_playlist",
+      "source": "dom",
+      "confidence": null,
+      "verified": false,
+      "evidence_ref": "playwright_dom:nav_items[1]",
+      "component": "page_criar_playlist"
+    },
+    {
+      "id": "explore_podcasts",
+      "label": "Explore podcasts",
+      "path": "/explore_podcasts",
+      "source": "dom",
+      "confidence": null,
+      "verified": false,
+      "evidence_ref": "playwright_dom:nav_items[2]",
+      "component": "page_explore_podcasts"
+    },
+    {
+      "id": "podcasts_web",
+      "label": "Podcasts Web",
+      "path": "/intl-pt/genre/podcasts-web",
+      "source": "dom",
+      "confidence": null,
+      "verified": false,
+      "evidence_ref": "playwright_dom:dom_routes[3]",
+      "component": "page_podcasts_web"
+    }
+  ],
+  "api_schemas": [
+    {
+      "url": "https://open.spotifycdn.com/cdn/generated-locales/web-player/pt-BR.19058469.json",
+      "host": "open.spotifycdn.com",
+      "path": "/cdn/generated-locales/web-player/pt-BR.19058469.json",
+      "method": "GET",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "download.downloading": "string",
+          "download.complete": "string",
+          "download.remove": "string",
+          "download.download": "string",
+          "download.upsell": "string",
+          "download.cancel": "string",
+          "time.left-of": "string",
+          "time.left": "string",
+          "episode.audiobook.chapter.finished": "string",
+          "playlist": "string",
+          "filter": "string",
+          "episode.length": "string",
+          "card.tag.episode": "string",
+          "card.tag.profile": "string",
+          "local-files": "string",
+          "tracklist.a11y.play": "string",
+          "tracklist.a11y.pause": "string",
+          "show_more": "string",
+          "show_less": "string",
+          "error.generic": "string",
+          "web-player.queue-history.item-type.chapter": "string",
+          "playback-control.a11.episode-chapters.jump-to": "string",
+          "playback-control.a11y.episode-chapters.marker-start": "string",
+          "playback-control.a11y.seek-slider-button": "string",
+          "download.progress-global": "string",
+          "playback-control.a11y.lightsaber-hilt-button": "string",
+          "album": "string",
+          "artist": "string",
+          "navbar.your-library": "string",
+          "web-player.deeplink-intent.add-to-library.already-in-library": "string",
+          "web-player.prerelease.audiobook_feedback_presaved": "string",
+          "web-player.prerelease.album_feedback_presaved": "string",
+          "web-player.aligned-curation.feedback.added": "string",
+          "web-player.assisted-curation.add-button.add-to-named": "string",
+          "web-player.deeplink-intent.add-to-library.liked-songs-title": "string",
+          "web-player.deeplink-intent.add-to-library.episodes-title": "string",
+          "web-player.deeplink-intent.add-to-library.audiobook-prerelease-title": "string",
+          "web-player.deeplink-intent.add-to-library.album-prerelease-title": "string",
+          "web-player.deeplink-intent.add-to-library.title": "string",
+          "web-player.deeplink-intent.add-to-library.artist-description": "string"
+        }
+      },
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[0]"
+    },
+    {
+      "url": "https://apresolve.spotify.com/",
+      "host": "apresolve.spotify.com",
+      "path": "/",
+      "method": "GET",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "safe_query_keys": [
+        "type"
+      ],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "dealer-g2": {
+            "type": "array",
+            "items": "string"
+          },
+          "spclient": {
+            "type": "array",
+            "items": "string"
+          }
+        }
+      },
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[1]"
+    },
+    {
+      "url": "https://o22381.ingest.sentry.io/api/114855/envelope/",
+      "host": "o22381.ingest.sentry.io",
+      "path": "/api/114855/envelope/",
+      "method": "POST",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [
+        "sentry_version",
+        "sentry_client"
+      ],
+      "omitted_query_keys_count": 1,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[2]"
+    },
+    {
+      "url": "https://open.spotify.com/api/token",
+      "host": "open.spotify.com",
+      "path": "/api/token",
+      "method": "GET",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "safe_query_keys": [
+        "reason",
+        "productType",
+        "totp",
+        "totpServer",
+        "totpVer"
+      ],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "clientId": "string",
+          "isAnonymous": "boolean",
+          "_notes": "string"
+        }
+      },
+      "omitted_sensitive_fields_count": 2,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[3]"
+    },
+    {
+      "url": "https://clienttoken.spotify.com/v1/clienttoken",
+      "host": "clienttoken.spotify.com",
+      "path": "/v1/clienttoken",
+      "method": "POST",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "response_type": "string"
+        }
+      },
+      "omitted_sensitive_fields_count": 1,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[4]"
+    },
+    {
+      "url": "https://gue1-spclient.spotify.com/remote-config-resolver/v3/unauth/configuration",
+      "host": "gue1-spclient.spotify.com",
+      "path": "/remote-config-resolver/v3/unauth/configuration",
+      "method": "POST",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "configuration": {
+            "type": "object",
+            "properties": {
+              "configurationAssignmentId": "string",
+              "fetchTimeMillis": "string",
+              "assignedValues": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "propertyId": {
+                      "type": "object",
+                      "max_depth_reached": true
+                    },
+                    "metadata": {
+                      "type": "object",
+                      "max_depth_reached": true
+                    },
+                    "boolValue": {
+                      "type": "object",
+                      "max_depth_reached": true
+                    },
+                    "enumValue": {
+                      "type": "object",
+                      "max_depth_reached": true
+                    }
+                  }
+                }
+              },
+              "policySnapshotId": "string"
+            }
+          }
+        }
+      },
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[5]"
+    },
+    {
+      "url": "https://cdn.cookielaw.org/consent/50da44be-0564-43df-b139-329aedcf267b/50da44be-0564-43df-b139-329aedcf267b.json",
+      "host": "cdn.cookielaw.org",
+      "path": "/consent/50da44be-0564-43df-b139-329aedcf267b/50da44be-0564-43df-b139-329aedcf267b.json",
+      "method": "GET",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "MultiVariantTestingEnabled": "boolean",
+          "UseV2": "boolean",
+          "MobileSDK": "boolean",
+          "SkipGeolocation": "boolean",
+          "ScriptType": "string",
+          "Version": "string",
+          "OptanonDataJSON": "string",
+          "GeolocationUrl": "string",
+          "BulkDomainCheckUrl": "string",
+          "RuleSet": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "Id": "string",
+                "Name": "string",
+                "Countries": {
+                  "type": "array",
+                  "items": "string"
+                },
+                "States": {
+                  "type": "object",
+                  "properties": {}
+                },
+                "LanguageSwitcherPlaceholder": {
+                  "type": "object",
+                  "properties": {
+                    "default": "string"
+                  }
+                },
+                "BannerPushesDown": "boolean",
+                "Default": "boolean",
+                "Global": "boolean",
+                "Type": "string",
+                "UseGoogleVendors": "boolean",
+                "VariantEnabled": "boolean",
+                "TestEndTime": "null",
+                "Variants": {
+                  "type": "array",
+                  "items": "unknown"
+                },
+                "TemplateName": "string",
+                "Conditions": {
+                  "type": "array",
+                  "items": "unknown"
+                },
+                "GCEnable": "boolean",
+                "IsGPPEnabled": "boolean"
+              }
+            }
+          },
+          "IabData": {
+            "type": "object",
+            "limit_reached": true
+          },
+          "IabV2Data": {
+            "type": "object",
+            "limit_reached": true
+          },
+          "Iab2V2Data": {
+            "type": "object",
+            "limit_reached": true
+          },
+          "GoogleData": {
+            "type": "object",
+            "limit_reached": true
+          },
+          "ScriptDynamicLoadEnabled": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "TenantFeatures": {
+            "type": "object",
+            "limit_reached": true
+          },
+          "IsSuppressBanner": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "IsSuppressPC": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "PublisherCC": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "Domain": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "TenantGuid": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "EnvId": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "RemoteActionsEnabled": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "GeoRuleGroupName": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "GATrackToggle": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "GATrackAssignedCategory": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "WebFormIntegrationEnabled": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "WebFormSrcUrl": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "WebFormWorkerUrl": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "GppData": {
+            "type": "object",
+            "limit_reached": true
+          },
+          "CDNLocation": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "RootDomainConsentEnabled": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "RootDomainUrl": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "LanguageDetectionEnabled": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "LanguageDetectionByHtml": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "DataLanguage": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "DisclosureCDNUrl": {
+            "type": "string",
+            "limit_reached": true
+          },
+          "SEOOptimization": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "BannerRefreshAfterCallToActionEnabled": {
+            "type": "boolean",
+            "limit_reached": true
+          },
+          "SubDomainEnabled": {
+            "type": "boolean",
+            "limit_reached": true
+          }
+        }
+      },
+      "omitted_sensitive_fields_count": 11,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[6]"
+    },
+    {
+      "url": "https://gue1-spclient.spotify.com/gabo-receiver-service/public/v3/events",
+      "host": "gue1-spclient.spotify.com",
+      "path": "/gabo-receiver-service/public/v3/events",
+      "method": "POST",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": "unknown"
+          }
+        }
+      },
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[7]"
+    },
+    {
+      "url": "https://geolocation.onetrust.com/cookieconsentpub/v1/geo/location",
+      "host": "geolocation.onetrust.com",
+      "path": "/cookieconsentpub/v1/geo/location",
+      "method": "GET",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "country": "string",
+          "state": "string",
+          "stateName": "string",
+          "continent": "string"
+        }
+      },
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[8]"
+    },
+    {
+      "url": "https://spclient.wg.spotify.com/library-import/v1/eligible",
+      "host": "spclient.wg.spotify.com",
+      "path": "/library-import/v1/eligible",
+      "method": "GET",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {}
+      },
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[9]"
+    },
+    {
+      "url": "https://cdn.cookielaw.org/consent/50da44be-0564-43df-b139-329aedcf267b/019df341-4f4c-7ac4-81f5-e97abaed055f/pt-br.json",
+      "host": "cdn.cookielaw.org",
+      "path": "/consent/50da44be-0564-43df-b139-329aedcf267b/019df341-4f4c-7ac4-81f5-e97abaed055f/pt-br.json",
+      "method": "GET",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "SKIPPED",
+      "skip_reason": "body_empty_or_exceeds_256kb_limit",
+      "schema": {},
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[10]"
+    },
+    {
+      "url": "https://cdn.cookielaw.org/scripttemplates/202601.2.0/assets/otFlat.json",
+      "host": "cdn.cookielaw.org",
+      "path": "/scripttemplates/202601.2.0/assets/otFlat.json",
+      "method": "GET",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "name": "string",
+          "html": "string",
+          "css": "string"
+        }
+      },
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[11]"
+    },
+    {
+      "url": "https://cdn.cookielaw.org/scripttemplates/202601.2.0/assets/v2/otPcCenter.json",
+      "host": "cdn.cookielaw.org",
+      "path": "/scripttemplates/202601.2.0/assets/v2/otPcCenter.json",
+      "method": "GET",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "name": "string",
+          "html": "string",
+          "css": "string"
+        }
+      },
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[12]"
+    },
+    {
+      "url": "https://api-partner.spotify.com/pathfinder/v2/query",
+      "host": "api-partner.spotify.com",
+      "path": "/pathfinder/v2/query",
+      "method": "POST",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "CAPTURED",
+      "skip_reason": null,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "playlistV2": {
+                "type": "object",
+                "properties": {
+                  "__typename": "string",
+                  "message": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[13]"
+    },
+    {
+      "url": "https://www.spotify.com/api/masthead/v1/masthead",
+      "host": "www.spotify.com",
+      "path": "/api/masthead/v1/masthead",
+      "method": "GET",
+      "status": 200,
+      "content_type": "",
+      "safe_query_keys": [
+        "market",
+        "language",
+        "countryHub",
+        "openUrlLocale",
+        "lyricsHub"
+      ],
+      "omitted_query_keys_count": 0,
+      "schema_status": "SKIPPED",
+      "skip_reason": "non_json_response",
+      "schema": {},
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[14]"
+    },
+    {
+      "url": "https://gue1-spclient.spotify.com/gabo-receiver-service/v3/events",
+      "host": "gue1-spclient.spotify.com",
+      "path": "/gabo-receiver-service/v3/events",
+      "method": "POST",
+      "status": 200,
+      "content_type": "application/json",
+      "safe_query_keys": [],
+      "omitted_query_keys_count": 0,
+      "schema_status": "SKIPPED",
+      "skip_reason": "unparseable_or_unavailable_json_body",
+      "schema": {},
+      "omitted_sensitive_fields_count": 0,
+      "source": "network",
+      "evidence_ref": "playwright_dom:network_apis[15]"
+    }
+  ],
+  "components_inventory": [
+    {
+      "id": "page_criar",
+      "name": "PageView:Criar",
+      "kind": "route_page",
+      "route_id": "criar",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:nav_items[0]"
+    },
+    {
+      "id": "page_criar_playlist",
+      "name": "PageView:Criar playlist",
+      "kind": "route_page",
+      "route_id": "criar_playlist",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:nav_items[1]"
+    },
+    {
+      "id": "page_explore_podcasts",
+      "name": "PageView:Explore podcasts",
+      "kind": "route_page",
+      "route_id": "explore_podcasts",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:nav_items[2]"
+    },
+    {
+      "id": "page_podcasts_web",
+      "name": "PageView:Podcasts Web",
+      "kind": "route_page",
+      "route_id": "podcasts_web",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:dom_routes[3]"
+    },
+    {
+      "id": "input_01",
+      "name": "O que você quer ouvir?",
+      "kind": "input:search",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:inputs[0]"
+    },
+    {
+      "id": "input_02",
+      "name": "range",
+      "kind": "input:range",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:inputs[1]"
+    },
+    {
+      "id": "input_03",
+      "name": "range",
+      "kind": "input:range",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:inputs[2]"
+    },
+    {
+      "id": "input_04",
+      "name": "range",
+      "kind": "input:range",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:inputs[3]"
+    },
+    {
+      "id": "input_05",
+      "name": "Busque por local",
+      "kind": "input:text",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:inputs[4]"
+    },
+    {
+      "id": "input_06",
+      "name": "checkbox",
+      "kind": "input:checkbox",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:inputs[5]"
+    },
+    {
+      "id": "input_07",
+      "name": "checkbox",
+      "kind": "input:checkbox",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:inputs[6]"
+    },
+    {
+      "id": "input_08",
+      "name": "checkbox",
+      "kind": "input:checkbox",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:inputs[7]"
+    }
+  ],
+  "state_actions": [
+    {
+      "id": "navigate_criar",
+      "name": "Navigate to Criar",
+      "trigger": "[data-nav='criar']",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:nav_items[0]"
+    },
+    {
+      "id": "navigate_criar_playlist",
+      "name": "Navigate to Criar playlist",
+      "trigger": "[data-nav='criar_playlist']",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:nav_items[1]"
+    },
+    {
+      "id": "navigate_explore_podcasts",
+      "name": "Navigate to Explore podcasts",
+      "trigger": "[data-nav='explore_podcasts']",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:nav_items[2]"
+    },
+    {
+      "id": "navigate_podcasts_web",
+      "name": "Navigate to Podcasts Web",
+      "trigger": "[data-nav='podcasts_web']",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:dom_routes[3]"
+    },
+    {
+      "id": "captured_btn_01",
+      "name": "Início",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[0]"
+    },
+    {
+      "id": "captured_btn_02",
+      "name": "Buscar",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[1]"
+    },
+    {
+      "id": "captured_btn_03",
+      "name": "Limpar o campo de busca",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[2]"
+    },
+    {
+      "id": "captured_btn_04",
+      "name": "Navegar",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[3]"
+    },
+    {
+      "id": "captured_btn_05",
+      "name": "Premium",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[4]"
+    },
+    {
+      "id": "captured_btn_06",
+      "name": "Suporte",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[5]"
+    },
+    {
+      "id": "captured_btn_07",
+      "name": "Baixar",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[6]"
+    },
+    {
+      "id": "captured_btn_08",
+      "name": "Inscrever-se",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[7]"
+    },
+    {
+      "id": "captured_btn_09",
+      "name": "Entrar",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[8]"
+    },
+    {
+      "id": "captured_btn_10",
+      "name": "Criar",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[9]"
+    },
+    {
+      "id": "captured_btn_11",
+      "name": "Criar playlist",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[10]"
+    },
+    {
+      "id": "captured_btn_12",
+      "name": "Português do Brasil",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[11]"
+    },
+    {
+      "id": "captured_btn_13",
+      "name": "Inscreva-se grátis",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[12]"
+    },
+    {
+      "id": "captured_btn_14",
+      "name": "Ativar a ordem aleatória",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[13]"
+    },
+    {
+      "id": "captured_btn_15",
+      "name": "Voltar",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[14]"
+    },
+    {
+      "id": "captured_btn_16",
+      "name": "Pausar",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[15]"
+    },
+    {
+      "id": "captured_btn_17",
+      "name": "Avançar",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[16]"
+    },
+    {
+      "id": "captured_btn_18",
+      "name": "Não repetir",
+      "trigger": "button",
+      "source": "dom",
+      "stage": "captured",
+      "evidence_ref": "playwright_dom:interactive_buttons[17]"
+    }
+  ],
+  "rea_evidence": {
+    "rea_local_workflows": [],
+    "rea_local_evidence_path": null,
+    "rea_local_evidence_sha256": null,
+    "rea_local_report_keys": [],
+    "rea_web_status": "FAIL",
+    "rea_web_disassembly_ok": false,
+    "rea_web_commands": [
+      "list-browser-targets",
+      "inspect-web-page",
+      "analyze-web-bundle",
+      "export-web-scripts"
+    ],
+    "rea_web_evidence_bundle_path": "C:\\Users\\LUCAS\\Documents\\Projetos\\Projeto Jarvis\\rafael-system\\vault\\outputs\\rea_evidence\\rea_web_bundle_spotify_1797383139.json",
+    "rea_web_scripts_observed": 62,
+    "rea_web_scripts_selected": 12,
+    "rea_web_scripts_analyzed": 0,
+    "rea_web_routes_found": 0,
+    "rea_web_timeout_hit": false,
+    "rea_web_omitted_items": [
+      {
+        "url": "https://www.google.com/recaptcha/enterprise.js",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://www.gstatic.com/recaptcha/releases/iIMlVqyIGPIhVKfa-y7tyNNN/recaptcha__pt_br.js",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://www.google.com/recaptcha/enterprise/webworker.js",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://cdn.cookielaw.org/scripttemplates/otSDKStub.js",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js",
+        "origin": "https://www.gstatic.com",
+        "reason": "third_party_origin"
+      },
+      {
+        "url": "https://www.googletagmanager.com/gtag/js?id=G-BMC5VGR8YS&cx=c&_slc=1",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://sb.scorecardresearch.com/c2/15654041/cs.js",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://www.google-analytics.com/analytics.js",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://www.googletagmanager.com/gtag/js?id=G-ZWG1NSHWD8&cx=c&gtm=4e6ce1",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://www.googletagmanager.com/gtm.js?id=GTM-PZHN3VD",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://www.google.com/recaptcha/enterprise.js?render=6LfCVLAUAAAAALFwwRnnCJ12DalriUGbj8FW_J39",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://cdn.cookielaw.org/scripttemplates/202601.2.0/otBannerSdk.js",
+        "reason": "third_party_analytics_or_tracker"
+      },
+      {
+        "url": "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1",
+        "origin": "https://www.gstatic.com",
+        "reason": "third_party_origin"
+      },
+      {
+        "url": "https://www.fastly-insights.com/insights.js?k=040e3997-282c-4275-ba9b-a406ce78b133&dnt=1",
+        "origin": "https://www.fastly-insights.com",
+        "reason": "third_party_origin"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/3131.17b16a62.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/2018.1fb91f20.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/6438.13abab17.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/2048.208d85d6.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/1705.713e2a15.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/4844.3f7fc066.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/1325.56db45cb.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/web-player.7aeed6b3.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/dwp-top-bar.636cdc84.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/workbox-window.e0b1932c.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/dwp-home-header.3e92d57a.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/dwp-feedback-bar.7da4f32d.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/encore~web-player.ab7c48f8.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/vendor~web-player.8d810f74.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/home-ads-container.297ea19f.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/xpui-routes-search.b6d2e65f.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/dwp-now-playing-bar.d3a3e935.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/dwp-page-error-template.622b9958.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/dwp-offline-empty-state.a5ecd330.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/xpui-routes-offline-browse.693698bd.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/build/web-player/xpui-routes-your-library-x.1b2add0d.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/js/gtm.96d60fd6.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "https://open.spotifycdn.com/cdn/js/retargeting-pixels.02346b5d.js",
+        "origin": "https://open.spotifycdn.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "inline:4b",
+        "origin": "https://open.spotify.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "inline:378b",
+        "origin": "https://open.spotify.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "inline:136b",
+        "origin": "https://open.spotify.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "inline:936b",
+        "origin": "https://open.spotify.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "inline:1020b",
+        "origin": "https://open.spotify.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      },
+      {
+        "url": "inline:183484b",
+        "origin": "https://open.spotify.com",
+        "reason": "exceeded_max_scripts_budget_12"
+      }
+    ],
+    "js_bundles_sample": [
+      "https://open.spotifycdn.com/cdn/js/retargeting-pixels.02346b5d.js",
+      "https://open.spotifycdn.com/cdn/js/gtm.96d60fd6.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/encore~web-player.ab7c48f8.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/vendor~web-player.8d810f74.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/web-player.7aeed6b3.js",
+      "https://www.google.com/recaptcha/enterprise.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/7809.2684263f.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/dwp-page-error-template.622b9958.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/2510.52336c7d.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/1169.f2d394ab.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/6831.a0539866.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/5215.5edd7496.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/9943.cd62d98f.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/9910.1c27a875.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/home-ads-container.297ea19f.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/xpui-routes-search.b6d2e65f.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/951.dbee5b9b.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/xpui-routes-offline-browse.693698bd.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/dwp-offline-empty-state.a5ecd330.js",
+      "https://www.gstatic.com/recaptcha/releases/iIMlVqyIGPIhVKfa-y7tyNNN/recaptcha__pt_br.js",
+      "https://www.google.com/recaptcha/enterprise/webworker.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/workbox-window.e0b1932c.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/dwp-feedback-bar.7da4f32d.js",
+      "https://cdn.cookielaw.org/scripttemplates/otSDKStub.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/xpui-routes-your-library-x.1b2add0d.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/7104.dadbdb58.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/7402.e7b8fc67.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/7963.55251caf.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/3131.17b16a62.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/2018.1fb91f20.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/6438.13abab17.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/dwp-top-bar.636cdc84.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/2048.208d85d6.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/dwp-now-playing-bar.d3a3e935.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/1705.713e2a15.js",
+      "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/864.a2983d17.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/dwp-home-header.3e92d57a.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/4844.3f7fc066.js",
+      "https://open.spotifycdn.com/cdn/build/web-player/1325.56db45cb.js"
+    ],
+    "replica_playbooks": [
+      "replica-recon/SKILL.md",
+      "replica-design/SKILL.md",
+      "replica-architect/SKILL.md",
+      "replica-build/SKILL.md",
+      "replica-test/SKILL.md"
+    ]
+  },
+  "budget_report": {
+    "budget_chars": null,
+    "used_chars": 54961,
+    "silent_truncation": false,
+    "omitted_sections": []
+  },
+  "evidence_integrity": {
+    "source_items": 122,
+    "included_items": 122,
+    "omitted_items": 0,
+    "silent_truncation": false,
+    "content_sha256": "81bd613abeeb2e9cf74d7ead7f66d433507e2b4c126792383fc4e939f512fedd"
+  }
+}

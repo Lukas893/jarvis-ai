@@ -30,6 +30,7 @@
       this.isSpeaking = false;
       this.isListening = false;
       this.isThinking = false;
+      this.isPaused = false;
       this.globalTime = 0.0;
       this.shockwaves = [];
       this.animationFrameId = null;
@@ -59,7 +60,7 @@
       this.textSamplerCanvas = document.createElement('canvas');
       this.textSamplerCanvas.width = 280;
       this.textSamplerCanvas.height = 90;
-      this.textSamplerCtx = this.textSamplerCanvas.getContext('2d');
+      this.textSamplerCtx = this.textSamplerCanvas.getContext('2d', { willReadFrequently: true });
 
       this.initCanvas();
       this.init3DOrbits();
@@ -269,8 +270,22 @@
       });
     }
 
+    setPaused(paused) {
+      const nextPaused = Boolean(paused);
+      if (this.isPaused === nextPaused) return;
+      this.isPaused = nextPaused;
+      if (this.isPaused) {
+        if (this.animationFrameId) {
+          cancelAnimationFrame(this.animationFrameId);
+          this.animationFrameId = null;
+        }
+      } else if (!this.animationFrameId) {
+        this.animate();
+      }
+    }
+
     animate() {
-      if (!this.ctx) return;
+      if (!this.ctx || this.isPaused) return;
       const speedMult = 1.0 + this.speakIntensity * 1.25;
       this.globalTime += 0.02 * speedMult;
 

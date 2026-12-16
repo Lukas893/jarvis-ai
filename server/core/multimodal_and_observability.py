@@ -280,9 +280,11 @@ class ObservabilityHub:
         prefs_l0 = self.memory.browse_hierarchy("jarvis://user/preferences", depth="L0", limit=5)
         skills_l0 = self.memory.browse_hierarchy("jarvis://agent/skills", depth="L0", limit=10)
 
-        # 6. Especialistas e Ferramentas Dinâmicas
+        # 6. Especialistas, Legião 281 e Ferramentas Dinâmicas
         spec_list = self.specialists.list_specialists() if self.specialists else []
+        legion_summary = self.specialists.legion_registry.get_audit_summary() if self.specialists else {}
         dyn_tools = self.registry.list_dynamic_tools()
+        opt_models = self.router.inspect_optional_models() if hasattr(self.router, "inspect_optional_models") else {}
 
         return {
             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -323,8 +325,10 @@ class ObservabilityHub:
             "specialists": {
                 "count": len(spec_list),
                 "agents": spec_list,
+                "legion_281": legion_summary,
             },
             "model_router": router_status,
+            "optional_models": opt_models,
             "audit_and_security": {
                 "integrity": audit_integrity,
                 "recent_audit_trail": recent_audit,
